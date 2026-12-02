@@ -1,6 +1,6 @@
 # SPEC 22. The blended product
 
-Version 0.8, 2 December 2026. Author of record: S. Rafkin. **Status: accepted by the author, 12 November
+Version 0.9, 2 December 2026. Author of record: S. Rafkin. **Status: accepted by the author, 12 November
 2026. Step 0 accepted (REVIEW_22_step0). Step 1 reviewed and held for Step 1b (REVIEW_22_step1). Step 1b accepted (REVIEW_22_step1b); Step 2
 specified in §3b, with the author's go of 1 December.**
 Depends on SPEC_04 (the estimate), SPEC_20 (the Voyager anchors, `casspian-section`), SPEC_21
@@ -294,6 +294,36 @@ Step 1b.
 Report: `reports/REPORT_22_step2b.md`. What is built follows from it. If the layer means hold, the
 fix is in the forward model's reading of the wind and only the product is made again.
 
+**Step 2b accepted** (REVIEW_22_step2b). The steps sit at the wind file's nodes and nowhere else
+(2.25 K at 3.0 S, 0.62 K at 31.2 S, 0.94 K at 74.2 S). SPEC_07's second interpolant is not in `main`,
+so no run was made.
+
+**Step 2c. The wind read with a continuous shear, and the product delivered** (author, 2 December).
+
+1. **The reading.** In `lib/windfield.py` only: the wind in `ln p` is a cubic spline through the wind
+   file's node values, latitude read as now. The file's values are returned at the nodes, so every
+   layer's mean shear is what the fit set. The end condition is the coding agent's to choose and
+   state. It is the construction of §1 item 2 applied to the wind: the node values are the cumulative
+   integral of the shear at the layers' edges.
+2. **Selected by a key** in the wind's block of a run's control file: the vertical reading, linear or
+   spline, default linear. Nothing registered changes and no regression is run. `voyager_fit_3`'s
+   product selects the spline. The fit is not rerun.
+3. **The 3.0 S product first.** Stop and report if any of these fails:
+   - the wind at every node equal to the file's;
+   - layer means of delivered `T` within 0.1 K of the present product;
+   - the second difference of (delivered minus reference) between adjacent levels under 0.05 K.
+4. **The tabulation test** at 3.0 S, 2 against 1, 4 against 2 and 8 against 4: the order of
+   convergence, and the count the rule would now choose.
+5. **The product made again,** four runs and the section, with Step 2's acceptance 2 to 5 on it.
+6. **Reported, not bounded:** the margin between delivered levels (count and largest excess; it was
+   295 pairs and 0.74); whether the wind between nodes leaves the range of its two node values by
+   more than 1 m/s anywhere to 0.2 mbar; the figures of Step 2 remade, the stability figure to
+   0.2 mbar.
+
+Report: `reports/REPORT_22_step2c.md`. If its checks pass, the product of `voyager_fit_3` is the
+delivered answer for the Voyager epoch. An excess between delivered levels of a size that matters
+goes back to the author, whose ruling on "strict" (§1 item 8) was made before the steps were known.
+
 ## 4. Notes
 
 1. **Not a tuning step.** What the reports show goes to the status note; changes to the budget wait
@@ -318,6 +348,10 @@ fix is in the forward model's reading of the wind and only the product is made a
    constant shear (§3b, Step 2b), which is measured before the staggering reading is kept.
 9. **The fit's prior mean** is the initial hypothesis projected onto the fit's basis, which differs
    from the hypothesis by up to 9.5 m/s below 100 mbar (REPORT_22_step1b §4).
+10. **The wind's vertical reading.** The linear reading stays the default until the next regression,
+    when it is switched. Fits from SPEC_23 on run with the spline throughout. SPEC_07 recorded the
+    linear reading's steps in October (4.4 K against a dense reference) and was closed without
+    adoption before any fitted wind had strong shear.
 
 ## 5. Revision history
 
@@ -351,3 +385,5 @@ fix is in the forward model's reading of the wind and only the product is made a
   as built.
 - v0.8, 2 December 2026: Step 2 accepted for the fit (REVIEW_22_step2). Step 2b added: the step at
   the wind grid's nodes in the delivered profiles, measured before the product is delivered.
+- v0.9, 2 December 2026: Step 2b accepted (REVIEW_22_step2b). Step 2c: the wind read in `ln p` as a
+  cubic spline through its node values, selected by a key, default linear; the product made again.
