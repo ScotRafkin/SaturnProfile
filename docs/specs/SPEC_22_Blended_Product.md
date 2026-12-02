@@ -365,8 +365,9 @@ count (2 at the present shear).
    measurement, and the note stays tabled. **Settled by Step 2c:** the first order was the wind's
    piecewise constant shear. With the spline reading a run converges at second order (ratios 4.00
    and 3.98). The staggering reading was wrong.
-9. **The fit's prior mean** is the initial hypothesis projected onto the fit's basis, which differs
-   from the hypothesis by up to 9.5 m/s below 100 mbar (REPORT_22_step1b §4).
+9. **Where the fit starts.** The fit starts from the initial hypothesis projected onto its basis,
+   which differs from the hypothesis by up to 9.5 m/s below 100 mbar (REPORT_22_step1b §4). The prior
+   mean is zero shear. (Corrected 2 December: v0.5 to v1.0 called this the prior mean.)
 10. **The wind's vertical reading.** The linear reading stays the default until the next regression,
     when it is switched. Fits from SPEC_23 on run with the spline throughout. SPEC_07 recorded the
     linear reading's steps in October (4.4 K against a dense reference) and was closed without
