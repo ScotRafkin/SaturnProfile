@@ -1256,7 +1256,7 @@ def run(namelist_path) -> TransferResult:
     gauge_latitude_rad = fe.gauge_latitude(anchors)
     target_latitude_rad = math.radians(float(namelist.target_latitude_deg))
     p_b = (boundary_pressure(anchors) if namelist.p_b_Pa is None else float(namelist.p_b_Pa))
-    field = wf.WindField(inputs.wind)
+    field = wf.WindField(inputs.wind, vertical=namelist.wind_vertical_reading)
     loop = namelist.numerics["outer_loop"]
 
     carried = chain(

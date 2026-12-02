@@ -103,7 +103,7 @@ def march(path: Path, latitudes_deg) -> dict:
     gauge = fe.gauge_latitude(anchors)
     target = math.radians(float(nl.target_latitude_deg))
     p_b = ft.boundary_pressure(anchors) if nl.p_b_Pa is None else float(nl.p_b_Pa)
-    field = wf.WindField(inputs.wind)
+    field = wf.WindField(inputs.wind, vertical=nl.wind_vertical_reading)
     spacing = math.radians(float(nl.grid["latitude_spacing_deg"]))
     Phi_spacing = float(nl.grid["geopotential_spacing_m2s2"])
     at = np.radians(np.asarray(latitudes_deg, dtype="float64"))

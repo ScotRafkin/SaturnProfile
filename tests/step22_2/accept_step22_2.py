@@ -40,6 +40,14 @@ PROFILES = {"36.3 N": ("36n", "36.3 N (30.8 N), Voyager 2 ingress (Lindal)"),
             "3.0 S": ("03s", "3.0 S (2.4 S), Voyager 1 egress")}
 PIONEER_DEG = -9.5
 CLOSURE_K, MATERIAL_K = 0.1, 1.0
+#: What a later step that makes the product again sets before calling `main` (SPEC_22 Step 2c): the prefix of the
+#: comparison runs' names, where the logs go, the figures' prefix and the step's name in their titles.
+RUNS, OUT, FIGURES, LABEL = "step22_2", HERE, "step22_2", "Step 2"
+#: Where set, each target's layer means of the fit's final runs at half its points per layer, for closure against
+#: the fit's prediction at its limit (SPEC_22 v0.10); `None` is Step 2's closure, against the final runs as they are.
+COARSE = None
+#: What `main` leaves for such a step: the product's runs, its section, the wind grid's layers.
+SHARED = {}
 LINES, results, summary = [], [], {}
 
 
@@ -131,7 +139,7 @@ def main() -> int:
     wind3 = xr.open_dataset(FIT / "voyager_fit_3_wind.nc").load()
     wind2 = xr.open_dataset("fits/voyager_fit_2/voyager_fit_2_wind.nc").load()
 
-    say("SPEC_22 Step 2 acceptance: the fit voyager_fit_3 and its product")
+    say(f"SPEC_22 {LABEL} acceptance: the fit voyager_fit_3 and its product")
     say(f"the fit: passes, first fit {kept['passes'][0]}, second fit {kept['passes'][1]}; the wind made {wind3.attrs['created_at']}; "
         f"IRIS systematic parts {wind3.attrs['iris_systematic_per_rad']}; {points} points per layer")
     say()
@@ -156,7 +164,7 @@ def main() -> int:
     after = dict(line.split()[::-1] for line in now.splitlines())
     changed = [k for k in before if after.get(k) != before[k]]
     status = subprocess.run(["git", "status", "--short", "occul_data"], capture_output=True, text=True).stdout.strip()
-    again, was = run_profile("step22_2_lindal_check"), run_profile("lindal_voyager_fit_2")
+    again, was = run_profile(f"{RUNS}_lindal_check"), run_profile("lindal_voyager_fit_2")
     same = again["p"].size == was["p"].size and float(np.max(np.abs(again["T"] - was["T"]))) == 0.0 and \
         float(np.max(np.abs(again["p"] - was["p"]))) == 0.0
     unchanged = (HERE / "fit2_unchanged.log").read_text().strip().splitlines()[-1]
@@ -184,7 +192,7 @@ def main() -> int:
     product = {name: run_profile(f"voyager_fit_3_product_{PROFILES[name][0]}") for name in names}
     with xr.open_dataset("sections/voyager_fit_3_product/voyager_fit_3_product_section.nc") as handle:
         section = handle.load()
-    with xr.open_dataset("sections/step22_2_fit2/step22_2_fit2_section.nc") as handle:
+    with xr.open_dataset(f"sections/{RUNS}_fit2/{RUNS}_fit2_section.nc") as handle:
         section2 = handle.load()
     lat_s = section["latitude_planetocentric_deg"].values
     layer_margin, level_margin = section["stability_margin_wind_layer"].values, section["stability_margin"].values
@@ -232,7 +240,11 @@ def main() -> int:
     lines, worst = [], 0.0
     summary["closure"] = {}
     for name in targets:
-        predicted = kept["final_layer_means"][name] + offset
+        final = kept["final_layer_means"][name]
+        if COARSE is not None:
+            # The fit's prediction taken to its limit: its final runs converge at first order (the linear reading).
+            final = 2.0 * final - COARSE[name]
+        predicted = final + offset
         mine = means_on(product[name]["p"], product[name]["T"], edges)
         d = mine - predicted
         good = np.isfinite(d)
@@ -242,11 +254,13 @@ def main() -> int:
         lines.append(f"{PROFILES[name][1]}: {int(good.sum())} layers; the product's run minus the fit's prediction (its final run's layer "
                      f"mean plus the offset), largest {np.max(np.abs(d[band])):.3f} K to 1 mbar, {np.max(np.abs(d[good])):.3f} K over all; at "
                      "730, 290, 110, 30, 10, 1, 0.3 mbar " + row(at_standard(centers[good], d[good]), "{:+8.3f}"))
-    record(4, f"closure at the three targets, on layer means to 1 mbar, bound {CLOSURE_K} K", worst < CLOSURE_K, "\n".join(lines))
+    record(4, f"closure at the three targets, on layer means to 1 mbar, bound {CLOSURE_K} K" + (
+        "" if COARSE is None else "; the fit's prediction taken to its limit, twice its final run less its final run at half the "
+                                  "points per layer (SPEC_22 v0.10 section 3b item 5)"), worst < CLOSURE_K, "\n".join(lines))
 
     # ---- 5. the reference swap ------------------------------------------------------------------------------
-    swap = {name: run_profile(f"step22_2_swap_{PROFILES[name][0]}") for name in names}
-    fit2 = {name: run_profile(f"step22_2_fit2_{PROFILES[name][0]}") for name in names}
+    swap = {name: run_profile(f"{RUNS}_swap_{PROFILES[name][0]}") for name in names}
+    fit2 = {name: run_profile(f"{RUNS}_fit2_{PROFILES[name][0]}") for name in names}
     lines, worst = [], 0.0
     summary["swap"] = {}
     for name in names:
@@ -367,10 +381,10 @@ def main() -> int:
         ax.set_ylabel("pressure (mbar)")
     axes[0, 0].set_yscale("log")
     axes[0, 0].set_ylim(1400.0, 0.2)
-    fig.suptitle("SPEC_22 Step 2: the product of voyager_fit_3 at the four Voyager latitudes (planetographic, planetocentric in parentheses). "
+    fig.suptitle(f"SPEC_22 {LABEL}: the product of voyager_fit_3 at the four Voyager latitudes (planetographic, planetocentric in parentheses). "
                  "Above, absolute; below, delivered minus observed.", fontsize=12)
     fig.tight_layout()
-    fig.savefig(FIG / "step22_2_profiles.png", dpi=110)
+    fig.savefig(FIG / f"{FIGURES}_profiles.png", dpi=110)
     plt.close(fig)
 
     # The section: labeled temperature contours over the zonal wind shaded; then its difference from voyager_fit_2's.
@@ -404,8 +418,8 @@ def main() -> int:
     axes[0].set_ylabel("pressure (mbar)")
     axes[0].set_yscale("log")
     axes[0].set_ylim(1250, 0.21)
-    fig.suptitle("SPEC_22 Step 2: the product's section. Vertical lines: the four Voyager profiles (dashed), Pioneer 11 (dotted).", fontsize=11)
-    fig.savefig(FIG / "step22_2_section.png", dpi=110)
+    fig.suptitle(f"SPEC_22 {LABEL}: the product's section. Vertical lines: the four Voyager profiles (dashed), Pioneer 11 (dotted).", fontsize=11)
+    fig.savefig(FIG / f"{FIGURES}_section.png", dpi=110)
     plt.close(fig)
 
     # Stability: the margin on the wind grid's layers, both products, and between delivered levels for the new one.
@@ -425,9 +439,10 @@ def main() -> int:
         ax.set_xlabel("planetocentric latitude (deg)")
     axes[0].set_ylabel("pressure (mbar)")
     axes[0].set_yscale("log")
-    axes[0].set_ylim(1300, 100)
-    fig.suptitle("SPEC_22 Step 2: the stability margin of the product's section against the dry adiabat for normal hydrogen, below 100 mbar", fontsize=11)
-    fig.savefig(FIG / "step22_2_stability.png", dpi=110)
+    axes[0].set_ylim(1300, 0.2)
+    fig.suptitle(f"SPEC_22 {LABEL}: the stability margin of the product's section against the dry adiabat for normal hydrogen, "
+                 "the whole column to 0.2 mbar; the color scale ends at 0.12", fontsize=11)
+    fig.savefig(FIG / f"{FIGURES}_stability.png", dpi=110)
     plt.close(fig)
 
     # The level offset, and the wind at the profile latitudes.
@@ -456,19 +471,22 @@ def main() -> int:
             ax.legend(fontsize=7)
     axes[0].set_yscale("log")
     axes[0].set_ylim(1400.0, 0.2)
-    fig.suptitle("SPEC_22 Step 2: the level offset at the reference, and the fitted wind at the four profile latitudes, absolute", fontsize=11)
+    fig.suptitle(f"SPEC_22 {LABEL}: the level offset at the reference, and the fitted wind at the four profile latitudes, absolute", fontsize=11)
     fig.tight_layout()
-    fig.savefig(FIG / "step22_2_offset_and_wind.png", dpi=110)
+    fig.savefig(FIG / f"{FIGURES}_offset_and_wind.png", dpi=110)
     plt.close(fig)
-    record(7, "figures, absolute first: step22_2_profiles.png, step22_2_section.png, step22_2_stability.png, step22_2_offset_and_wind.png",
+    record(7, f"figures, absolute first: {FIGURES}_profiles.png, {FIGURES}_section.png, {FIGURES}_stability.png, {FIGURES}_offset_and_wind.png",
            None, "written to reports/figures/")
 
     say()
     bounded = [(n, p) for n, p in results if p is not None]
     say(f"{sum(1 for _, p in bounded if p)} of {len(bounded)} bounded checks pass" + (
         "" if all(p for _, p in bounded) else "; failed: " + ", ".join(str(n) for n, p in bounded if not p)))
-    (HERE / "acceptance.log").write_bytes(("\n".join(LINES) + "\n").encode("utf-8"))
-    (HERE / "summary.json").write_bytes((json.dumps(summary, indent=1, default=float) + "\n").encode("utf-8"))
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "acceptance.log").write_bytes(("\n".join(LINES) + "\n").encode("utf-8"))
+    (OUT / "summary.json").write_bytes((json.dumps(summary, indent=1, default=float) + "\n").encode("utf-8"))
+    SHARED.update(product=product, fit2=fit2, swap=swap, section=section, section2=section2, edges=edges, centers=centers,
+                  names=names, targets=targets, points=points, kept=kept, tolerance=tolerance)
     return 0
 
 

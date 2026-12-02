@@ -13,9 +13,26 @@ not cover, this refuses.
 
 Every latitude here is in radians, as SPEC_00 section 3.1 requires inside `lib`; pressures are
 in Pa and the interpolation in pressure is linear in `ln p`.
+
+SPEC_22 v0.9 section 3b, Step 2c, adds a second reading in pressure, chosen when the field is built
+(`vertical="spline"`; a run chooses it by `[wind] vertical_reading`). Under decision L the shear
+`(du/dln p)_phi` is constant between pressure nodes and jumps at each, and the balance turns that
+into a step in the transferred temperature at every node. The spline reading is, at each latitude
+node, the cubic spline in `ln p` through the file's values at its pressure nodes, with the
+not-a-knot end condition (the third derivative continuous across the second node from each end, so
+no slope or curvature is declared at the ends; it is the condition the fit's reference is smoothed
+with). The wind and its shear are then continuous in `ln p`, with a continuous second derivative.
+The file's value is returned at every node, so the difference of the wind across a layer, which is
+the layer's mean shear times its width, is the file's. Latitude is read as under decision L, linear
+between the two bracketing rows' values at the point's pressure; the two readings are linear in the
+file's values and commute. The index rule at a node and the refusal outside the grid are unchanged.
 """
 
 import numpy as np
+from scipy.interpolate import CubicSpline
+
+#: The readings in pressure: decision L, and the spline of SPEC_22 Step 2c.
+VERTICAL_READINGS = ("linear", "spline")
 
 LATITUDE_NAME = "latitude_planetocentric_deg"
 PRESSURE_NAME = "pressure_Pa"
@@ -34,9 +51,17 @@ class WindField:
     * `wind_on_mesh(latitude, pressure)`: `u` at every node of a mesh column set.
 
     All three refuse a point outside the grid rather than extrapolating.
+
+    `vertical` is the reading in pressure, one of `VERTICAL_READINGS`: `"linear"` is decision L;
+    `"spline"` reads each latitude row as a not-a-knot cubic spline in `ln p` through its node
+    values (module docstring), and the three methods then return that reading and its own
+    derivatives.
     """
 
-    def __init__(self, wind):
+    def __init__(self, wind, vertical="linear"):
+        if vertical not in VERTICAL_READINGS:
+            raise ValueError(f"the wind's vertical reading {vertical!r} is not one of {VERTICAL_READINGS}")
+        self.vertical = vertical
         latitude = np.radians(np.asarray(wind[LATITUDE_NAME].values, dtype="float64"))
         pressure = np.asarray(wind[PRESSURE_NAME].values, dtype="float64")
         u = np.asarray(wind[TOTAL_NAME].values, dtype="float64")
@@ -53,6 +78,13 @@ class WindField:
         self.ln_pressure = np.log(self.pressure_Pa)
         self.u_total_ms = u[np.ix_(in_latitude, in_pressure)]
         self.reference_pressure_Pa = float(wind["reference_level_pressure_Pa"])
+        self._pieces = None
+        if vertical == "spline":
+            if self.pressure_Pa.size < 4:
+                raise ValueError("the spline reading needs at least four pressure nodes")
+            # The pieces in local form, `(4, intervals, latitudes)`: on interval `k` the value is
+            # `((c0 d + c1) d + c2) d + c3` with `d = ln p - ln p_k`, and `c3` is the file's value.
+            self._pieces = CubicSpline(self.ln_pressure, self.u_total_ms, axis=1, bc_type="not-a-knot").c
 
     # -- the grid ----------------------------------------------------------------------
 
@@ -114,14 +146,30 @@ class WindField:
 
     # -- the field ---------------------------------------------------------------------
 
+    def _rows(self, j, k, weight_p):
+        """The spline reading at the point's pressure on latitude rows `j` and `j + 1`: the two
+        values and the two derivatives in `ln p`. The file's value exactly at a node."""
+        d = weight_p * (self.ln_pressure[k + 1] - self.ln_pressure[k])
+        at_end = weight_p == 1.0          # the last node, read from the interval before it
+        out = []
+        for row in (j, j + 1):
+            c0, c1, c2, c3 = (self._pieces[n, k, row] for n in range(4))
+            value = ((c0 * d + c1) * d + c2) * d + c3
+            value = np.where(at_end, self.u_total_ms[row, k + 1], value)
+            out.append((value, (3.0 * c0 * d + 2.0 * c1) * d + c2))
+        return out
+
     def wind_at(self, phi, p):
         """`u_total` at planetocentric latitude `phi` (rad) and pressure `p` (Pa), in m/s.
 
         Linear between the file's latitude nodes and linear in `ln p` between its pressure
-        nodes (decision L). `phi` and `p` broadcast against each other and the result has the
-        broadcast shape.
+        nodes (decision L), or the spline in `ln p` where the field was built with it. `phi` and
+        `p` broadcast against each other and the result has the broadcast shape.
         """
         j, k, weight_phi, weight_p = self._cell(phi, p)
+        if self._pieces is not None:
+            (south, _), (north, _) = self._rows(j, k, weight_p)
+            return south * (1.0 - weight_phi) + north * weight_phi
         u = self.u_total_ms
         south = u[j, k] * (1.0 - weight_p) + u[j, k + 1] * weight_p
         north = u[j + 1, k] * (1.0 - weight_p) + u[j + 1, k + 1] * weight_p
@@ -135,9 +183,15 @@ class WindField:
         columns over the latitude interval, and `(du/dln p)_phi` the difference of the two
         latitude interpolated rows over the `ln p` interval. Units are m/s per radian and m/s
         per unit `ln p`. At a node the cell taken is the one to the north, or to higher pressure,
-        as `_cell` states.
+        as `_cell` states. Under the spline reading `(du/dln p)_phi` is the spline's own
+        derivative on each of the two rows, read linearly between them, and is continuous in
+        `ln p`; `(du/dphi)_p` is the difference of the two rows' spline values.
         """
         j, k, weight_phi, weight_p = self._cell(phi, p)
+        if self._pieces is not None:
+            (south, d_south), (north, d_north) = self._rows(j, k, weight_p)
+            d_phi = self.latitude_rad[j + 1] - self.latitude_rad[j]
+            return (north - south) / d_phi, d_south * (1.0 - weight_phi) + d_north * weight_phi
         u = self.u_total_ms
         south = u[j, k] * (1.0 - weight_p) + u[j, k + 1] * weight_p
         north = u[j + 1, k] * (1.0 - weight_p) + u[j + 1, k + 1] * weight_p

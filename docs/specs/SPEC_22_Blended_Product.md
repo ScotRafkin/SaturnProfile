@@ -1,8 +1,8 @@
 # SPEC 22. The blended product
 
-Version 0.9, 2 December 2026. Author of record: S. Rafkin. **Status: accepted by the author, 12 November
-2026. Step 0 accepted (REVIEW_22_step0). Step 1 reviewed and held for Step 1b (REVIEW_22_step1). Step 1b accepted (REVIEW_22_step1b); Step 2
-specified in §3b, with the author's go of 1 December.**
+Version 1.0, 2 December 2026. Author of record: S. Rafkin. **Status: closed, 2 December 2026. Steps 0 to 2c accepted
+(REVIEW_22_step0 to REVIEW_22_step2c). The product of `voyager_fit_3`, read with the spline, is the
+delivered answer for the Voyager epoch, with the one exception of §3b.**
 Depends on SPEC_04 (the estimate), SPEC_20 (the Voyager anchors, `casspian-section`), SPEC_21
 (hypothesis 4, `voyager_fit_2`) and `docs/CASSPIAN_Wind_Estimation_Design_Note_2026-11-05.md` v0.9.
 Rests on `reports/REVIEW_22_draft_v01.md`, `reports/REVIEW_22_draft_v01_response.md` and
@@ -310,11 +310,16 @@ so no run was made.
    product selects the spline. The fit is not rerun.
 3. **The 3.0 S product first.** Stop and report if any of these fails:
    - the wind at every node equal to the file's;
-   - layer means of delivered `T` within 0.1 K of the present product;
-   - the second difference of (delivered minus reference) between adjacent levels under 0.05 K.
+   - layer means of delivered `T` within 0.1 K of the linear reading's extrapolated limit (the
+     present product is itself 0.14 K from it at 3.0 S; REVIEW_22_step2c_stop);
+   - the second difference of (delivered minus reference) between adjacent levels under 0.05 K,
+     where the three levels are equally spaced.
 4. **The tabulation test** at 3.0 S, 2 against 1, 4 against 2 and 8 against 4: the order of
    convergence, and the count the rule would now choose.
-5. **The product made again,** four runs and the section, with Step 2's acceptance 2 to 5 on it.
+5. **The product made again,** four runs and the section, at the level file's 8 points per layer,
+   with Step 2's acceptance 2 to 5 on it. Closure is against the fit's prediction taken to its limit
+   (twice its final run at 8 less its final run at 4, on layer means), since the fit ran with the
+   linear reading. `voyager_fit_3` is not refitted.
 6. **Reported, not bounded:** the margin between delivered levels (count and largest excess; it was
    295 pairs and 0.74); whether the wind between nodes leaves the range of its two node values by
    more than 1 m/s anywhere to 0.2 mbar; the figures of Step 2 remade, the stability figure to
@@ -323,6 +328,19 @@ so no run was made.
 Report: `reports/REPORT_22_step2c.md`. If its checks pass, the product of `voyager_fit_3` is the
 delivered answer for the Voyager epoch. An excess between delivered levels of a size that matters
 goes back to the author, whose ruling on "strict" (§1 item 8) was made before the steps were known.
+
+**Step 2c accepted; SPEC_22 closed** (REVIEW_22_step2c; author, 2 December). The steps are gone at
+every latitude (0.012 K at most). Closure 0.035 to 0.049 K, the swap about 0.4 K. A run with the
+spline converges at second order.
+
+**The one exception, stated with the product.** Five of 5550 layers of the wind grid are over the
+normal adiabat, between 57.5 and 70 N near 1.1 to 1.2 bar, by 0.0017 at most (about 0.02 K across a
+layer); the 31.2 S run has one, by 0.0003. The fit held those layers for the linear reading, and the
+product is read with the spline. Accepted by the author at that size and held for SPEC_23's fit.
+
+**Carried to SPEC_23.** A fit and its product use one reading: the fit runs with the spline from its
+first pass, and its stability rows are formed on those runs. The tabulation rule then chooses its own
+count (2 at the present shear).
 
 ## 4. Notes
 
@@ -344,8 +362,9 @@ goes back to the author, whose ruling on "strict" (§1 item 8) was made before t
 8. **The first-order convergence** of a forward run in its anchor's spacing is not diagnosed here.
    The staggering design note of 3 October reads the pressure identity as two discretizations of one
    layer integral, summed from the top, which would give first order. That is a reading, not a
-   measurement, and the note stays tabled. Step 2 points to another cause, the wind's piecewise
-   constant shear (§3b, Step 2b), which is measured before the staggering reading is kept.
+   measurement, and the note stays tabled. **Settled by Step 2c:** the first order was the wind's
+   piecewise constant shear. With the spline reading a run converges at second order (ratios 4.00
+   and 3.98). The staggering reading was wrong.
 9. **The fit's prior mean** is the initial hypothesis projected onto the fit's basis, which differs
    from the hypothesis by up to 9.5 m/s below 100 mbar (REPORT_22_step1b §4).
 10. **The wind's vertical reading.** The linear reading stays the default until the next regression,
@@ -387,3 +406,8 @@ goes back to the author, whose ruling on "strict" (§1 item 8) was made before t
   the wind grid's nodes in the delivered profiles, measured before the product is delivered.
 - v0.9, 2 December 2026: Step 2b accepted (REVIEW_22_step2b). Step 2c: the wind read in `ln p` as a
   cubic spline through its node values, selected by a key, default linear; the product made again.
+- v0.10, 2 December 2026: after the stop of REPORT_22_step2c (REVIEW_22_step2c_stop). The spline
+  reading accepted; two checks of Step 2c reworded; closure against the fit's prediction at its
+  limit; the product at 8 points per layer.
+- v1.0, 2 December 2026: Step 2c accepted (REVIEW_22_step2c) and the specification closed. The
+  exception on five layers recorded; one reading for a fit and its product carried to SPEC_23.

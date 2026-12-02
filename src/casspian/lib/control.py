@@ -539,8 +539,13 @@ _TRANSFER_VOCABULARY = {
         "kernel_uncertainty_per_rad": (_NUMBER, True),
         "model_error_correlation_length_deg": (_NUMBER, True),
     }),
+    # SPEC_22 v0.9 section 3b, Step 2c: how the run reads the wind between its pressure nodes,
+    # `lib.windfield.VERTICAL_READINGS`. Optional, and linear (decision L) where it is absent, so
+    # that a run written before it comes out the same.
+    "wind": (False, {"vertical_reading": (_TEXT, False)}),
 }
 _GAUGE_LATITUDE_RULES = ("weighted_centroid",)
+_WIND_VERTICAL_READINGS = ("linear", "spline")
 
 #: SPEC_04 Step 0 deliverable 4 and SPEC_00 section 7.2: the anchor's role. 1 construction,
 #: 0 validation; anything else is refused, since the calibration weights between them are the
@@ -623,6 +628,8 @@ class RunNamelist:
     grid: MappingProxyType = MappingProxyType({})
     numerics: MappingProxyType = MappingProxyType({})
     estimation: MappingProxyType = MappingProxyType({})
+    # SPEC_22 Step 2c: `[wind] vertical_reading`, "linear" where the namelist does not say.
+    wind_vertical_reading: str = "linear"
 
 
 def _check_run_table(path, section, table, keys):
@@ -926,7 +933,15 @@ def read_run_namelist(path) -> RunNamelist:
             "directory; a run writes only inside its own run directory (SPEC_R1 section 2)."
         )
 
+    reading = document.get("wind", {}).get("vertical_reading", "linear")
+    if reading not in _WIND_VERTICAL_READINGS:
+        raise ControlFileError(
+            f"{path}: [wind] vertical_reading = {reading!r}; accepted values are "
+            f"{list(_WIND_VERTICAL_READINGS)} (SPEC_22 section 3b, Step 2c)."
+        )
+
     return RunNamelist(
+        wind_vertical_reading=reading,
         path=path,
         sha256=cio.sha256(path),
         text=raw_bytes.decode("utf-8"),
