@@ -875,6 +875,10 @@ def _transfer_product(namelist, inputs, anchors, state, estimate, target_run, cu
         "reference_surface_radius_uncertainty_m": scalar_companion(
             "m", "reference_surface_radius_m"),
     }
+    stability, stability_globals = fp.stability_report(
+        target_run["pressure_Pa"], target_run["temperature_K"], inputs.composition, target_deg,
+        np.asarray(inputs.wind["pressure_Pa"].values))
+    variables.update({name: (level, values, attrs) for name, (values, attrs) in stability.items()})
     dataset = xr.Dataset(variables, coords={
         "geopotential_m2s2": (level, target_run["geopotential_m2s2"],
                               fp._attrs("m2 s-2", "geopotential along the local vertical, zero on "
@@ -897,6 +901,7 @@ def _transfer_product(namelist, inputs, anchors, state, estimate, target_run, cu
         "latitude_planetocentric_absent_meaning": "point",
         "mode": namelist.mode,
         "input_hashes": cio.input_hashes(paths, product),
+        **stability_globals,
     }
     cio.history_append(
         dataset,

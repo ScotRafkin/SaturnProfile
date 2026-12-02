@@ -331,6 +331,10 @@ _PROFILE = KindSpec(
         VarSpec("gauge_level_index", dims=(), units="1"),
         VarSpec("boundary_pressure_Pa", dims=(), units="Pa"),
         VarSpec("boundary_level_index", dims=(), units="1"),
+        # SPEC_22 section 3b item 3: the delivered profile's margin against the dry adiabat for normal
+        # hydrogen, reported by every run written since; nothing reads it, so a file without it is valid.
+        VarSpec("stability_margin", required=False, dims=("level",), units="1"),
+        VarSpec("stability_margin_wind_layer", required=False, dims=("level",), units="1"),
     ),
     globals_required=("profile_or_run",),
     groups_required=(

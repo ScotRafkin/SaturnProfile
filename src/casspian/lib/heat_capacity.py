@@ -95,6 +95,38 @@ def mixture_cp(composition, pressure_Pa, latitude_deg, T, mode: str) -> np.ndarr
     return MOLAR_GAS_CONSTANT * total
 
 
+def stability_margins(pressure_Pa, temperature_K, composition, latitude_deg, edges_Pa=None) -> dict:
+    """The margin `kappa - d ln T / d ln p` of each layer of a profile against the dry adiabat for normal hydrogen
+    (SPEC_22 section 1 item 8), `kappa = R / c_p` at the layer's mean pressure and temperature: negative where the
+    layer is superadiabatic. The layers are those between the profile's own levels or, with `edges_Pa`, those
+    between the edges the profile spans, `ln T` linear in `ln p` to them. Increasing pressure:
+    `pressure_top_Pa`, `pressure_bottom_Pa`, `margin`."""
+    p = np.asarray(pressure_Pa, dtype="float64")
+    order = np.argsort(p)
+    x, lnT = np.log(p[order]), np.log(np.asarray(temperature_K, dtype="float64")[order])
+    if edges_Pa is not None:
+        edges = np.sort(np.asarray(edges_Pa, dtype="float64"))
+        at = np.log(edges[(edges >= p[order][0]) & (edges <= p[order][-1])])
+        x, lnT = at, np.interp(at, x, lnT)
+    if x.size < 2:
+        empty = np.empty(0)
+        return {"pressure_top_Pa": empty, "pressure_bottom_Pa": empty, "margin": empty}
+    slope = np.diff(lnT) / np.diff(x)
+    mid_p, mid_T = np.exp(0.5 * (x[:-1] + x[1:])), np.exp(0.5 * (lnT[:-1] + lnT[1:]))
+    kappa = MOLAR_GAS_CONSTANT / mixture_cp(composition, mid_p, latitude_deg, mid_T, "normal")
+    return {"pressure_top_Pa": np.exp(x[:-1]), "pressure_bottom_Pa": np.exp(x[1:]), "margin": kappa - slope}
+
+
+def stability_summary(margins: dict) -> tuple:
+    """`(smallest margin, the pressure at its layer's middle in ln p, the count of superadiabatic layers)`."""
+    margin = np.asarray(margins["margin"], dtype="float64")
+    if margin.size == 0 or not np.isfinite(margin).any():
+        return float("nan"), float("nan"), 0
+    k = int(np.nanargmin(margin))
+    return (float(margin[k]), float(np.sqrt(margins["pressure_top_Pa"][k] * margins["pressure_bottom_Pa"][k])),
+            int(np.sum(margin < 0.0)))
+
+
 def adiabat(T0, p0_Pa, p_top_Pa, composition, latitude_deg, mode: str, steps=400):
     """The dry adiabat from `(p0, T0)` up to `p_top`: `(pressure_Pa, temperature_K)`, RK4 in `ln p`."""
     x = np.linspace(np.log(p0_Pa), np.log(p_top_Pa), steps + 1)

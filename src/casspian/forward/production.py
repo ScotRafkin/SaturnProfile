@@ -31,6 +31,7 @@ import xarray as xr
 from casspian.lib import composition as comp
 from casspian.lib import control as ctl
 from casspian.lib import geopotential as gp
+from casspian.lib import heat_capacity as hc
 from casspian.lib.gravity import validated_degrees
 from casspian.lib import hydrostatic as hs
 from casspian.lib import io as cio
@@ -320,6 +321,59 @@ def _attrs(units, long_name, provenance, **extra):
     return out
 
 
+def stability_report(pressure_Pa, temperature_K, composition, latitude_deg, wind_pressure_Pa) -> tuple:
+    """What a run reports of its delivered profile's stability (SPEC_22 section 1 item 8, section 3b item 3): the
+    model never adjusts, it reports. `(variables, globals)`, the variables on the profile's levels in their own order.
+
+    The margin is `kappa - d ln T / d ln p` against the dry adiabat for normal hydrogen, heat capacity from the
+    run's composition (`lib.heat_capacity`), negative where superadiabatic. It is given twice:
+
+    * `stability_margin`, between each delivered level and the next deeper one (NaN at the deepest);
+    * `stability_margin_wind_layer`, of the layer of the wind grid a level lies in, `ln T` linear in `ln p` to the
+      wind's pressure nodes (NaN outside the layers the profile spans). The wind is linear in `ln p` between its
+      nodes (decision L), so this is the scale on which a wind can change a slope, and the one a fitted wind's
+      stability rows hold.
+    """
+    p = np.asarray(pressure_Pa, dtype="float64")
+    order = np.argsort(p)
+    own = hc.stability_margins(p, temperature_K, composition, latitude_deg)
+    wind = hc.stability_margins(p, temperature_K, composition, latitude_deg, wind_pressure_Pa)
+    between = np.full(p.shape, np.nan)
+    between[order[:-1]] = own["margin"]
+    layer = np.full(p.shape, np.nan)
+    if wind["margin"].size:
+        k = np.searchsorted(wind["pressure_bottom_Pa"], p, side="left")
+        inside = (p >= wind["pressure_top_Pa"][0]) & (p <= wind["pressure_bottom_Pa"][-1])
+        layer[inside] = wind["margin"][np.minimum(k[inside], wind["margin"].size - 1)]
+    variables = {
+        "stability_margin": (between, _attrs(
+            "1", "kappa - d ln T / d ln p between this level and the next deeper one, kappa = R / c_p for normal "
+                 "hydrogen from the run's composition; negative where superadiabatic", "derived")),
+        "stability_margin_wind_layer": (layer, _attrs(
+            "1", "kappa - d ln T / d ln p across the layer of the wind grid this level lies in, ln T linear in "
+                 "ln p to the wind's pressure nodes; negative where superadiabatic", "derived")),
+    }
+    a, b = hc.stability_summary(own), hc.stability_summary(wind)
+    attrs = {
+        "stability_margin_minimum": a[0], "stability_margin_minimum_pressure_Pa": a[1],
+        "superadiabatic_layers": np.int32(a[2]),
+        "stability_margin_wind_layer_minimum": b[0], "stability_margin_wind_layer_minimum_pressure_Pa": b[1],
+        "superadiabatic_wind_layers": np.int32(b[2]),
+    }
+    return variables, attrs
+
+
+def stability_line(attrs) -> str:
+    """One line for the end of a run, from the product's globals."""
+    return (f"stability, kappa - d ln T / d ln p for normal hydrogen: between delivered levels the smallest margin "
+            f"{float(attrs['stability_margin_minimum']):.4f} at "
+            f"{float(attrs['stability_margin_minimum_pressure_Pa']) / 100:.4g} mbar, "
+            f"{int(attrs['superadiabatic_layers'])} superadiabatic; on the wind grid's layers "
+            f"{float(attrs['stability_margin_wind_layer_minimum']):.4f} at "
+            f"{float(attrs['stability_margin_wind_layer_minimum_pressure_Pa']) / 100:.4g} mbar, "
+            f"{int(attrs['superadiabatic_wind_layers'])} superadiabatic")
+
+
 def _declared_terms(anchor_root) -> list:
     """The uncertainty terms the anchor declares, from its companions' term lists."""
     terms = []
@@ -504,6 +558,10 @@ def _product_dataset(namelist, inputs, anchor_root, production, p_tab, T_tab, pr
                                         "pressure by p_b_rule", "index")),
         "boundary_level_index": ((), np.int32(0), _attrs("1", "the level of the boundary", "index")),
     }
+    stability, stability_globals = stability_report(
+        production.pressure_Pa, production.temperature_K, inputs.composition,
+        float(anchor_root["latitude_planetocentric_deg"].values), np.asarray(inputs.wind["pressure_Pa"].values))
+    variables.update({name: (level, values, attrs) for name, (values, attrs) in stability.items()})
     dataset = xr.Dataset(
         variables,
         coords={"geopotential_m2s2": (level, production.geopotential.geopotential_m2s2,
@@ -526,6 +584,7 @@ def _product_dataset(namelist, inputs, anchor_root, production, p_tab, T_tab, pr
         "latitude_planetocentric_absent_meaning": "point",
         "mode": namelist.mode,
         "input_hashes": cio.input_hashes(input_paths, product),
+        **stability_globals,
     }
     cio.history_append(
         dataset,
@@ -582,6 +641,8 @@ def main(argv=None) -> int:
     else:
         result = run(args.namelist)
     print(f"wrote {result.product}")
+    with xr.open_datatree(result.product) as written:
+        print(stability_line(written.attrs))
     if result.figures is not None:
         from casspian.tools.plots import describe
 

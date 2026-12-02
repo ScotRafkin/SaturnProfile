@@ -4,7 +4,22 @@ One pass: the wind from the state; the targets' runs (copies of their base runs 
 changed, under `work/`); the weights; the solve, robust by Huber's rule. It repeats until the delivered
 temperature changes by less than the tolerance at every target. Then each IRIS group's systematic part is sized
 by the consistency check and the fit is made again once from there (SPEC_21 section 1 item 7), and the wind and its
-posterior standard deviation are written.
+posterior standard deviation are written. With them, where the radio profiles are averaged into layers, the level
+offset `Lambda(p)`: the offset in kelvin at the reference that takes it to the zonal mean, read off after the solve
+with its posterior covariance and written to `<fit name>_level.nc` (SPEC_22 section 1 items 1 and 7).
+
+**A fit that sets its own tabulation and delivers a stable field** (SPEC_22 section 3b, Step 2). With
+`[tabulation]`, every anchor a run uses is tabulated at `n` points per layer of the forward wind grid, the fit's
+reference as it is, not smoothed, and `n` is found: a forward run converges at first order in its anchor's spacing,
+so a run at `n` against one at `n / 2` estimates the error of the run at `n`, and `n` is doubled from 2 until that
+is within the truncation tolerance on layer means at every target. It is tested again at the final state. With a
+`tolerance` under `[stability]`, the one-sided rows also stand at every delivered latitude against the adiabat
+itself (`stability.FieldStability`), formed on the product's own section, which each pass makes: the reference
+smoothed, with the level offset of the solve before, carried by two marches. The solve of a pass is then settled on
+the hinge (`settle`), and the passes end only when no delivered layer of the wind grid is over the adiabat and the
+least stable one is within the stability tolerance of it: something binds, so the adjustment is no larger than it
+must be (SPEC_22 v0.7 section 3b item 2). How far the other layers move is reported, not bounded: the adjustment is
+made through a smooth wind. The tabulation is tested at every pass, so the count rises when the shear does.
 
 Every amplitude, length, form and threshold is the control file's, each with its basis in a comment (SPEC_21
 section 1 item 10); a source's own errors are in its data (item 5).
@@ -14,6 +29,8 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
+from datetime import datetime, timezone
 import shutil
 import tomllib
 from concurrent.futures import ProcessPoolExecutor
@@ -22,17 +39,22 @@ from pathlib import Path
 
 import numpy as np
 import xarray as xr
+from scipy.linalg import cho_solve
 
 from casspian.forward import transfer as forward_transfer
 from casspian.lib import heat_capacity as hc
 from casspian.lib import io as cio
 from casspian.lib.constants import MOLAR_GAS_CONSTANT
 from casspian.tools.lindal import lindal_wind as lw
+from casspian.tools.section import section as section_tool
+from casspian.tools.wind.estimation import reference as level_reference
 from casspian.tools.wind.estimation import solver
+from casspian.tools.wind.estimation import stability as one_sided
 from casspian.tools.wind.estimation.gradient import Systematic, TemperatureGradients, layer_pressures, read_levels, wind_term
 from casspian.tools.wind.estimation.prior import DensePrior, fine_grid, temperature_prior
-from casspian.tools.wind.estimation.radio import Profile, RadioTargets, Representativeness, Target, interp_ln_p
-from casspian.tools.wind.estimation.stability import GROUP as STABILITY, Stability
+from casspian.tools.wind.estimation.radio import (Profile, RadioTargets, Representativeness, Target, interp_ln_p,
+                                                  layer_mean)
+from casspian.tools.wind.estimation.stability import GROUP as STABILITY, Constraint, FieldStability, Stability, hinge_keys
 from casspian.tools.wind.estimation.state import Basis
 
 TOOL = "casspian-wind-fit"
@@ -44,6 +66,16 @@ WORKERS = max(1, min(10, (os.cpu_count() or 2) - 2))
 TOP_EXTENSION_DECADES = 1.0
 #: `value_provenance` of the levels added above the base wind's top: extrapolated.
 EXTRAPOLATED = 3
+#: The points per layer the search for the tabulation starts from and the most it will try before stopping.
+FIRST_POINTS, MOST_POINTS = 2, 64
+#: The datum of a march to the section's edge, as `casspian-section` sets it: the datum only places a run's altitude,
+#: which the rows do not use, and 100 mbar is a level of every anchor.
+SECTION_DATUM_Pa = 1.0e4
+#: The solve of a pass is settled on the hinge when no row's slope moves by this fraction of the hinge's width; Huber's
+#: weights and the settled rows are brought to agree in at most this many rounds.
+SETTLED, ROUNDS = 0.01, 20
+#: After the passes end, the tests at the final state may send the fit back to its passes this many times.
+FINAL_TRIES = 4
 
 
 def extend_top(wind: xr.Dataset, decades=TOP_EXTENSION_DECADES) -> xr.Dataset:
@@ -91,8 +123,36 @@ def _run_job(namelist):
     return str(forward_transfer.run(namelist).product)
 
 
-def copy_run(base, name, wind, work, root) -> Path:
-    """A run directory for `base`'s target under `wind`, nothing but the wind changed (as SPEC_17)."""
+def _anchor_job(args):
+    """A derived anchor written by `casspian-level-reference`'s construction: its slug, its kinds N and C, its
+    levels and its own stability margins."""
+    level, manifest, here, slug, fit, offset, points, smooth = args
+    made = level_reference.derive(level, manifest, here, slug, fit, offset=offset, points=points, smooth=smooth)
+    return {"slug": made["slug"], "refractivity": str(made["paths"]["refractivity"]),
+            "composition": str(made["paths"]["composition"]), "pressure_Pa": made["pressure_Pa"],
+            "margin": made["stability"]["margin"]}
+
+
+def _march_job(args):
+    """One march of a section, produced at each latitude (`casspian-section`'s own march): what the rows read."""
+    path, latitudes = args
+    result = section_tool.march(Path(path), latitudes)
+    return {latitude: {key: np.asarray(profile[key], dtype="float64")
+                       for key in ("label_pressure_Pa", "pressure_Pa", "temperature_K")}
+            for latitude, profile in result["profiles"].items()}
+
+
+def _replace_line(text, key, line):
+    text, count = re.subn(rf"(?m)^{key}\s*=.*$", lambda _: line, text)
+    if count != 1:
+        raise ValueError(f"the base run's namelist has {count} lines setting {key!r}, not one")
+    return text
+
+
+def copy_run(base, name, wind, work, root, anchor=None, target_deg=None, datum_Pa=None) -> Path:
+    """A run directory for `base`'s target under `wind`, nothing but the wind changed (as SPEC_17). With `anchor`,
+    a derived anchor's slug, kind N and kind C (on its levels, as `forward.transfer.place` needs), the run starts
+    from it; with `target_deg` it ends there; `datum_Pa` replaces the datum isobar."""
     source = root / "forward" / base
     target = work / name
     if target.exists():
@@ -106,9 +166,31 @@ def copy_run(base, name, wind, work, root) -> Path:
     occul = os.path.relpath(root / "occul_data", target).replace(os.sep, "/")
     text = text.replace('path   = "../../occul_data/', f'path   = "{occul}/')
     text = text.replace("figures = true", "figures = false")
+    if anchor is not None:
+        relative = lambda path: os.path.relpath(path, target).replace(os.sep, "/")
+        text = _replace_line(text, "slug", f'slug   = "{anchor["slug"]}"')
+        text = _replace_line(text, "path", f'path   = "{relative(anchor["refractivity"])}"')
+        text = _replace_line(text, "composition", f'composition = "{relative(anchor["composition"])}"')
+    if target_deg is not None:
+        text = _replace_line(text, "latitude_planetocentric_deg", f"latitude_planetocentric_deg = {float(target_deg)!r}")
+    if datum_Pa is not None:
+        text = _replace_line(text, "datum_isobar_Pa", f"datum_isobar_Pa = {float(datum_Pa)!r}")
     namelist = target / f"{name}.toml"
     namelist.write_bytes(text.encode("utf-8"))
     return namelist
+
+
+@dataclass
+class Tabulation:
+    """How finely every anchor a run uses is tabulated (SPEC_22 section 3b item 1): the tolerance and the
+    reference's own reduction manifest from the control file; the points per layer, found."""
+
+    tolerance_K: float
+    manifest: Path
+    points: int = 0                               #: points per layer of the forward wind grid, once found
+    anchors: dict = field(default_factory=dict)   #: the fit's anchor at each points per layer made so far
+    estimate_K: dict = field(default_factory=dict)   #: each target's estimated truncation at the last test
+    tests: list = field(default_factory=list)     #: every test made: where, the points, the estimates
 
 
 @dataclass
@@ -134,6 +216,8 @@ class Problem:
     systematic_length_deg: float
     systematic_form: str
     stability: Stability = None
+    tabulation: Tabulation = None
+    everywhere: FieldStability = None                 #: the rows at every delivered latitude, or None
     lat: np.ndarray = field(init=False)
     pressure: np.ndarray = field(init=False)
     wind_out: xr.Dataset = field(init=False)          #: the base wind extended above its top: the files' grid
@@ -266,10 +350,32 @@ def read_control(control_path) -> Problem:
         stability = Stability(float(c["stability"]["sigma"]), float(c["stability"]["width"]), composition,
                               {t.name: float(t.latitude_deg) for t in targets}, (ap, aT), float(reference.latitude_deg),
                               np.asarray(wind["pressure_Pa"].values, dtype="float64"))
+    tabulation = None
+    if "tabulation" in c:
+        tabulation = Tabulation(float(c["tabulation"]["truncation_tolerance_K"]),
+                                (root / r["reference"]["manifest"]).resolve())
+    everywhere = None
+    if stability is not None and "tolerance" in c["stability"]:
+        s = c["stability"]
+        tolerance = float(s["tolerance"])
+        sigma, width = hinge_keys(tolerance)
+        if stability.sigma > sigma * (1 + 1e-9) or stability.width > width * (1 + 1e-9):
+            raise ValueError(f"{control_path}: [stability] sigma and width must not exceed {sigma:g}, which holds a layer "
+                             f"within the tolerance {tolerance:g} (stability.hinge_keys)")
+        if tabulation is None or not radio.average_layers:
+            raise ValueError(f"{control_path}: the stability rows at every delivered latitude are formed on the product's "
+                             "reference, which needs [tabulation] and average_layers")
+        limit, step = float(s["latitude_limit_deg"]), float(s["latitude_step_deg"])
+        grid = np.linspace(-limit, limit, int(round(2 * limit / step)) + 1)
+        # Every latitude the product delivers: its section's grid and the fit's own targets. The reference's own
+        # latitude has no row: no wind changes the reference.
+        latitudes = np.unique(np.concatenate([grid, [float(t.latitude_deg) for t in targets]]))
+        everywhere = FieldStability(stability.sigma, stability.width, tolerance, composition, latitudes,
+                                    float(reference.latitude_deg), np.asarray(wind["pressure_Pa"].values, dtype="float64"))
     return Problem(c["fit"]["name"], here, root, basis, prior, radio, gradients, wind, composition, gravity, rotation,
                    c["solve"]["tolerance_K"], c["solve"]["max_passes"], here / c["fit"]["output"], control_path,
                    float(c["robust"]["huber_threshold"]), float(g["systematic"]["latitude_correlation_deg"]),
-                   g["systematic"]["form"], stability)
+                   g["systematic"]["form"], stability, tabulation, everywhere)
 
 
 def base_shear(problem: Problem) -> np.ndarray:
@@ -309,21 +415,186 @@ class Pass:
     wind: xr.Dataset
     active: str = "none"      #: where the stability constraint is active at this linearization
     shared: np.ndarray = None  #: the radio's shared anchor term, on the first rows of `blocks`
+    reference_term: object = None  #: the radio's `ReferenceTerm` at this linearization, or None
+    observed: solver.Blocks = None   #: the observations' rows alone, where the one-sided rows are settled
+    constraint: Constraint = None    #: the one-sided rows before the hinge, the targets' first, or None
+    field_start: int = 0             #: the first of `constraint`'s rows that belongs to the delivered latitudes
+    excess: np.ndarray = None        #: `d ln T / d ln p - kappa` of the product's section, `(latitude, layer)`
+    rows: np.ndarray = None          #: the delivered latitudes' row of each `(latitude, layer)`, -1 for none
+    offset_K: np.ndarray = None      #: the level offset the product's section was made with, by layer
+    reference_margin: np.ndarray = None   #: the product's reference's own margins, by layer
+    rounds: int = 0                  #: the rounds between Huber's weights and the settled rows in this pass's solve
+    tested: bool = False             #: the tabulation tested at this linearization, and within its tolerance
 
 
-def linearize(problem: Problem, state, work: Path, pool, data=None) -> Pass:
-    """The runs and the weights at `state`. `data`, for a synthetic case, replaces the observed `y`."""
+def reference_edges(problem: Problem) -> np.ndarray:
+    """The nodes of the forward wind grid that bound the layers the reference's own levels span entirely: the layers
+    of the level offset and of every derived anchor."""
+    nodes = np.sort(problem.pressure)
+    p = problem.radio.profiles[problem.radio.reference.name][0]
+    _, covered = layer_mean(np.log(p), np.log(nodes))
+    k = np.flatnonzero(covered)
+    if k.size == 0 or not np.array_equal(k, np.arange(k[0], k[-1] + 1)):
+        raise ValueError("the reference does not span a contiguous run of the wind grid's layers")
+    return nodes[k[0]:k[-1] + 2]
+
+
+def ensure_anchors(problem: Problem, pool, counts) -> None:
+    """The fit's anchor at each of `counts` points per layer, made where it is not yet: the reference as it is, not
+    smoothed, its own rows kept, linear in `ln T` against `ln p` between them (SPEC_22 section 3b item 1), derived
+    under the fit's directory."""
+    tab = problem.tabulation
+    missing = [n for n in counts if n not in tab.anchors]
+    level = {"edges_Pa": reference_edges(problem)}
+    jobs = [pool.submit(_anchor_job, (level, str(tab.manifest), str(problem.directory / "work_anchors"),
+                                      f"{problem.name}_anchor_p{n}", problem.name, False, n, False)) for n in missing]
+    for n, job in zip(missing, jobs):
+        tab.anchors[n] = job.result()
+        print(f"the fit's anchor at {n} point(s) per layer: {tab.anchors[n]['pressure_Pa'].size} levels", flush=True)
+
+
+def submit_runs(problem: Problem, wind, work: Path, pool, points=None, tag="") -> list:
+    """The targets' runs under `wind`, started: from each target's base run, or, with a tabulation, from the fit's
+    anchor at `points` per layer (the fit's own unless given)."""
+    anchor = None
+    if problem.tabulation is not None:
+        anchor = problem.tabulation.anchors[problem.tabulation.points if points is None else points]
+    lists = [copy_run(t.run, f"{problem.name}{tag}_{i}", wind, work, problem.root, anchor)
+             for i, t in enumerate(problem.radio.targets)]
+    return [pool.submit(_run_job, namelist) for namelist in lists]
+
+
+def layer_means(problem: Problem, products) -> dict:
+    """Each target's delivered temperature as layer means in `ln p` on the wind grid's layers its rows use, those
+    both the delivered and the observed profile span; NaN elsewhere."""
+    edges = np.log(np.sort(problem.pressure))
+    out = {}
+    for target in problem.radio.targets:
+        root = products[target.name].to_dataset(inherit=False)
+        p = np.asarray(root["pressure_Pa"].values, dtype="float64")
+        T = np.asarray(root["temperature_K"].values, dtype="float64")
+        order = np.argsort(p)
+        W, covered = layer_mean(np.log(p[order]), edges)
+        _, observed = layer_mean(np.log(problem.radio.profiles[target.name][0]), edges)
+        values = W @ T[order]
+        values[~(covered & observed)] = np.nan
+        out[target.name] = values
+    return out
+
+
+def truncation(fine: dict, coarse: dict) -> dict:
+    """Each target's largest difference in layer mean temperature between two tabulations."""
+    return {name: float(np.nanmax(np.abs(fine[name] - coarse[name]))) for name in fine}
+
+
+def find_points(problem: Problem, state, pool) -> None:
+    """The points per layer at `state` (SPEC_22 section 3b item 1): doubled from `FIRST_POINTS` until the targets' runs
+    at `n` and at `n / 2` agree within the truncation tolerance on layer means."""
+    tab = problem.tabulation
+    wind = wind_dataset(problem, state)
+    work = problem.directory / "work_tabulation"
+
+    def means(n):
+        jobs = submit_runs(problem, wind, work, pool, n, f"_p{n}")
+        return lambda: layer_means(problem, {t.name: tree(job.result()) for t, job in zip(problem.radio.targets, jobs)})
+
+    n = FIRST_POINTS
+    ensure_anchors(problem, pool, (n // 2, n))
+    started = {m: means(m) for m in (n // 2, n)}
+    found = {m: get() for m, get in started.items()}
+    while True:
+        estimate = truncation(found[n], found[n // 2])
+        tab.tests.append({"where": "the first pass", "points": n, "estimate_K": estimate})
+        print(f"tabulation, the first pass: {n} against {n // 2} point(s) per layer, largest difference in layer mean T "
+              + ", ".join(f"{k} {v:.3f} K" for k, v in estimate.items()) + f"; tolerance {tab.tolerance_K} K", flush=True)
+        if max(estimate.values()) <= tab.tolerance_K:
+            break
+        n *= 2
+        if n > MOST_POINTS:
+            raise RuntimeError(f"the truncation tolerance {tab.tolerance_K} K is not met by {MOST_POINTS} points per layer")
+        ensure_anchors(problem, pool, (n,))
+        found[n] = means(n)()
+    tab.points, tab.estimate_K = n, estimate
+    shutil.rmtree(work, ignore_errors=True)
+
+
+def check_points(problem: Problem, current, pool, where="the final state") -> bool:
+    """The same test at one linearization: its runs against runs at half its points per layer."""
+    tab = problem.tabulation
+    ensure_anchors(problem, pool, (tab.points // 2,))
+    work = problem.directory / "work_tabulation"
+    jobs = submit_runs(problem, current.wind, work, pool, tab.points // 2, f"_p{tab.points // 2}")
+    coarse = layer_means(problem, {t.name: tree(job.result()) for t, job in zip(problem.radio.targets, jobs)})
+    estimate = truncation(layer_means(problem, current.products), coarse)
+    tab.tests.append({"where": where, "points": tab.points, "estimate_K": estimate})
+    tab.estimate_K = estimate
+    current.tested = max(estimate.values()) <= tab.tolerance_K
+    print(f"tabulation, {where}: {tab.points} against {tab.points // 2} point(s) per layer, largest difference in "
+          "layer mean T " + ", ".join(f"{k} {v:.3f} K" for k, v in estimate.items()) + f"; tolerance {tab.tolerance_K} K",
+          flush=True)
+    shutil.rmtree(work, ignore_errors=True)
+    return max(estimate.values()) <= tab.tolerance_K
+
+
+def submit_product(problem: Problem, work: Path, pool, offset_K=None):
+    """The product's reference for one pass, started: the fit's reference smoothed to the wind grid's layers with the
+    level offset `offset_K` (none yet at a first pass), at the fit's points per layer."""
+    edges = reference_edges(problem)
+    offset = np.zeros(edges.size - 1) if offset_K is None else np.asarray(offset_K, dtype="float64")
+    if offset.size != edges.size - 1:
+        raise ValueError("the level offset is not on the reference's layers")
+    level = {"edges_Pa": edges, "offset_K": offset, "sd_K": None}
+    return pool.submit(_anchor_job, (level, str(problem.tabulation.manifest), str(work / "product"),
+                                     f"{problem.name}_product", problem.name, True, problem.tabulation.points, True))
+
+
+def submit_marches(problem: Problem, wind, work: Path, pool, anchor) -> list:
+    """The product's section for one pass, started: `anchor` carried under `wind` to every delivered latitude by two
+    marches, one toward each pole, as `casspian-section` makes a section."""
+    latitudes = problem.everywhere.latitudes_deg
+    limit = float(np.max(np.abs(latitudes)))
+    jobs = []
+    for target, side in ((-limit, latitudes < problem.everywhere.anchor_latitude_deg),
+                         (limit, latitudes >= problem.everywhere.anchor_latitude_deg)):
+        if side.any():
+            namelist = copy_run(problem.radio.targets[0].run, f"{problem.name}_{'north' if target > 0 else 'south'}", wind,
+                                work, problem.root, anchor, target, SECTION_DATUM_Pa)
+            jobs.append(pool.submit(_march_job, (str(namelist), latitudes[side])))
+    return jobs
+
+
+def gather_section(problem: Problem, jobs) -> tuple:
+    """`(labels, pressure, temperature)` of the marches, the last two `(latitude, level)` on the delivered latitudes."""
+    profiles = {}
+    for job in jobs:
+        profiles.update(job.result())
+    latitudes = problem.everywhere.latitudes_deg
+    labels = profiles[float(latitudes[0])]["label_pressure_Pa"]
+    for latitude in latitudes:
+        if not np.array_equal(profiles[float(latitude)]["label_pressure_Pa"], labels):
+            raise ValueError(f"the levels at {latitude} deg differ from those at {latitudes[0]} deg")
+    return (labels, np.stack([profiles[float(v)]["pressure_Pa"] for v in latitudes]),
+            np.stack([profiles[float(v)]["temperature_K"] for v in latitudes]))
+
+
+def linearize(problem: Problem, state, work: Path, pool, data=None, offset_K=None) -> Pass:
+    """The runs and the weights at `state`. `data`, for a synthetic case, replaces the observed `y`. `offset_K` is
+    the level offset the product's section is made with, where the rows stand at every delivered latitude."""
     wind = wind_dataset(problem, state)
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
-    lists = [copy_run(t.run, f"{problem.name}_{i}", wind, work, problem.root) for i, t in enumerate(problem.radio.targets)]
-    paths = list(pool.map(_run_job, lists))
-    products = {t.name: tree(path) for t, path in zip(problem.radio.targets, paths)}
+    runs = submit_runs(problem, wind, work, pool)
+    made = None if problem.everywhere is None else submit_product(problem, work, pool, offset_K)
+    products = {t.name: tree(job.result()) for t, job in zip(problem.radio.targets, runs)}
     first = products[problem.radio.targets[0].name].to_dataset(inherit=False)
     labels = np.asarray(first["pressure_label_Pa"].values, dtype="float64")
     centers = problem.gradients.placements()
     level_p = np.stack([layer_pressures(center) for center in centers])
+    marches = None
+    if made is not None:
+        made = made.result()
+        marches = submit_marches(problem, wind, work, pool, made)
     all_p = np.concatenate([labels, level_p.ravel()])
     chunks = np.array_split(np.arange(all_p.size), WORKERS)
     jobs = [(wind, problem.composition, problem.gravity, problem.rotation, all_p[c], problem.lat.size) for c in chunks if c.size]
@@ -337,21 +608,117 @@ def linearize(problem: Problem, state, work: Path, pool, data=None) -> Pass:
     radio_block = problem.radio.block(problem.basis, products, unit[:labels.size], problem.lat, delivered,
                                       problem.pressure)
     gradient_block = problem.gradients.block(problem.basis, state, at, problem.lat)
-    parts = [radio_block, gradient_block]
-    active = "none"
-    if problem.stability is not None:
-        parts.append(problem.stability.block(delivered, problem.basis.size))
-        active = (problem.stability.report() + "; excess already in the anchor, not penalized: "
-                  + problem.stability.report_source())
-    blocks = solver.concatenate(parts)
+    observed = solver.concatenate([radio_block, gradient_block])
     if data is not None:
         # A synthetic case replaces the observations, `data` one value per observation row; the constraint's rows
         # keep their own `y`.
-        observed = blocks.groups != STABILITY
-        y = blocks.y.copy()
-        y[observed] = data
-        blocks = solver.Blocks(y, blocks.h, blocks.H, blocks.R, blocks.groups)
-    return Pass(state, products, blocks, radio_block, wind, active, problem.radio.shared)
+        observed = solver.Blocks(np.asarray(data, dtype="float64"), observed.h, observed.H, observed.R, observed.groups)
+    out = Pass(state, products, observed, radio_block, wind, "none", problem.radio.shared, problem.radio.reference_term,
+               observed)
+    if problem.stability is None:
+        return out
+    if problem.everywhere is None:
+        out.blocks = solver.concatenate([observed, problem.stability.block(delivered, problem.basis.size)])
+    else:
+        # The one-sided rows before the hinge, the targets' first, then every delivered latitude's.
+        at_targets = problem.stability.constraint(delivered)
+        s_labels, s_pressure, s_temperature = gather_section(problem, marches)
+        # The section's isobars are labeled by its own anchor's reduced pressures, which are not the fit's anchor's
+        # to round-off, so they get their own balance weights.
+        chunks = np.array_split(np.arange(s_labels.size), WORKERS)
+        s_unit = np.vstack(list(pool.map(_weight_job, [(wind, problem.composition, problem.gravity, problem.rotation,
+                                                         s_labels[c], problem.lat.size) for c in chunks if c.size])))
+        everywhere = problem.everywhere.constraint(problem.basis, problem.everywhere.latitudes_deg, s_labels, s_pressure,
+                                              s_temperature, s_unit, problem.lat)
+        out.constraint = Constraint.join([at_targets, everywhere])
+        out.field_start = at_targets.z.size
+        out.excess, out.rows = problem.everywhere.excess.copy(), problem.everywhere.rows.copy()
+        out.offset_K = None if offset_K is None else np.asarray(offset_K, dtype="float64").copy()
+        out.reference_margin = np.asarray(made["margin"], dtype="float64")
+        out.blocks = solver.concatenate([observed, out.constraint.block()])
+    out.active = (problem.stability.report() + "; excess already in the anchor, not penalized: "
+                  + problem.stability.report_source())
+    return out
+
+
+def settle(problem: Problem, current: Pass) -> tuple:
+    """The solve of one pass, robust by Huber's rule: `(solution, weighted blocks, weights)`. Where the one-sided
+    rows are kept before the hinge (`Pass.constraint`), they are settled first: within one linearization of the
+    forward model the hinge is the only thing that is not linear, and the solve repeated on its own prediction does
+    not converge for a narrow hinge. With Huber's weights held, the observations and the prior are a Gaussian in the
+    state, and the rows are brought to their one minimum against it (`stability.settle`); the solve is then made
+    with the hinge taken there, which gives the same state and the factors every later reading uses, and its weights
+    are held for another round until the two agree. The pass's blocks become the settled ones."""
+    if current.constraint is None:
+        return solver.robust(problem.prior, current.state, current.blocks, problem.huber_threshold, exempt=(STABILITY,))
+    constraint, state, observed = current.constraint, current.state, current.observed
+    n = observed.y.size
+    BDt = problem.prior.apply(constraint.D).T
+    _, held, _ = solver.robust(problem.prior, state, observed, problem.huber_threshold)
+    for round_ in range(1, ROUNDS + 1):
+        free = solver.linearized(problem.prior, state, held)
+        m = free.state - state
+        CDt = BDt - free.BHt @ cho_solve(free.factor, held.H @ BDt)
+        v, _ = one_sided.settle(constraint.D @ CDt, constraint.predicted(m), constraint.sigma, constraint.width, SETTLED)
+        dx = m + CDt @ v
+        blocks = solver.concatenate([observed, constraint.block(dx)])
+        solution, weighted, weights = solver.robust(problem.prior, state, blocks, problem.huber_threshold,
+                                                    exempt=(STABILITY,))
+        moved = float(np.max(np.abs(constraint.D @ (solution.state - state - dx))))
+        if moved < SETTLED * constraint.width:
+            current.blocks, current.rounds = blocks, round_
+            return solution, weighted, weights
+        held = solver.Blocks(observed.y, observed.h, observed.H, weighted.R[:n, :n], observed.groups)
+    raise RuntimeError(f"Huber's weights and the one-sided rows did not agree in {ROUNDS} rounds; the last differed by a slope "
+                       f"of {moved:.3g}")
+
+
+def offset_from(current: Pass, solution) -> np.ndarray:
+    """The level offset by layer, in kelvin, read off one solve on `current` (as `level_offset` reads the final one):
+    what the product's section of the following pass is made with. None where the radio rows are not layer means."""
+    term = current.reference_term
+    if term is None:
+        return None
+    q = term.pressure_Pa
+    cross = np.zeros((q.size, solution.innovation.size))
+    cross[:, :term.rows] = term.cross(q)
+    mean, _ = solver.shared_posterior(solution, cross, term.covariance(q, q))
+    W, _ = term.layers()
+    return (W * term.temperature_K[None, :]) @ mean
+
+
+def on_grid(current: Pass, values) -> np.ndarray:
+    """One value per delivered latitude's row of `current`, on the `(latitude, layer)` grid."""
+    out = np.full(current.rows.shape, np.nan)
+    there = current.rows >= 0
+    out[there] = np.asarray(values)[current.rows[there]]
+    return out
+
+
+def outcome(problem: Problem, excess, watched=None) -> dict:
+    """The stability outcome on a section's `excess` (SPEC_22 v0.7 section 3b item 2): the count of layers of the
+    wind grid over the adiabat, and the least stable layer, the largest excess. `ok` where none is over and the least
+    stable is within the tolerance of the adiabat, so that something binds; where no layer was over or would be
+    without the rows (`watched` empty) nothing need bind. Reported and not bounded: how far past the adiabat the
+    `watched` layers are, those over it at the linearization before or in its solve without the rows."""
+    field = problem.everywhere
+    over = np.isfinite(excess) & (excess > 0.0)
+    i, k = np.unravel_index(int(np.nanargmax(excess)), excess.shape)
+    past = 0.0
+    if watched is not None and (watched & np.isfinite(excess)).any():
+        past = float(max(0.0, np.max(-excess[watched & np.isfinite(excess)])))
+    return {"layers": int(np.isfinite(excess).sum()), "over": int(over.sum()), "latitudes_over": int(over.any(axis=1).sum()),
+            "largest_excess": float(excess[i, k]), "at_latitude_deg": float(field.latitudes_deg[i]),
+            "at_pressure_Pa": (float(field.nodes[k]), float(field.nodes[k + 1])),
+            "watched": 0 if watched is None else int(watched.sum()), "overshoot": past,
+            "ok": bool(not over.any() and (excess[i, k] >= -field.tolerance or watched is None or not watched.any()))}
+
+
+def describe_outcome(o: dict) -> str:
+    return (f"{o['over']} of {o['layers']} delivered layers over the adiabat at {o['latitudes_over']} latitudes, the largest "
+            f"excess {o['largest_excess']:+.5f} at {o['at_latitude_deg']:.2f} deg, {o['at_pressure_Pa'][0] / 100:.0f} to "
+            f"{o['at_pressure_Pa'][1] / 100:.0f} mbar (the least stable layer); of the {o['watched']} layers that were over "
+            f"it or would be without the rows, the farthest past it {o['overshoot']:.5f}")
 
 
 def _delivered(products, radio):
@@ -370,9 +737,11 @@ class Fit:
     weights: np.ndarray = None   #: Huber's weights on the last linearization, 1 where untouched
     weighted: solver.Blocks = None
     sigma_wind: np.ndarray = None
+    outcomes: list = field(default_factory=list)   #: the stability outcome at every linearization of the passes
+    watched: np.ndarray = None   #: the layers followed for overshoot at the final linearization
 
 
-def iterate(problem: Problem, start, work: Path, pool, data=None) -> Fit:
+def iterate(problem: Problem, start, work: Path, pool, data=None, offset_K=None) -> Fit:
     """Solve, rebuild, rerun, relinearize, until the delivered temperatures settle. SPEC_19 section 1
     item 5. The first pass stands at `start`.
 
@@ -381,16 +750,34 @@ def iterate(problem: Problem, start, work: Path, pool, data=None) -> Fit:
     solve mixed with the one before it. A fixed point of the acceleration is a fixed point of the plain pass:
     the route changes, the equations do not. An accelerated step can land near-still by chance, so it cannot end
     the iteration: only a plain step that changes the delivered temperature by under the tolerance does, and
-    the fit returned is that plain solve."""
+    the fit returned is that plain solve.
+
+    Where the rows stand at every delivered latitude, the product's section of each linearization is made with the
+    level offset read off the solve before it (`offset_K` for the first), mixed as the state is on an accelerated
+    step, and a plain step ends the iteration only if the stability outcome also holds at the linearization it leads
+    to (`outcome`)."""
     state = np.asarray(start, dtype="float64")
-    current = linearize(problem, state, work, pool, data)
-    changes = []
-    residual_before, solve_before = None, None
+    current = linearize(problem, state, work, pool, data, offset_K)
+    changes, outcomes = [], []
+    if problem.everywhere is not None:
+        outcomes.append(outcome(problem, current.excess))
+        print(f"stability at the first linearization: {describe_outcome(outcomes[-1])}; the product's reference itself, "
+              f"smallest margin {current.reference_margin.min():+.5f}", flush=True)
+    residual_before, solve_before, offset_before = None, None, None
     for count in range(1, problem.max_passes + 1):
+        solution, weighted, weights = settle(problem, current)
         blocks = current.blocks
-        solution, weighted, weights = solver.robust(problem.prior, state, blocks, problem.huber_threshold,
-                                                    exempt=(STABILITY,))
         residual = solution.state - state
+        offset, watched = None, None
+        if problem.everywhere is not None:
+            print(f"pass {count} solve: {current.rounds} round(s) between Huber's weights and the settled rows; "
+                  f"{int((blocks.groups == STABILITY).sum())} one-sided rows live", flush=True)
+            offset = offset_from(current, solution)
+            # The layers to follow: over the adiabat here, or over it in the solve without any one-sided row.
+            free, _, _ = solver.robust(problem.prior, state, current.observed, problem.huber_threshold)
+            without = on_grid(current, current.constraint.predicted(free.state - state)[current.field_start:])
+            with np.errstate(invalid="ignore"):
+                watched = (current.excess > 0.0) | (without > 0.0)
         moved = blocks.H @ residual
         parts = solver.cost_parts(problem.prior, state, weighted, solution, current.shared)
         print(f"pass {count} solve, the cost's parts before -> after: " + "; ".join(
@@ -399,23 +786,49 @@ def iterate(problem: Problem, start, work: Path, pool, data=None) -> Fit:
         expected = max(float(np.max(np.abs(moved[blocks.groups == t.name] * np.exp(blocks.y[blocks.groups == t.name]))))
                        for t in problem.radio.targets)
         plain = residual_before is None or expected < problem.tolerance_K
+        following_offset = offset
         if plain:
             following_state = solution.state
         else:
             step = residual - residual_before
             mix = float(residual @ step / (step @ step))
             following_state = solution.state - mix * (solution.state - solve_before)
-        residual_before, solve_before = residual, solution.state
-        following = linearize(problem, following_state, work, pool, data)
+            if offset is not None:
+                following_offset = offset - mix * (offset - offset_before)
+        residual_before, solve_before, offset_before = residual, solution.state, offset
+        following = linearize(problem, following_state, work, pool, data, following_offset)
+        while problem.tabulation is not None and not check_points(problem, following, pool, f"after pass {count}"):
+            # The shear has grown past what this tabulation resolves: the same state at twice the points.
+            problem.tabulation.points *= 2
+            if problem.tabulation.points > MOST_POINTS:
+                raise RuntimeError(f"the truncation tolerance is not met by {MOST_POINTS} points per layer")
+            ensure_anchors(problem, pool, (problem.tabulation.points,))
+            print(f"the passes go on at {problem.tabulation.points} points per layer", flush=True)
+            following = linearize(problem, following_state, work, pool, data, following_offset)
         now, before = _delivered(following.products, problem.radio), _delivered(current.products, problem.radio)
-        change = {k: float(np.nanmax(np.abs(now[k] - before[k]))) for k in now}
+        if all(now[k].shape == before[k].shape for k in now):
+            change = {k: float(np.nanmax(np.abs(now[k] - before[k]))) for k in now}
+        else:
+            # The tabulation changed in this pass, so the levels differ: the change on the wind grid's layer means,
+            # which holds the change of tabulation as well as the step's.
+            change = truncation(layer_means(problem, following.products), layer_means(problem, current.products))
         changes.append(change)
         print(f"pass {count} ({'plain' if plain else f'Anderson {mix:+.3f}'}): the solve's linear change in T "
               f"{expected:.3f}; largest change in delivered T {change}; stability active at {current.active}", flush=True)
+        stable = True
+        if problem.everywhere is not None:
+            outcomes.append(outcome(problem, following.excess, watched))
+            stable = outcomes[-1]["ok"]
+            print(f"pass {count}, stability at the linearization it leads to: {describe_outcome(outcomes[-1])}"
+                  f"{'' if stable else '; the outcome does not hold yet'}", flush=True)
         last = current
         state, current = following_state, following
-        if plain and max(change.values()) < problem.tolerance_K:
-            return Fit(state, solution, last, current, changes, count, weights, weighted)
+        if problem.tabulation is not None:
+            # Where a long fit stands, should it have to be taken up again (`run`'s `start` and `start_offset_K`).
+            np.savez(problem.directory / "work_anchors" / "checkpoint.npz", state=state, points=problem.tabulation.points,
+                     offset_K=np.empty(0) if current.offset_K is None else current.offset_K)
+        if plain and max(change.values()) < problem.tolerance_K and stable:
+            return Fit(state, solution, last, current, changes, count, weights, weighted, None, outcomes, watched)
     raise RuntimeError(f"not converged in {problem.max_passes} passes; the changes {changes}")
 
 
@@ -455,32 +868,181 @@ def write_wind(problem: Problem, fit: Fit, record: dict = None) -> Path:
     return cio.write(problem.output, out, "wind", created_by=TOOL)
 
 
-def run(control_path, pool=None, start=None, write=True) -> tuple:
+def level_offset(problem: Problem, fit: Fit, withheld=None) -> dict:
+    """The level offset `Lambda(p)` by layer of the forward wind grid, in kelvin, with its posterior covariance
+    (SPEC_22 section 1 item 1): the reference's error, which the fit integrates out with a flat prior, read off from
+    the solve at the final state and reversed in sign, so that the reference plus `Lambda` is the zonal mean at the
+    reference. Carried in `T`: a layer's value is the layer mean of `T` times the offset in `ln T` over the
+    reference's own levels. None where the radio rows are not layer means.
+
+    `withheld` names a profile to leave out: a target's rows are dropped, and for the reference its own data are,
+    which leaves its error with a flat prior (`solver.leave_out_shared`); the dictionary's `solution` is then the
+    full solve's, not the withheld one's."""
+    term = fit.final.reference_term
+    if term is None:
+        return None
+    solution, weighted, _ = settle(problem, fit.final)
+    blocks = fit.final.blocks
+    q = term.pressure_Pa
+    cross = np.zeros((q.size, blocks.y.size))
+    cross[:, :term.rows] = term.cross(q)
+    covariance = term.covariance(q, q)
+    if withheld == problem.radio.reference.name:
+        withheld_solution, scale = solver.leave_out_shared(problem.prior, weighted, solution.innovation, fit.final.shared)
+        mean, posterior = solver.shared_posterior(withheld_solution, scale * cross, scale * covariance)
+    else:
+        if withheld is not None:
+            keep = weighted.groups != withheld
+            if keep.all():
+                raise ValueError(f"no profile {withheld!r} to withhold")
+            solution = solver.solve(problem.prior, weighted.H[keep], weighted.R[np.ix_(keep, keep)], solution.innovation[keep])
+            cross = cross[:, keep]
+        mean, posterior = solver.shared_posterior(solution, cross, covariance)
+    W, index = term.layers()
+    kelvin = W * term.temperature_K[None, :]
+    edges = np.exp(term.edges)
+    return {"pressure_top_Pa": edges[index], "pressure_bottom_Pa": edges[index + 1],
+            "level_offset_K": kelvin @ mean, "covariance_K2": kelvin @ posterior @ kelvin.T,
+            "prior_covariance_K2": kelvin @ term.covariance(q, q) @ kelvin.T,
+            "reference_temperature_K": W @ term.temperature_K, "solution": solution, "weighted": weighted}
+
+
+def write_level(problem: Problem, fit: Fit) -> Path:
+    """`<fit name>_level.nc` beside the wind (SPEC_22 section 1 item 7): a product of the fit, not a kind."""
+    level = level_offset(problem, fit)
+    if level is None:
+        return None
+    reference = problem.radio.reference
+    path = problem.directory / f"{problem.name}_level.nc"
+    layer = ("layer",)
+    out = xr.Dataset({
+        "pressure_top_Pa": (layer, level["pressure_top_Pa"],
+                            {"units": "Pa", "long_name": "the layer's upper edge, a node of the forward wind grid"}),
+        "pressure_bottom_Pa": (layer, level["pressure_bottom_Pa"],
+                               {"units": "Pa", "long_name": "the layer's lower edge, a node of the forward wind grid"}),
+        "level_offset_K": (layer, level["level_offset_K"], {
+            "units": "K", "long_name": "the level offset Lambda: the offset at the reference that takes it to the zonal mean, "
+                                       "the posterior mean of the reference's error reversed in sign, the layer's mean"}),
+        "level_offset_sd_K": (layer, np.sqrt(np.maximum(np.diag(level["covariance_K2"]), 0.0)), {
+            "units": "K", "long_name": "posterior standard deviation of the level offset", "uncertainty_kind": "1sigma"}),
+        "level_offset_prior_sd_K": (layer, np.sqrt(np.diag(level["prior_covariance_K2"])), {
+            "units": "K", "long_name": "the reference's own error in the layer, stated and representativeness: the offset's "
+                                       "standard deviation before the other profiles bear on it"}),
+        "level_offset_covariance_K2": (("layer", "layer_other"), level["covariance_K2"], {
+            "units": "K2", "long_name": "posterior covariance of the level offset between layers"}),
+        "reference_temperature_K": (layer, level["reference_temperature_K"], {
+            "units": "K", "long_name": "the reference's layer mean temperature in ln p, without the offset"}),
+    })
+    out.attrs.update({
+        "title": f"{problem.name}: the level offset of the fit's reference (SPEC_22)",
+        "fit": problem.name,
+        "epoch_of_fit": problem.basis.epoch,
+        "reference": reference.name,
+        "reference_latitude_planetocentric_deg": float(reference.latitude_deg),
+        "reference_thermo": Path(reference.thermo).name,
+        "layers": "the layers of the forward wind grid that the reference's levels span entirely",
+        "carried_in": "temperature: the same number of kelvin at every latitude under the fit's wind",
+        "file_kind": "a product of the fit beside its wind; not a CASSPIAN kind, no schema (SPEC_22 section 1 item 7)",
+        "input_hashes": cio.input_hashes([problem.control_path, Path(reference.thermo)]
+                                         + ([Path(reference.uncertainty)] if reference.uncertainty else []), path),
+        "created_by": f"{TOOL} {cio.package_version()}",
+        "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "casspian_git_commit": cio.git_commit(),
+    })
+    if problem.tabulation is not None:
+        # What `casspian-level-reference` reads: one tabulation serves a fit and its product (SPEC_22 section 3b item 1).
+        tab = problem.tabulation
+        out.attrs.update({
+            "points_per_layer": np.int32(tab.points),
+            "truncation_tolerance_K": tab.tolerance_K,
+            "truncation_estimate_K": ", ".join(f"{k} {v:.4f}" for k, v in tab.estimate_K.items()),
+            "truncation_estimate": f"the fit's runs at {tab.points} against {tab.points // 2} points per layer at its final "
+                                   "state, the largest difference in layer mean temperature at each target"})
+    cio.history_append(out, f"{TOOL}: the level offset read off after the solve at the final state, {out.sizes['layer']} layers")
+    out.to_netcdf(path, engine="netcdf4")
+    return path
+
+
+def verify_product(problem: Problem, fit: Fit, offset_K, pool) -> dict:
+    """The stability outcome of the product as it will be delivered: the fit's final wind with the level offset
+    `offset_K`, its section made as a pass makes it."""
+    work = problem.directory / "work_product"
+    if work.exists():
+        shutil.rmtree(work)
+    work.mkdir(parents=True)
+    made = submit_product(problem, work, pool, offset_K).result()
+    _, pressure, temperature = gather_section(problem, submit_marches(problem, fit.final.wind, work, pool, made))
+    excess = problem.everywhere.measure(pressure, temperature)
+    shutil.rmtree(work, ignore_errors=True)
+    return outcome(problem, excess, fit.watched)
+
+
+def run(control_path, pool=None, start=None, write=True, start_offset_K=None) -> tuple:
     """The fit, its IRIS systematic parts sized, and the fit again once from there. Returns the problem, the final
-    fit and a record: the first fit, the sizes, and the consistency of each fit."""
+    fit and a record: the first fit, the sizes, and the consistency of each fit.
+
+    With a tabulation the points per layer are found first, at the starting state, and tested again at the final
+    state; with the rows at every delivered latitude the product is made once more with the level offset as it is
+    written and its stability outcome tested. A test that fails sends the fit back to its passes (SPEC_22 section 3b
+    items 1 and 2)."""
     problem = read_control(control_path)
     own = pool is None
     pool = pool or ProcessPoolExecutor(max_workers=WORKERS)
+    work = problem.directory / "work"
     try:
         if start is None:
             start = problem.basis.project(base_shear(problem), problem.lat, problem.pressure)
-        first = iterate(problem, start, problem.directory / "work", pool)
+        if problem.tabulation is not None:
+            shutil.rmtree(problem.directory / "work_anchors", ignore_errors=True)
+            find_points(problem, start, pool)
+        first = iterate(problem, start, work, pool, offset_K=start_offset_K)
         before = solver.consistency(first.weighted, first.solution, exclude=(STABILITY,))
         sizes = size_systematic(problem, first)
         print("IRIS systematic parts, per radian: " + ", ".join(f"{k} {v:.4g}" for k, v in sizes.items()), flush=True)
         problem.gradients.systematic = {k: Systematic(v, problem.systematic_length_deg, problem.systematic_form)
                                         for k, v in sizes.items() if np.isfinite(v) and v > 0.0}
-        fit = iterate(problem, first.state, problem.directory / "work", pool) if problem.gradients.systematic else first
+        fit = (iterate(problem, first.state, work, pool, offset_K=first.final.offset_K) if problem.gradients.systematic
+               else first)
+        outcomes, product = list(first.outcomes) + ([] if fit is first else list(fit.outcomes)), None
+        for _ in range(FINAL_TRIES):
+            again = None
+            if problem.tabulation is not None and not fit.final.tested and not check_points(problem, fit.final, pool):
+                problem.tabulation.points *= 2
+                if problem.tabulation.points > MOST_POINTS:
+                    raise RuntimeError(f"the truncation tolerance is not met by {MOST_POINTS} points per layer")
+                ensure_anchors(problem, pool, (problem.tabulation.points,))
+                print(f"the final state fails the truncation test; the passes go on at {problem.tabulation.points} points "
+                      "per layer", flush=True)
+                again = fit.final.offset_K
+            elif problem.everywhere is not None:
+                written = level_offset(problem, fit)["level_offset_K"]
+                product = verify_product(problem, fit, written, pool)
+                print(f"stability of the product, the final wind with the level offset as written: {describe_outcome(product)}",
+                      flush=True)
+                if not product["ok"]:
+                    print("the product fails the stability outcome; the passes go on with that offset", flush=True)
+                    again = written
+            if again is None:
+                break
+            fit = iterate(problem, fit.state, work, pool, offset_K=again)
+            outcomes += list(fit.outcomes)
+        else:
+            raise RuntimeError(f"the tests at the final state still fail after {FINAL_TRIES} returns to the passes")
         after = solver.consistency(fit.weighted, fit.solution, exclude=(STABILITY,))
     finally:
         if own:
             pool.shutdown()
-    record = {"first": first, "sizes": sizes, "before": before, "after": after}
+    record = {"first": first, "sizes": sizes, "before": before, "after": after, "outcomes": outcomes, "product": product}
     if write:
         write_wind(problem, fit, {
             "iris_systematic_per_rad": ", ".join(f"{k} {v:.6g}" for k, v in sizes.items()),
             "iris_systematic_latitude_correlation": f"{problem.systematic_length_deg:g} deg, {problem.systematic_form}",
-            "passes": f"first fit {first.passes}, second fit {fit.passes if fit is not first else 0}"})
+            "passes": f"first fit {first.passes}, second fit {fit.passes if fit is not first else 0}",
+            **({} if problem.tabulation is None else {"points_per_layer": np.int32(problem.tabulation.points)}),
+            **({} if product is None else {
+                "stability": f"rows at {problem.everywhere.latitudes_deg.size} delivered latitudes against the dry adiabat for "
+                             f"normal hydrogen, tolerance {problem.everywhere.tolerance:g}; the product: {describe_outcome(product)}"})})
+        record["level"] = write_level(problem, fit)
     return problem, fit, record
 
 
@@ -489,6 +1051,13 @@ def main(argv=None) -> int:
     parser.add_argument("control", help="path to the fit's TOML control file")
     args = parser.parse_args(argv)
     problem, fit, record = run(args.control)
+    if record.get("level") is not None:
+        print(f"wrote {record['level']}: the level offset by layer")
+    if problem.tabulation is not None:
+        print(f"tabulation: {problem.tabulation.points} points per layer; the estimated truncation at the final state "
+              + ", ".join(f"{k} {v:.3f} K" for k, v in problem.tabulation.estimate_K.items()))
+    if record.get("product") is not None:
+        print(f"stability of the product: {describe_outcome(record['product'])}")
     print(f"wrote {problem.output}: first fit {record['first'].passes} passes, second fit {fit.passes} passes, "
           f"last changes {fit.changes_K[-1]}")
     for name, check in (("before the systematic parts", record["before"]), ("after", record["after"])):

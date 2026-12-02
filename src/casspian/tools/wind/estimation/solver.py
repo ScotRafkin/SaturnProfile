@@ -116,6 +116,32 @@ def leave_out(prior, blocks: Blocks, innovation, group) -> dict:
             "weighted": float(error @ np.linalg.solve(covariance, error)), "count": int(g.sum())}
 
 
+#: The factor on a shared term that stands for a flat prior on it. For `voyager_fit_2` the withheld reference's
+#: offset moves by under 0.1 K from 1e3 to 1e5 and its standard deviation by about 1 K where it is 20 K; by 1e6
+#: `S` loses conditioning (`tests/step22_1/check_flat.py`).
+FLAT = 1.0e4
+
+
+def shared_posterior(solution: Solution, cross, covariance):
+    """A term shared by rows, integrated out of the solve, read off after it: its posterior mean and covariance.
+    `cross` is its covariance with every row's error, `(q, m)`, zero on rows that do not carry it; `covariance` its
+    prior covariance, `(q, q)`. The mean is `cross S^-1 innovation`."""
+    return cross @ cho_solve(solution.factor, solution.innovation), covariance - cross @ cho_solve(solution.factor, cross.T)
+
+
+def leave_out_shared(prior, blocks: Blocks, innovation, shared, scale=None):
+    """The source of a shared term withheld (SPEC_22 section 3 deliverable 6): with its own data gone the term is
+    known only through the rows that share it, so its prior is flat. `shared` is the term's part of `R` on the first
+    rows; it is multiplied by `scale`, `FLAT` unless given, which keeps the term's own correlation and so leaves what
+    no row sees regular. Returns the solution and the scale: the term's posterior is then `shared_posterior` with the
+    scale times its `cross` and `covariance`."""
+    scale = FLAT if scale is None else float(scale)
+    m = shared.shape[0]
+    R = blocks.R.copy()
+    R[:m, :m] += (scale - 1.0) * shared
+    return solve(prior, blocks.H, R, innovation), scale
+
+
 def systematic_term(prior, blocks: Blocks, innovation, group, shape) -> float:
     """The size of a term `sigma^2 shape` added to `group`'s errors that brings its weighted misfit to
     its expected value, re-solving as it grows. Zero if the group is already at or below it."""

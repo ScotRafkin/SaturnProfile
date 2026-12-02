@@ -20,6 +20,9 @@ uncorrelated, row by row, as SPEC_19's.
 profile on its own levels, and the delivered profile with its rows and errors (the reference's shared term
 included), are averaged in `ln p` into the layers between the forward wind grid's nodes, the grid the stability
 constraint uses; one row per layer, the floor once per layer (SPEC_21 v0.7, after the check 5 diagnosis).
+**The level offset.** The reference's error, shared by every target, is the level offset integrated out with a flat
+prior (SPEC_22 section 1 item 1). `layer_block` keeps the term's pieces as a `ReferenceTerm`, from which the fit
+reads the offset and its covariance after the solve.
 """
 
 from __future__ import annotations
@@ -148,6 +151,44 @@ def path_integral(lat_wind, weight, basis, start, end):
     return out if end > start else -out
 
 
+class ReferenceTerm:
+    """The reference's error as one linearization's layer rows carry it (SPEC_22 section 1 item 1): its covariance in
+    `ln T` between any pressures, and with the rows. The radio rows are `y - h = eps - W e`, `e` the reference's
+    error on the isobars' labels, so `covariance` and `cross` are those of `e` and of `e` with `W e`."""
+
+    def __init__(self, radio, sets, edges):
+        self.radio = radio
+        self.sets = tuple(sets)          #: per target: its layer means `W`, the isobars' labels, the two amplitudes there
+        self.edges = np.asarray(edges, dtype="float64")
+        self.pressure_Pa, self.temperature_K, _ = radio.profiles[radio.reference.name]
+        self.rows = sum(a["W"].shape[0] for a in self.sets)
+
+    def amplitudes(self, q):
+        """The stated error and the representativeness at the pressures `q`, in `ln T`."""
+        q = np.asarray(q, dtype="float64")
+        T = np.interp(np.log(q), np.log(self.pressure_Pa), self.temperature_K)
+        return self.radio.stated(self.radio.reference.name, q) / T, self.radio.rep.sigma(q) / T
+
+    def covariance(self, q, r) -> np.ndarray:
+        (a, b), (c, d) = self.amplitudes(q), self.amplitudes(r)
+        radio = self.radio
+        return (np.outer(a, c) * correlation(q, r, radio.correlation_x, radio.correlation_form)
+                + np.outer(b, d) * correlation(q, r, radio.rep.length, radio.rep.form))
+
+    def cross(self, q) -> np.ndarray:
+        """The covariance of the error at `q` with its part in every radio row, `(q, rows)`."""
+        a, b = self.amplitudes(q)
+        radio = self.radio
+        return np.hstack([(np.outer(a, s["anchor"]) * correlation(q, s["labels"], radio.correlation_x, radio.correlation_form)
+                           + np.outer(b, s["anchor_rep"]) * correlation(q, s["labels"], radio.rep.length, radio.rep.form))
+                          @ s["W"].T for s in self.sets])
+
+    def layers(self):
+        """The layers the reference's own levels span entirely: `(W, index)`, `W` their means over those levels."""
+        W, covered = layer_mean(np.log(self.pressure_Pa), self.edges)
+        return W[covered], np.flatnonzero(covered)
+
+
 class RadioTargets:
     """The targets of one anchor, and their errors."""
 
@@ -164,6 +205,7 @@ class RadioTargets:
         self.floor_correlation_form = floor_correlation_form
         self.average_layers = bool(average_layers)
         self.shared = None   #: the shared anchor term of the last block, its rows the block's
+        self.reference_term = None   #: the last layer block's `ReferenceTerm`; None without `average_layers`
         self.rep = representativeness
         self.profiles = {p.name: read_profile(p) for p in (reference, *self.targets)}
         self.observed = {name: {"pressure_mbar": v[0] / 100.0, "temperature_K": v[1], "temperature_uncertainty_K": v[2]}
@@ -315,6 +357,8 @@ class RadioTargets:
                 start_j += b["W"].shape[0]
             start_i += a["W"].shape[0]
         self.shared = shared
+        self.reference_term = ReferenceTerm(self, [{k: a[k] for k in ("W", "labels", "anchor", "anchor_rep")} for a in sets],
+                                            edges)
         return Blocks(np.concatenate(ys), np.concatenate(hs), np.vstack(rows), R, np.array(groups))
 
     def shape(self, blocks: Blocks, group, products):

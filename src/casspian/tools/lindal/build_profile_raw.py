@@ -173,10 +173,11 @@ def _read(path, kind):
         handle.close()
 
 
-def hydrostatic_height(pressure, temperature, composition, anchor, constants) -> np.ndarray:
-    """Height along the local vertical above the 100 mbar level, `dh = -R T / (m_bar g) d ln p`."""
+def hydrostatic_height(pressure, temperature, composition, anchor, constants, datum_Pa=ANCHOR_ISOBAR_Pa) -> np.ndarray:
+    """Height along the local vertical above the anchor isobar `datum_Pa`, 100 mbar unless given,
+    `dh = -R T / (m_bar g) d ln p`."""
     x = np.log(pressure)
-    datum = int(np.flatnonzero(pressure == ANCHOR_ISOBAR_Pa)[0])
+    datum = int(np.flatnonzero(pressure == datum_Pa)[0])
     phi_deg = float(np.degrees(anchor.phi_c_rad))
     m = mean_molar_mass(composition, pressure, np.array([phi_deg]))[:, 0]
     h = np.zeros_like(pressure)

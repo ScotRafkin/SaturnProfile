@@ -35,6 +35,7 @@ import numpy as np
 import xarray as xr
 
 from casspian.forward import estimate as fe
+from casspian.forward import production as fp
 from casspian.forward import propagate as fprop
 from casspian.forward import transfer as ft
 from casspian.lib import control as ctl
@@ -106,6 +107,7 @@ def march(path: Path, latitudes_deg) -> dict:
     spacing = math.radians(float(nl.grid["latitude_spacing_deg"]))
     Phi_spacing = float(nl.grid["geopotential_spacing_m2s2"])
     at = np.radians(np.asarray(latitudes_deg, dtype="float64"))
+    wind_nodes = np.asarray(inputs.wind["pressure_Pa"].values, dtype="float64")
     first = [ft.place(a, inputs, field, p_b) for a in anchors]
     required = np.concatenate([[math.radians(a.latitude_planetocentric_deg) for a in anchors], [gauge, target], at])
     mesh = lm.build_mesh(required, [p.geopotential_m2s2 for p in first], spacing, Phi_spacing)
@@ -124,7 +126,10 @@ def march(path: Path, latitudes_deg) -> dict:
         j = int(np.flatnonzero(curves.latitude_rad == float(phi))[0])
         produced = ft.produce_at_target(state, inputs, float(phi), curves.geopotential_m2s2[:, j], along[:, j],
                                         estimate.label_pressure_Pa, p_b, field, float(nl.datum_isobar_Pa))
-        out[float(phi_deg)] = produced
+        # Each column's stability margin, as a run ending there reports it (SPEC_22 section 3b item 3).
+        stability, _ = fp.stability_report(produced["pressure_Pa"], produced["temperature_K"], inputs.composition,
+                                           float(phi_deg), wind_nodes)
+        out[float(phi_deg)] = {**produced, **{name: values for name, (values, _) in stability.items()}}
     return {"profiles": out, "passes": len(state.passes) if hasattr(state, "passes") else None,
             "anchor_latitude_deg": float(anchors[0].latitude_planetocentric_deg), "mesh_nodes": int(mesh.latitude_rad.size)}
 
@@ -163,6 +168,18 @@ def assemble(control, latitudes, profiles, anchor_lat, record) -> xr.Dataset:
     T, z = stack("temperature_K"), stack("height_above_anchor_isobar_m")
     lapse = -np.stack([np.gradient(t, h) for t, h in zip(T, z)]) * 1e3
     dims = ("latitude", "level")
+    margin, margin_layer = stack("stability_margin"), stack("stability_margin_wind_layer")
+
+    def smallest(values):
+        """`(minimum, its latitude, its level's label, the count of negative values)`; a layer's value is on each of
+        its levels, so the count is of distinct values per latitude."""
+        if not np.isfinite(values).any():
+            return float("nan"), float("nan"), float("nan"), 0
+        i, j = np.unravel_index(int(np.nanargmin(values)), values.shape)
+        count = sum(int(np.unique(row[np.isfinite(row) & (row < 0.0)]).size) for row in values)
+        return float(values[i, j]), float(latitudes[i]), float(labels[j]), count
+
+    worst, worst_layer = smallest(margin), smallest(margin_layer)
     ds = xr.Dataset(
         {
             "temperature_K": (dims, T, {"units": "K", "long_name": "delivered temperature"}),
@@ -175,6 +192,12 @@ def assemble(control, latitudes, profiles, anchor_lat, record) -> xr.Dataset:
             "u_ms": (dims, stack("u_column_ms"), {"units": "m s-1", "long_name": "zonal wind of the run on the labels"}),
             "height_above_anchor_isobar_m": (dims, z, {"units": "m", "long_name": "height above the anchor isobar along the local vertical"}),
             "lapse_rate_K_km": (dims, lapse, {"units": "K km-1", "long_name": "-dT/dz along the local vertical, centered"}),
+            "stability_margin": (dims, margin, {
+                "units": "1", "long_name": "kappa - d ln T / d ln p between this level and the next deeper one, kappa = "
+                                           "R / c_p for normal hydrogen; negative where superadiabatic"}),
+            "stability_margin_wind_layer": (dims, margin_layer, {
+                "units": "1", "long_name": "kappa - d ln T / d ln p across the layer of the wind grid this level lies "
+                                           "in; negative where superadiabatic"}),
         },
         coords={"latitude_planetocentric_deg": (("latitude",), latitudes, {"units": "degree"}),
                 "pressure_label_Pa": (("level",), labels, {"units": "Pa", "long_name": "the anchor's isobar labels"})},
@@ -185,6 +208,12 @@ def assemble(control, latitudes, profiles, anchor_lat, record) -> xr.Dataset:
         "base_run": control["base_run"], "created_by": TOOL, "casspian_git_commit": cio.git_commit(),
         "input_hashes": cio.input_hashes([control["path"], control["anchor_path"]], control["output"]),
         "mesh_nodes": str(record), "method": "two transfers, one toward each pole, produced at each latitude by forward.transfer.produce_at_target",
+        "stability_margin_minimum": worst[0], "stability_margin_minimum_latitude_planetocentric_deg": worst[1],
+        "stability_margin_minimum_pressure_label_Pa": worst[2], "superadiabatic_layers": np.int32(worst[3]),
+        "stability_margin_wind_layer_minimum": worst_layer[0],
+        "stability_margin_wind_layer_minimum_latitude_planetocentric_deg": worst_layer[1],
+        "stability_margin_wind_layer_minimum_pressure_label_Pa": worst_layer[2],
+        "superadiabatic_wind_layers": np.int32(worst_layer[3]),
     })
     return ds
 
@@ -198,6 +227,12 @@ def main(argv=None) -> int:
     control["output"].parent.mkdir(parents=True, exist_ok=True)
     ds.to_netcdf(control["output"])
     print(f"wrote {control['output']}: {ds.sizes['latitude']} latitudes, {ds.sizes['level']} levels")
+    print(f"stability, kappa - d ln T / d ln p for normal hydrogen: between delivered levels the smallest margin "
+          f"{ds.attrs['stability_margin_minimum']:.4f} at {ds.attrs['stability_margin_minimum_latitude_planetocentric_deg']:.1f} deg, "
+          f"{int(ds.attrs['superadiabatic_layers'])} superadiabatic; on the wind grid's layers "
+          f"{ds.attrs['stability_margin_wind_layer_minimum']:.4f} at "
+          f"{ds.attrs['stability_margin_wind_layer_minimum_latitude_planetocentric_deg']:.1f} deg, "
+          f"{int(ds.attrs['superadiabatic_wind_layers'])} superadiabatic")
     return 0
 
 
