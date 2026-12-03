@@ -22,7 +22,7 @@ from casspian.lib import control as ctl
 from casspian.lib import io as cio
 from casspian.lib.control import ControlFileError
 from casspian.lib.schema import CasspianSchemaError
-from casspian.tools.wind import shear
+from casspian.tools.shear import shear
 
 HERE = Path("reports/step05_1")
 HERE.mkdir(parents=True, exist_ok=True)

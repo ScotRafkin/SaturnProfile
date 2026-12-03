@@ -17,8 +17,8 @@ from pathlib import Path
 
 import numpy as np
 
-from casspian.tools.lindal import lindal_wind as lw
-from casspian.tools.wind import shear as shear_tool
+from casspian.tools.iris import iris_wind as lw
+from casspian.tools.shear import shear as shear_tool
 
 HERE = Path("reports/step14_1")
 RUNS = ("lindal_iris_v_sl_ii_110", "lindal_iris_v_sl_iii_110")

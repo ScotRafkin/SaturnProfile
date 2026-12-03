@@ -27,10 +27,10 @@ from scipy.linalg import cho_factor, cho_solve
 
 from casspian.lib import heat_capacity as hc
 from casspian.lib.constants import MOLAR_GAS_CONSTANT
-from casspian.tools.wind.estimation import driver, solver
-from casspian.tools.wind.estimation.gradient import Systematic
-from casspian.tools.wind.estimation.radio import correlation, layer_mean
-from casspian.tools.wind.estimation.stability import GROUP as STABILITY
+from casspian.tools.estimation import driver, solver
+from casspian.tools.estimation.gradient import Systematic
+from casspian.tools.estimation.radio import correlation, layer_mean
+from casspian.tools.estimation.stability import GROUP as STABILITY
 
 CONTROL = Path("fits/voyager_fit_2/voyager_fit_2.toml")
 OUT = Path("reports/step22_0")

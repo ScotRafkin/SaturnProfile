@@ -17,8 +17,8 @@ from pathlib import Path
 
 import numpy as np
 
-from casspian.tools.wind.estimation import driver, solver
-from casspian.tools.wind.estimation.stability import GROUP as STABILITY
+from casspian.tools.estimation import driver, solver
+from casspian.tools.estimation.stability import GROUP as STABILITY
 
 HERE = Path("reports/step22_2")
 CONTROL = Path("fits/voyager_fit_3/voyager_fit_3.toml")

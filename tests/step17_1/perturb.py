@@ -25,7 +25,7 @@ import numpy as np
 
 from casspian.forward import transfer as forward_transfer
 from casspian.lib import io as cio
-from casspian.tools.lindal import lindal_wind as lw
+from casspian.tools.iris import iris_wind as lw
 
 BASE = "lindal_iris_v_sl_ii_110"
 WORK = Path("reports/step17_1/perturbed")

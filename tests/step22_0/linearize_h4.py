@@ -25,9 +25,9 @@ from pathlib import Path
 import numpy as np
 import xarray as xr
 
-from casspian.tools.wind.estimation import driver, solver
-from casspian.tools.wind.estimation.gradient import Systematic
-from casspian.tools.wind.estimation.stability import GROUP as STABILITY
+from casspian.tools.estimation import driver, solver
+from casspian.tools.estimation.gradient import Systematic
+from casspian.tools.estimation.stability import GROUP as STABILITY
 
 CONTROL = Path("fits/voyager_fit_2/voyager_fit_2.toml")
 OUT = Path("reports/step22_0")

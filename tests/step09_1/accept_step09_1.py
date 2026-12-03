@@ -1,6 +1,6 @@
 """Acceptance checks for SPEC_09 v0.3 Step 1: the IRIS temperatures at three levels, digitized.
 
-Runs the digitization of `casspian.tools.lindal.iris_temperatures` on
+Runs the digitization of `casspian.tools.iris.iris_temperatures` on
 `docs/conrath_etal_IRIS_1983.pdf` and writes only under `reports/step09_1/`: the reproduced CSV,
 the spread figure and the overlay. The committed `occul_data/lindal/iris_temperatures.csv` is
 read, never written.
@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image, ImageDraw
 
-from casspian.tools.lindal import iris_temperatures as iris
+from casspian.tools.iris import iris_temperatures as iris
 
 HERE = Path("reports/step09_1")
 HERE.mkdir(parents=True, exist_ok=True)

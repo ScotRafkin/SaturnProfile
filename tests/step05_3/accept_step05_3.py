@@ -13,6 +13,7 @@ Run from the repository root.
 
 import re
 import shutil
+import tomllib
 import sys
 import warnings
 from pathlib import Path
@@ -151,16 +152,22 @@ record(5, "the transfer product's delivered N, p, T, altitude, r0 and pressure i
 # 6. casspian-new-run
 # ---------------------------------------------------------------------------
 made = new_run.new_run("step05_3_new", TRANSFER)
-only_names, lines = True, []
+only_names, lines, reading = True, [], None
 for old_name, new_name in (("lindal_transfer_build.toml", "step05_3_new_build.toml"),
                            ("lindal_transfer.toml", "step05_3_new.toml")):
     old_text = (TRANSFER / old_name).read_text(encoding="utf-8")
     new_text = (made / new_name).read_text(encoding="utf-8")
     back = new_run.renamed(new_text, "step05_3_new", "lindal_transfer")
+    if new_name == "step05_3_new.toml":
+        # SPEC_R2 v0.4: the namelist is also given the wind's reading; with it written into the source's text the
+        # two are to be equal.
+        reading = tomllib.loads(new_text)["wind"]["vertical_reading"]
+        old_text = new_run.with_wind_reading(old_text, new_run.READING)
     changed = sum(1 for a, b in zip(old_text.splitlines(), new_text.splitlines()) if a != b)
     only_names = only_names and back == old_text and len(old_text.splitlines()) == len(new_text.splitlines())
-    lines.append(f"{new_name}: {changed} lines differ from {old_name}, every difference the name "
-                 f"(renaming back gives the source exactly: {back == old_text})")
+    lines.append(f"{new_name}: {changed} lines differ from {old_name}"
+                 + (" with the reading written into it" if new_name == "step05_3_new.toml" else "")
+                 + f", every difference the name (renaming back gives it exactly: {back == old_text})")
 try:
     new_run.new_run("step05_3_new", TRANSFER)
     second = None
@@ -169,9 +176,10 @@ except FileExistsError as exc:      # SPEC_R1 section 2 ruling 3.5: mkdir refuse
 _, new_product = build_and_run(made, "transfer")
 same6 = compare(new_product, REGISTERED_TRANSFER, TRANSFER_COMPARED)
 record(6, "casspian-new-run makes a directory whose two files differ from the source only in the name "
-          "fields; a second call is refused; the new run builds and runs to check 5's values",
-       only_names and second is not None and all(same6.values()),
-       "\n".join(lines) + f"\nsecond call: {second}\n"
+          "fields and, in the namelist, the wind's reading, the spline; a second call is refused; the new run "
+          "builds and runs to check 5's values",
+       only_names and reading == "spline" and second is not None and all(same6.values()),
+       "\n".join(lines) + f"\nthe new namelist's [wind] vertical_reading: {reading}\nsecond call: {second}\n"
        + "the new run against the registered transfer product: "
        + "; ".join(f"{name} {value}" for name, value in same6.items()))
 

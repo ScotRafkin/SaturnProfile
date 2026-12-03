@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "step22_1"))
 import build_product as bp  # noqa: E402
-from casspian.tools.wind.estimation import reference  # noqa: E402
+from casspian.tools.estimation import reference  # noqa: E402
 
 HERE = Path("reports/step22_1b")
 #: Fit, its short name in a run's name, its reference's own reduction manifest.

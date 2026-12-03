@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-from casspian.tools.wind.estimation import driver
+from casspian.tools.estimation import driver
 
 HERE = Path("reports/step23_0")
 CONTROL = Path("fits/voyager_fit_3/voyager_fit_3.toml")

@@ -47,18 +47,19 @@ from casspian.forward import transfer as forward_transfer
 from casspian.lib import heat_capacity as hc
 from casspian.lib import io as cio
 from casspian.lib.constants import MOLAR_GAS_CONSTANT
-from casspian.tools.lindal import lindal_wind as lw
+from casspian.tools.estimation.balance import balance_weight
 from casspian.tools.section import section as section_tool
-from casspian.tools.wind.estimation import reference as level_reference
-from casspian.tools.wind.estimation import solver
-from casspian.tools.wind.estimation import stability as one_sided
-from casspian.tools.wind.estimation.gradient import Systematic, TemperatureGradients, layer_pressures, read_levels, wind_term
-from casspian.tools.wind.estimation.prior import DensePrior, JointPrior, fine_grid, temperature_prior, wind_prior
-from casspian.tools.wind.estimation.radio import (Profile, RadioTargets, Representativeness, Target, interp_ln_p,
+from casspian.tools.estimation import reference as level_reference
+from casspian.tools.estimation import solver
+from casspian.tools.estimation import stability as one_sided
+from casspian.tools.estimation.gradient import Systematic, TemperatureGradients, layer_pressures, read_levels, wind_term
+from casspian.tools.estimation.prior import DensePrior, JointPrior, fine_grid, temperature_prior, wind_prior
+from casspian.tools.estimation.radio import (Profile, RadioTargets, Representativeness, Target, interp_ln_p,
                                                   layer_mean)
-from casspian.tools.wind.estimation.stability import GROUP as STABILITY, Constraint, FieldStability, Stability, hinge_keys
-from casspian.tools.wind.estimation.state import Basis
-from casspian.tools.wind.estimation.wind import WindsAtLevels, read_wind
+from casspian.tools.estimation.stability import GROUP as STABILITY, Constraint, FieldStability, Stability, hinge_keys
+from casspian.tools.estimation.state import Basis
+from casspian.tools.estimation.wind import WindsAtLevels, read_wind
+from casspian.tools.run.new_run import with_wind_reading
 
 TOOL = "casspian-wind-fit"
 #: 66 levels at about 8 s each; the marches share nothing, so they run apart.
@@ -115,7 +116,7 @@ def tree(path):
 
 def _weight_job(args):
     wind, composition, gravity, rotation, pressure, lat_size = args
-    return lw.balance_weight(wind, composition, gravity, rotation, pressure, np.ones((pressure.size, lat_size)))
+    return balance_weight(wind, composition, gravity, rotation, pressure, np.ones((pressure.size, lat_size)))
 
 
 def _term_job(args):
@@ -156,8 +157,8 @@ def copy_run(base, name, wind, work, root, anchor=None, target_deg=None, datum_P
     """A run directory for `base`'s target under `wind`, nothing but the wind changed (as SPEC_17). With `anchor`,
     a derived anchor's slug, kind N and kind C (on its levels, as `forward.transfer.place` needs), the run starts
     from it; with `target_deg` it ends there; `datum_Pa` replaces the datum isobar. `reading`, where it is not the
-    forward model's default, is written as the run's `[wind] vertical_reading` (SPEC_22 Step 2c), which the base
-    run's namelist does not set."""
+    forward model's default or the base run's namelist has a `[wind]` table of its own, is written as the run's
+    `[wind] vertical_reading` (SPEC_22 Step 2c; SPEC_R2: set in a table that exists as well as inserted)."""
     source = root / "forward" / base
     target = work / name
     if target.exists():
@@ -180,11 +181,8 @@ def copy_run(base, name, wind, work, root, anchor=None, target_deg=None, datum_P
         text = _replace_line(text, "latitude_planetocentric_deg", f"latitude_planetocentric_deg = {float(target_deg)!r}")
     if datum_Pa is not None:
         text = _replace_line(text, "datum_isobar_Pa", f"datum_isobar_Pa = {float(datum_Pa)!r}")
-    if reading != "linear":
-        if text.count("\n[target]") != 1 or "\n[wind]" in text:
-            raise ValueError("the base run's namelist has no single [target] table to set the wind's reading before, "
-                             "or sets a [wind] table of its own")
-        text = text.replace("\n[target]", f'\n[wind]\nvertical_reading = "{reading}"\n\n[target]')
+    if reading != "linear" or "\n[wind]" in text:
+        text = with_wind_reading(text, reading)
     namelist = target / f"{name}.toml"
     namelist.write_bytes(text.encode("utf-8"))
     return namelist

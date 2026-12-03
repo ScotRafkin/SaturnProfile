@@ -26,7 +26,7 @@ import xarray as xr  # noqa: E402
 
 from casspian.lib import heat_capacity as hc  # noqa: E402
 from casspian.lib import io as cio  # noqa: E402
-from casspian.tools.wind.estimation.radio import Profile, Representativeness, layer_mean, read_profile  # noqa: E402
+from casspian.tools.estimation.radio import Profile, Representativeness, layer_mean, read_profile  # noqa: E402
 
 HERE = Path("reports/step22_2")
 FIG = Path("reports/figures")

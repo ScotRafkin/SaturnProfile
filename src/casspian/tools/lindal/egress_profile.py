@@ -519,7 +519,7 @@ def to_pressure(altitude_km, temperature_K, latitude_planetocentric_deg, composi
     from casspian.lib.constants import MOLAR_GAS_CONSTANT
     from casspian.lib.gravity import g_eff_vector
     from casspian.refrac.anchor import wind_of_latitude
-    from casspian.tools.lindal.lindal_wind import mean_molar_mass
+    from casspian.lib.composition import mean_molar_mass
 
     h = np.asarray(altitude_km, dtype="float64") * 1e3
     T = np.asarray(temperature_K, dtype="float64")

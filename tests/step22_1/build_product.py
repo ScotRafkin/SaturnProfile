@@ -18,7 +18,7 @@ from pathlib import Path
 import xarray as xr
 
 from casspian.tools.run import new_run
-from casspian.tools.wind.estimation import reference
+from casspian.tools.estimation import reference
 
 BASE = Path("forward/lindal_voyager_fit_2")
 #: Tag and anchor slug of each of the four profile latitudes; the target is that anchor's own planetocentric latitude.
@@ -35,8 +35,8 @@ def latitude(slug) -> float:
 
 
 def make_run(name, anchor_slug, directory, wind, target_deg, note, reading=None):
-    """`reading`, where given, is the run's `[wind] vertical_reading` (SPEC_22 Step 2c); absent, the namelist says
-    nothing and the run reads by decision L."""
+    """`reading`, where given, is the run's `[wind] vertical_reading` (SPEC_22 Step 2c); absent, the run reads
+    linearly, by decision L."""
     run_directory = Path("forward") / name
     if run_directory.exists():
         shutil.rmtree(run_directory)
@@ -54,13 +54,9 @@ def make_run(name, anchor_slug, directory, wind, target_deg, note, reading=None)
                         "# with only the anchor, its composition, the target and the wind's source changed.\n"
                         "# CASSPIAN run namelist, transfer mode", 1)
     text = text.replace("figures = true", "figures = false")
-    if reading is not None:
-        block = ("[wind]\n# SPEC_22 section 3b, Step 2c: how the run reads the wind between its pressure nodes.\n"
-                 f'vertical_reading = "{reading}"\n\n[target]')
-        count = text.count("\n[target]\n")
-        text = text.replace("\n[target]\n", "\n" + block + "\n")
-        if count != 1:
-            raise RuntimeError(f"{namelist}: [target] was not found once")
+    # SPEC_R2: `casspian-new-run` has written the spline; this run reads as its caller says, linearly where it does
+    # not say.
+    text = new_run.with_wind_reading(text, reading or "linear")
     namelist.write_bytes(text.encode("utf-8"))
     build = run_directory / f"{name}_build.toml"
     text = build.read_bytes().decode("utf-8")

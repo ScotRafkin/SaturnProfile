@@ -413,7 +413,7 @@ record(8, "the cylinder-extended wind of decision P converges, holds the referen
        f"sum identity u_total = u_reference + u_shear, computed here from the written file: "
        f"{sum_identity:.2e} m/s; both poles exactly zero: {max(poles) == 0.0}\n"
        f"written to {written} through lib.io.write under kind wind, which validates its schema; "
-       f"tools.wind.build_wind is the published-curve path and does not apply here\n"
+       f"tools.voyager_clouds.build_wind is the published-curve path and does not apply here\n"
        f"the file carries the run's season, solar_longitude_deg "
        f"{float(cio.read(written, 'wind').attrs['solar_longitude_deg'])}")
 

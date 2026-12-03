@@ -2,7 +2,7 @@
 
 Part A: Lindal et al. (1985) Fig. 9's 100 mbar altitudes (`occul_data/lindal/isobar_100mbar.csv`,
 written by `digitize_fig9.py`) against the delivered 100 mbar surface above the same reference geoid.
-Part B: the linearized balance weight `lindal_wind.balance_weight`, the segment constraints from the
+Part B: the linearized balance weight `balance_weight`, the segment constraints from the
 three Voyager profiles, and the linearization tested in a copy of the tree (`perturb.py`).
 
 Reads the SPEC_15 runs as they are, built if absent; the perturbed runs are copies under
@@ -35,7 +35,9 @@ from casspian.lib import geoid as gd  # noqa: E402
 from casspian.lib import io as cio  # noqa: E402
 from casspian.lib.constants import BOLTZMANN_CONSTANT, MOLAR_GAS_CONSTANT  # noqa: E402
 from casspian.lib.gravity import g_eff_radial, omega_abs  # noqa: E402
-from casspian.tools.lindal import lindal_wind as lw  # noqa: E402
+from casspian.tools.iris import iris_wind as lw  # noqa: E402
+from casspian.lib.composition import mean_molar_mass  # noqa: E402
+from casspian.tools.estimation.balance import balance_weight  # noqa: E402
 from casspian.tools.lindal import radio_profiles as rp  # noqa: E402
 from casspian.tools.run import run_inputs  # noqa: E402
 
@@ -145,7 +147,7 @@ def full_balance(u_field, pressure_grid, inputs, levels, temperature):
     Omega = float(rotation["angular_rate_rad_s"])
     GM, R_norm = float(gravity["GM_m3s2"]), float(gravity["normalization_radius_m"])
     J, degrees = np.asarray(gravity["J"].values, dtype="float64"), np.asarray(gravity["degree"].values)
-    m_bar = lw.mean_molar_mass(inputs["composition"], levels, lat)
+    m_bar = mean_molar_mass(inputs["composition"], levels, lat)
     x = np.log(pressure_grid)
     order = np.argsort(x)
     shear_grid = np.gradient(u_field[:, order], x[order], axis=1)
@@ -267,7 +269,7 @@ weights = {}
 for name in PATH_RUNS:
     inputs = run_inputs_of(name)
     labels, T_w = temperature_on_wind_grid(products[name], inputs["wind"])
-    w = lw.balance_weight(inputs["wind"], inputs["composition"], inputs["gravity"], inputs["rotation"], labels, T_w)
+    w = balance_weight(inputs["wind"], inputs["composition"], inputs["gravity"], inputs["rotation"], labels, T_w)
     weights[name] = {"labels": labels, "T": T_w, "w": w, "inputs": inputs,
                      "lat": np.asarray(inputs["wind"]["latitude_planetocentric_deg"].values)}
 

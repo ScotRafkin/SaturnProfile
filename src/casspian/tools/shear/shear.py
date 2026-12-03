@@ -26,11 +26,11 @@ attributes. `build` adds `input_hashes`; `lib.io.write` stamps what it stamps on
 `identity` returns its input untouched.
 
 **`lindal_iris`** (SPEC_11 v0.4 Step 2) is the one case that does not rebuild the total on the
-input's own grid: it returns the whole wind of `casspian.tools.lindal.lindal_wind.construct`, the
+input's own grid: it returns the whole wind of `casspian.tools.iris.iris_wind.construct`, the
 input being its cloud wind, on that tool's own pressure grid and reference level. Its four inputs,
 `temperatures`, `composition`, `gravity` and `rotation`, are paths in the control section; `build`
 reads them and passes them in memory, so `construct` still touches no file. Its optional
-`gradient` is `lindal_wind.construct`'s, `"slope"` when absent (SPEC_13 Step 1 item 1), and its
+`gradient` is `iris_wind.construct`'s, `"slope"` when absent (SPEC_13 Step 1 item 1), and its
 optional `window` is `iris_temperatures.fit`'s, `"adaptive"` when absent (SPEC_13 v0.5 section 2a
 item 1).
 
@@ -154,9 +154,9 @@ class Case:
 
 def case_lindal_iris(source, parameters):
     """The Lindal-only wind of SPEC_11 on the cloud wind `source`, its inputs in memory."""
-    from casspian.tools.lindal import lindal_wind
+    from casspian.tools.iris import iris_wind
 
-    return lindal_wind.construct(
+    return iris_wind.construct(
         source, parameters["temperatures"], parameters["composition"], parameters["gravity"],
         parameters["rotation"], float(parameters["top_level_Pa"]), parameters["above_top"],
         gradient=parameters.get("gradient", "slope"),

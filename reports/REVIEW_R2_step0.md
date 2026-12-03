@@ -1,7 +1,7 @@
 # REVIEW R2, Step 0. The map of the moves
 
 Reviewing agent, 3 December 2026. Report: `reports/REPORT_R2_preexecution.md`. Specification:
-`docs/specs/SPEC_R2_Tool_Layout.md` v0.2, amended to v0.3 by this review.
+`docs/specs/SPEC_R2_Tool_Layout.md` v0.2, amended to v0.3 by this review and to v0.4 by the author's ruling of §3.
 
 **Accepted. Step 1 may start once SPEC_23 Step 1 is committed.** The map is complete and careful, and
 it found four consequences of one sentence of mine that I had not seen. The six points are ruled
@@ -18,9 +18,9 @@ would rule otherwise.
      right: a base run with a `[wind]` table should never have been refused.
    - Lindal's single-anchor check copies without `casspian-new-run`, so it is made with the reading
      it was registered with and stays equal.
-   - **A source run that names a reading keeps it.** Only a source that names none is given the
-     spline. A copy of a run that states how it reads the wind should read it the same way. This
-     differs from the report's proposal.
+   - **A source run that already names a reading is given the spline all the same,** as the report
+     proposed (author, 3 December; §3). I had ruled that a named reading is kept; that is
+     withdrawn.
 2. **The balance weight goes to `tools/estimation/balance.py`,** as proposed. SPEC_00's array rule
    keeps it out of `lib`, and the fit is its only user.
 3. **`mean_molar_mass` goes to `lib/composition.py`,** as proposed. It is general, four places use
@@ -50,21 +50,19 @@ would rule otherwise.
   reports, reviews, briefs and status notes are not changed: they record what was true when written.
 - **The three untracked pickles** that will no longer load are let go. No suite reads them.
 
-## 3. For the author, for information
+## 3. Ruled by the author, 3 December
 
-Nothing to rule unless you disagree with either of these:
-
-1. **`fit.py` is deleted** (ruling 4). It is SPEC_01's point-based latitude fit, unused since the wind
-   tool took curves and tables. Its history stays in git.
-2. **A copied run keeps a reading it names** (ruling 1). So "every new run is written with the
-   spline" is, precisely, every new run copied from one that names no reading. Today that is every
-   run except the fits' own, which already name the spline.
+1. **`fit.py` is deleted.** It is not used and git has the record.
+2. **`casspian-new-run` always writes the spline.** There is no harm in it, and it is the simpler
+   rule: the tool does not look at what the source says. The one thing given up is copying a
+   deliberately linear run in one step; that run is made by changing one line after the copy.
+3. The rest as §1 and §2.
 
 ## 4. Message for the coding agent
 
-> REVIEW_R2_step0 accepts Step 0; SPEC_R2 is at v0.3. Step 1 may start once SPEC_23 Step 1 is
-> committed. Rulings on your six points: (1) `casspian-new-run` writes the spline into a copy whose
-> source names no reading, and keeps a reading the source names; `step05_3` check 6 expects the name
+> REVIEW_R2_step0 accepts Step 0; SPEC_R2 is at v0.4. Step 1 may start once SPEC_23 Step 1 is
+> committed. Rulings on your six points: (1) `casspian-new-run` always writes the
+> spline into the copy, whatever the source names, as you proposed; `step05_3` check 6 expects the name
 > and the reading to differ; `copy_run` and `build_product.make_run` set the key in an existing
 > `[wind]` table as well as inserting one; Lindal's single-anchor check copies without
 > `casspian-new-run`. (2) `balance_weight` to `tools/estimation/balance.py`. (3) `mean_molar_mass` to

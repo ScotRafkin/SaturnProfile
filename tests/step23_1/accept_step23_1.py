@@ -34,7 +34,7 @@ import radii  # noqa: E402
 
 from casspian.lib import heat_capacity as hc  # noqa: E402
 from casspian.lib import io as cio  # noqa: E402
-from casspian.tools.wind.estimation.radio import Profile, Representativeness, read_profile  # noqa: E402
+from casspian.tools.estimation.radio import Profile, Representativeness, read_profile  # noqa: E402
 
 HERE = Path("reports/step23_1")
 FIG = Path("reports/figures")

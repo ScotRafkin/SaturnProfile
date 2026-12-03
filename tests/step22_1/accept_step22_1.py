@@ -34,11 +34,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "step22_0"))
 import linearize_h4 as step0  # noqa: E402
 from casspian.lib import heat_capacity as hc  # noqa: E402
 from casspian.lib.constants import MOLAR_GAS_CONSTANT  # noqa: E402
-from casspian.tools.lindal import lindal_wind as lw  # noqa: E402
-from casspian.tools.wind.estimation import driver, reference, solver  # noqa: E402
-from casspian.tools.wind.estimation.gradient import Systematic, wind_term  # noqa: E402
-from casspian.tools.wind.estimation.radio import correlation, layer_mean  # noqa: E402
-from casspian.tools.wind.estimation.stability import GROUP as STABILITY  # noqa: E402
+from casspian.tools.iris import iris_wind as lw  # noqa: E402
+from casspian.tools.estimation.balance import balance_weight  # noqa: E402
+from casspian.tools.estimation import driver, reference, solver  # noqa: E402
+from casspian.tools.estimation.gradient import Systematic, wind_term  # noqa: E402
+from casspian.tools.estimation.radio import correlation, layer_mean  # noqa: E402
+from casspian.tools.estimation.stability import GROUP as STABILITY  # noqa: E402
 
 HERE = Path("reports/step22_1")
 FIG = Path("reports/figures")
@@ -304,7 +305,7 @@ def main(argv=None):
     # dT/dphi = w_1 s + T a, on the wind's grid, w_1 the balance weight with T = 1, s the shear as the run sees it.
     wind = driver.wind_dataset(problem, kept["state"])
     at = STANDARD_MBAR[:6] * 100.0
-    unit = lw.balance_weight(wind, problem.composition, problem.gravity, problem.rotation, at, np.ones((at.size, problem.lat.size)))
+    unit = balance_weight(wind, problem.composition, problem.gravity, problem.rotation, at, np.ones((at.size, problem.lat.size)))
     shear = (problem.basis.lat_matrix(problem.lat) @ np.asarray(kept["state"]).reshape(problem.basis.n_lat, problem.basis.n_x)
              @ problem.basis.x_matrix_forward(at, problem.pressure).T)
     T_at = on_isobars(sections["product"], at)

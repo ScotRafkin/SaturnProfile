@@ -19,7 +19,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "step22_1"))
 import accept_step22_1 as step1  # noqa: E402
-from casspian.tools.wind.estimation import driver  # noqa: E402
+from casspian.tools.estimation import driver  # noqa: E402
 
 HERE = Path("reports/step22_2")
 

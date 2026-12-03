@@ -112,3 +112,10 @@ note of 2 December), and the design note is amended to v0.10.
 > `fits/voyager_fit_4/` (control, wind, level), `tests/step23_1/`, the report and figures. You may
 > delete `reports/step22_2c/linear/`. The product of `voyager_fit_4` is the delivered answer for the
 > Voyager epoch. Next is a housekeeping specification with a full regression; wait for it.
+
+## 6. After the rewording, confirmed (3 December)
+
+The report's §7 and `reports/step23_1/acceptance.log` as run again: the test of acceptance 2 is the
+statistical one, and **5 of 5 bounded checks pass** (all the gaps 0.315 and 0.1 percent; the ring
+shadow 0.449; the northern end 0.209; the southern end 0.189). No other number changed. Committed as
+`160ac41`. Nothing further to rule. SPEC_R2 Step 1 may start.

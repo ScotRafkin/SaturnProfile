@@ -26,10 +26,10 @@ import xarray as xr
 
 from casspian.forward import transfer as forward_transfer
 from casspian.lib.constants import AVOGADRO_CONSTANT, MOLAR_GAS_CONSTANT
-from casspian.tools.lindal import iris_temperatures as iris
-from casspian.tools.lindal import lindal_wind as lw
+from casspian.tools.iris import iris_temperatures as iris
+from casspian.tools.iris import iris_wind as lw
 from casspian.tools.run import run_inputs
-from casspian.tools.wind import shear as shear_tool
+from casspian.tools.shear import shear as shear_tool
 
 HERE = Path("reports/step14_1")
 HERE.mkdir(parents=True, exist_ok=True)

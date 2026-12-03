@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from casspian.tools.wind.estimation import driver
-from casspian.tools.wind.estimation.gradient import Systematic
+from casspian.tools.estimation import driver
+from casspian.tools.estimation.gradient import Systematic
 
 
 def main():

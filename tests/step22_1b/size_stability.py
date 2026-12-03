@@ -35,10 +35,10 @@ from scipy.special import expit
 
 from casspian.lib import heat_capacity as hc
 from casspian.lib.constants import MOLAR_GAS_CONSTANT
-from casspian.tools.wind.estimation import driver, solver
-from casspian.tools.wind.estimation.gradient import Systematic
-from casspian.tools.wind.estimation.radio import path_integral
-from casspian.tools.wind.estimation.stability import GROUP as STABILITY, _at_nodes
+from casspian.tools.estimation import driver, solver
+from casspian.tools.estimation.gradient import Systematic
+from casspian.tools.estimation.radio import path_integral
+from casspian.tools.estimation.stability import GROUP as STABILITY, _at_nodes
 
 HERE = Path("reports/step22_1b")
 CONTROL = Path("fits/voyager_fit_2/voyager_fit_2.toml")

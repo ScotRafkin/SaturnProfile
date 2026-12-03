@@ -4,8 +4,8 @@ from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 import size_step22_0 as s0
-from casspian.tools.wind.estimation import driver, solver
-from casspian.tools.wind.estimation.radio import layer_mean
+from casspian.tools.estimation import driver, solver
+from casspian.tools.estimation.radio import layer_mean
 
 
 def main():

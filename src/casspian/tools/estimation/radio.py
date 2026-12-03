@@ -4,7 +4,7 @@
 its temperature uncertainty from kind T, or from a file named beside it where its registered kind T carries none
 (Lindal's, REVIEW_21_step0). The fit holds none of a source's errors (SPEC_21 section 1 item 5).
 **Operator.** `ln T_delivered` from a transfer run to the target; linearized as `int w Delta s dphi` along
-the path from the anchor, `w` from `lindal_wind.balance_weight` (SPEC_17).
+the path from the anchor, `w` from `balance.balance_weight` (SPEC_17).
 **Error.** Each target its own error, every target sharing the anchor's: `R` is the targets' blocks with
 the anchor's term across them. Each profile's error is its stated uncertainty and, since every profile is an
 observation made at one place, the representativeness `sigma_rep(p) = sigma_0 (p_0 / p)^e`, capped, with its own
@@ -34,8 +34,8 @@ import xarray as xr
 
 from casspian.lib.constants import BOLTZMANN_CONSTANT
 from casspian.tools.lindal import radio_profiles as rp
-from casspian.tools.wind.estimation.prior import correlation as prior_correlation
-from casspian.tools.wind.estimation.solver import Blocks
+from casspian.tools.estimation.prior import correlation as prior_correlation
+from casspian.tools.estimation.solver import Blocks
 
 
 @dataclass(frozen=True)
@@ -238,7 +238,7 @@ class RadioTargets:
 
     def block(self, basis, products, unit_weight, lat_wind, delivered=None, nodes_Pa=None) -> Blocks:
         """The term at one linearization. `products` maps a target's name to its run's product;
-        `unit_weight` is `balance_weight` with T = 1 on the run's labels. With `average_layers`, `nodes_Pa`, the
+        `unit_weight` is `balance.balance_weight` with T = 1 on the run's labels. With `average_layers`, `nodes_Pa`, the
         forward wind grid's nodes, bound the layers."""
         delivered = delivered or self.delivered(basis, products, unit_weight, lat_wind)
         if self.average_layers:

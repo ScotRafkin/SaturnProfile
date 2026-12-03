@@ -33,9 +33,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from casspian.tools.wind.curve import read_table
-from casspian.tools.wind.estimation import driver, solver
-from casspian.tools.wind.estimation.wind import WindData, WindsAtLevels
+from casspian.tools.voyager_clouds.curve import read_table
+from casspian.tools.estimation import driver, solver
+from casspian.tools.estimation.wind import WindData, WindsAtLevels
 
 HERE = Path("reports/step23_1")
 CONTROL = Path("fits/voyager_fit_4/voyager_fit_4.toml")

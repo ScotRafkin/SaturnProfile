@@ -68,11 +68,11 @@ import numpy as np
 import xarray as xr
 
 from casspian.lib import geoid as gd
+from casspian.lib.composition import mean_molar_mass
 from casspian.lib.constants import MOLAR_GAS_CONSTANT
 from casspian.lib.control import ControlFileError
 from casspian.lib.gravity import g_eff_radial, omega_abs
-from casspian.lib.reduction import mean_over_species
-from casspian.tools.lindal import iris_temperatures as iris
+from casspian.tools.iris import iris_temperatures as iris
 
 REFERENCE_PRESSURE_Pa = 39810.7
 #: The printed levels of the IRIS file (mbar) and the pressures they are placed at (Pa); the top
@@ -113,23 +113,6 @@ def pressure_grid() -> np.ndarray:
     low, high = GRID_DECADES
     k = np.arange(low * NODES_PER_DECADE, high * NODES_PER_DECADE + 1)
     return np.array([float(f"{10.0 ** (i / NODES_PER_DECADE):.6g}") for i in k])
-
-
-def mean_molar_mass(composition, pressure_Pa, latitude_deg) -> np.ndarray:
-    """`m_bar` (kg/mol) of the run's composition at each pressure and latitude, log-linear in
-    pressure and linear in latitude on the file's own grid. Shape `(pressure, latitude)`."""
-    root = composition.to_dataset(inherit=False)
-    species = composition["species"].to_dataset(inherit=False)
-    names = [str(name) for name in species["species_name"].values]
-    x = np.stack([np.asarray(root[f"x_{name}"].values, dtype="float64") for name in names])
-    m_bar = mean_over_species(x, np.asarray(species["molar_mass_kg_mol"].values, dtype="float64"))
-    levels = np.asarray(root["pressure_Pa"].values, dtype="float64")
-    lat = np.asarray(root["latitude_planetocentric_deg"].values, dtype="float64")
-    rising, north = np.argsort(np.log(levels)), np.argsort(lat)
-    m_bar = m_bar[np.ix_(rising, north)]
-    on_levels = np.stack([np.interp(np.log(pressure_Pa), np.log(levels[rising]), m_bar[:, j])
-                          for j in range(lat.size)], axis=1)
-    return np.stack([np.interp(latitude_deg, lat[north], row) for row in on_levels])
 
 
 def reversed_factor(pressure_Pa, hold_Pa, cross_Pa) -> np.ndarray:
@@ -308,48 +291,6 @@ def construct(cloud, table, composition, gravity, rotation, top_level_Pa, above,
     return Construction(dataset=dataset, level_Pa=levels, shear_ms=shear, shear_computed_ms=computed,
                         temperature_K=temperature, gradient_K_per_rad=gradient,
                         iterations=iteration, changes_ms=changes)
-
-
-def balance_weight(wind, composition, gravity, rotation, pressure_Pa, temperature_K,
-                   equatorial_radius_m=None) -> np.ndarray:
-    """The balance `construct` solves, linearized in the shear with the wind held fixed (SPEC_17
-    Step 1 item 3): on each isobar `Delta(d ln T / dphi)_p = w Delta s`, with
-
-        w = -2 Omega_abs r D / g = 2 Omega_abs r m_bar (sin(phi) - (cos(phi) / r)(dr/dphi)_p) / (R T)
-
-    and `D` as in the module docstring. The geometry at each pressure is `construct`'s: the Eq. B3
-    surface under that level's wind, `g` and `Omega_abs` under it. Held fixed, the wind's own terms
-    (`(du/dphi)_p`, and the wind in `g`, `Omega_abs` and the surface) do not enter `w`.
-
-    `wind` is a kind W dataset, read at `pressure_Pa` linearly in `ln p` whatever a run's reading of it: the weight
-    takes the wind's value, not its shear, and the spline through the same nodes differs from the linear reading by
-    0.25 m/s at most (REPORT_22_step2c section 3; REVIEW_23_step0 section 4). `temperature_K` is
-    `(pressure, latitude)` on the wind's planetocentric grid, NaN where unknown. Returns `w` in
-    s m-1 rad-1, `(pressure, latitude)`, which changes sign at the equator with `D`."""
-    lat_c = np.asarray(wind["latitude_planetocentric_deg"].values, dtype="float64")
-    phi = np.radians(lat_c)
-    grid = np.asarray(wind["pressure_Pa"].values, dtype="float64")
-    u_grid = np.asarray(wind["u_total_ms"].values, dtype="float64")
-    pressure_Pa = np.atleast_1d(np.asarray(pressure_Pa, dtype="float64"))
-    temperature_K = np.asarray(temperature_K, dtype="float64").reshape(pressure_Pa.size, lat_c.size)
-    rising = np.argsort(np.log(grid))
-    Omega = float(rotation["angular_rate_rad_s"])
-    GM = float(gravity["GM_m3s2"])
-    J = np.asarray(gravity["J"].values, dtype="float64")
-    degrees = np.asarray(gravity["degree"].values)
-    R_norm = float(gravity["normalization_radius_m"])
-    r_eq = R_norm if equatorial_radius_m is None else float(equatorial_radius_m)
-    m_bar = mean_molar_mass(composition, pressure_Pa, lat_c)
-    w = np.full((pressure_Pa.size, lat_c.size), np.nan)
-    for k, level in enumerate(pressure_Pa):
-        u_k = np.array([np.interp(np.log(level), np.log(grid[rising]), row[rising]) for row in u_grid])
-        r = np.asarray(gd.wind_geoid(phi, r_eq, "equatorial_radius",
-                                     lambda x, u_k=u_k: np.interp(x, phi, u_k),
-                                     Omega, GM, J, degrees, R_norm).radius, dtype="float64")
-        rate = omega_abs(u_k, r, phi, Omega)
-        w[k] = (2.0 * rate * r * m_bar[k] * (np.sin(phi) - np.cos(phi) / r * np.gradient(r, phi))
-                / (MOLAR_GAS_CONSTANT * temperature_K[k]))
-    return w
 
 
 def _dataset(cloud, u, u_ref, pressure, levels, above, gradient="slope", window="adaptive",

@@ -50,7 +50,7 @@ from casspian.lib import geoid as gd
 from casspian.lib import io as cio
 from casspian.lib import latitude as latmod
 from casspian.lib.control import ControlFileError, load_section
-from casspian.tools.wind.curve import EXTENDED, AssembledCurve, TableCurve, read_curve, read_table
+from casspian.tools.voyager_clouds.curve import EXTENDED, AssembledCurve, TableCurve, read_curve, read_table
 
 TOOL = "casspian-wind-from-curve"
 

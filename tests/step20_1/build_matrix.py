@@ -59,6 +59,8 @@ def make(pair, base=BASE, suffix="", hypothesis="hypothesis 3"):
     new_run.new_run(run, base)
     namelist = directory / f"{run}.toml"
     text = namelist.read_text(encoding="utf-8")
+    # SPEC_R2: `casspian-new-run` writes the spline; this run reads linearly, as it did when the step was accepted.
+    text = new_run.with_wind_reading(text, "linear")
     text = re.sub(r'(?m)^slug\s*=.*$', f'slug   = "{anchor}"', text)
     text = re.sub(r'(?m)^path\s*=.*$', f'path   = "../../occul_data/lindal/{anchor}_refractivity.nc"', text)
     text = re.sub(r'(?m)^latitude_planetocentric_deg\s*=.*$', f"latitude_planetocentric_deg = {latitude(target)!r}", text)

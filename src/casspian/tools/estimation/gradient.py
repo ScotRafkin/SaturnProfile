@@ -6,7 +6,7 @@ where no data point lies within `gap_deg` is not made: there the fit only bridge
 measurement (REVIEW_21_step0 ruling 7). Nothing else is omitted: near the equator the operator's own weight,
 which `w` drives toward zero, says how little a row carries (SPEC_21 section 1 item 9).
 **Operator.** The model's balance, `(d ln T / dphi)_p = w s + a`, with
-`a = -(2 Omega_abs cos(phi) / g) (du/dphi)_p` (`lindal_wind` module docstring), averaged uniformly in `ln p`
+`a = -(2 Omega_abs cos(phi) / g) (du/dphi)_p` (`tools.iris.iris_wind` module docstring), averaged uniformly in `ln p`
 over a layer centered on the level: IRIS's values "represent mean values for atmospheric layers
 approximately one-half scale height thick" (Conrath and Pirraglia 1983, Fig. 1; SPEC_19 v0.3). Linear in the
 shear with the wind held, as `balance_weight` is; `T` is the fit's.
@@ -28,10 +28,10 @@ import numpy as np
 
 from casspian.lib import geoid as gd
 from casspian.lib.gravity import g_eff_radial, omega_abs
-from casspian.tools.lindal import iris_temperatures as iris
-from casspian.tools.lindal import lindal_wind as lw
-from casspian.tools.wind.estimation.prior import correlation
-from casspian.tools.wind.estimation.solver import Blocks
+from casspian.tools.iris import iris_temperatures as iris
+from casspian.tools.iris.iris_wind import derivative_of_value
+from casspian.tools.estimation.prior import correlation
+from casspian.tools.estimation.solver import Blocks
 
 #: The layer's thickness in `ln p`, half a scale height (Conrath and Pirraglia 1983, Fig. 1).
 LAYER_THICKNESS = 0.5
@@ -67,7 +67,7 @@ def read_levels(table, levels, lat_c, lat_g, sample_deg, gap_deg, ranges=None) -
         rows = table["pressure_mbar"] == printed
         data = table["latitude_planetographic_deg"][rows]
         result = iris.fit(data, table["temperature_K"][rows], grid=lat_g, window="smooth")
-        slope = lw.derivative_of_value(result.value_K, lat_g)
+        slope = derivative_of_value(result.value_K, lat_g)
         near = np.min(np.abs(lat_g[:, None] - data[None, :]), axis=1) <= gap_deg
         use = on_sample & near & np.isfinite(slope) & (np.abs(lat_c) < 90.0)
         T = result.value_K[use]

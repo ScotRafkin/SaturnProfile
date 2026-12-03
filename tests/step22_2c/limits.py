@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import xarray as xr
 
-from casspian.tools.wind.estimation.radio import layer_mean
+from casspian.tools.estimation.radio import layer_mean
 
 HERE = Path("reports/step22_2c")
 

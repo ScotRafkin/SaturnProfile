@@ -33,8 +33,8 @@ from casspian.lib import heat_capacity as hc  # noqa: E402
 from casspian.lib import io as cio  # noqa: E402
 from casspian.tools.lindal import radio_profiles as rp  # noqa: E402
 from casspian.tools.section import section as sec  # noqa: E402
-from casspian.tools.wind.estimation import driver  # noqa: E402
-from casspian.tools.wind.estimation.radio import interp_ln_p, sigma_curve  # noqa: E402
+from casspian.tools.estimation import driver  # noqa: E402
+from casspian.tools.estimation.radio import interp_ln_p, sigma_curve  # noqa: E402
 
 warnings.filterwarnings("ignore")
 HERE = Path("reports/step20_1")

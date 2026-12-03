@@ -21,8 +21,8 @@ import numpy as np
 import xarray as xr
 from scipy.interpolate import CubicSpline
 
-from casspian.tools.wind.estimation.prior import correlation
-from casspian.tools.wind.estimation.state import _clamped, _design
+from casspian.tools.estimation.prior import correlation
+from casspian.tools.estimation.state import _clamped, _design
 
 HERE = Path("reports/step23_0")
 FIGURES = Path("reports/figures")

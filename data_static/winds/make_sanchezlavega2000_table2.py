@@ -13,7 +13,7 @@ grid. Run once from the repository root: `python data_static/winds/make_sanchezl
 
 from pathlib import Path
 
-from casspian.tools.wind.curve import read_table
+from casspian.tools.voyager_clouds.curve import read_table
 
 HERE = Path(__file__).resolve().parent
 

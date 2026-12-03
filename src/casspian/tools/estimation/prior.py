@@ -4,7 +4,7 @@ The mean is zero shear here and carries no observation; a climatology for the da
 
 **Stated in temperature (SPEC_21, REVIEW_21_step0).** The input is a temperature-anomaly covariance on
 isobars: an amplitude `sigma_T(p)` and correlations in latitude and `ln p`, separable. The model's own
-linearized balance, `d ln T / dphi = w s` on an isobar (`lindal_wind.balance_weight`, SPEC_17), carries it to
+linearized balance, `d ln T / dphi = w s` on an isobar (`balance.balance_weight`, SPEC_17), carries it to
 the shear:
 
 1. The gradient `g = (1 / T_bar) dT'/dphi` has, in latitude, the covariance `-rho''` of the temperature's
@@ -47,7 +47,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from casspian.tools.wind.estimation.state import Basis
+from casspian.tools.estimation.state import Basis
 
 #: The fine grid the shear covariance is formed on before projection: latitude nodes between the knots, half a
 #: degree apart and offset from the equator and the poles by a quarter degree; `ln p` a quarter scale height.
@@ -164,7 +164,7 @@ def warp(phi, length, speed, radius_m, omega):
 
 def temperature_prior(basis: Basis, w, T_bar, sigma_T, lat_length_deg, lat_form, x_length, x_form,
                       speed=None, radius_m=None, omega=None, ridge=1e-8, jitter=1e-10):
-    """The shear prior from the temperature covariance. `w` is `balance_weight` on the fine grid `(x, lat)` with
+    """The shear prior from the temperature covariance. `w` is `balance.balance_weight` on the fine grid `(x, lat)` with
     `T_bar`, the anchor's temperature on the fine `x`; `sigma_T` the amplitude there (K). `speed`, `c` on the
     fine `x` (m/s), with the planet's `radius_m` and `omega`, sets the deformation-radius floor; None leaves the
     input length everywhere. The prior carries the length used on the fine grid."""

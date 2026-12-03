@@ -26,12 +26,13 @@ import numpy as np
 from scipy.linalg import cho_solve
 
 from casspian.forward import transfer as forward_transfer
-from casspian.tools.lindal import lindal_wind as lw
+from casspian.tools.iris import iris_wind as lw
+from casspian.tools.estimation.balance import balance_weight
 from casspian.tools.lindal import radio_profiles as rp
 from casspian.tools.run import new_run, run_inputs
-from casspian.tools.wind.estimation import driver, solver
-from casspian.tools.wind.estimation.gradient import LAYER_THICKNESS, LAYER_WEIGHTS, layer_pressures, wind_term
-from casspian.tools.wind.estimation.radio import interp_ln_p, temperature_on_wind_grid
+from casspian.tools.estimation import driver, solver
+from casspian.tools.estimation.gradient import LAYER_THICKNESS, LAYER_WEIGHTS, layer_pressures, wind_term
+from casspian.tools.estimation.radio import interp_ln_p, temperature_on_wind_grid
 
 warnings.filterwarnings("ignore", message=".*input_hashes.*")
 warnings.filterwarnings("ignore", message=".*solar_longitude.*")
@@ -86,6 +87,9 @@ def make_run(name, base, wind_path):
     if directory.exists():
         shutil.rmtree(directory)
     new_run.new_run(name, Path("forward") / base)
+    # SPEC_R2: `casspian-new-run` writes the spline; this run reads linearly, as it did when the step was accepted.
+    _namelist = Path("forward") / name / f"{name}.toml"
+    _namelist.write_bytes(new_run.with_wind_reading(_namelist.read_bytes().decode("utf-8"), "linear").encode("utf-8"))
     build = directory / f"{name}_build.toml"
     text = build.read_bytes().decode("utf-8")
     start = text.index("\n[shear]") + 1
@@ -170,7 +174,7 @@ def path_segments(problem, fit, start, hyp1, at=AT_110_Pa):
     s1 = np.array([np.interp(np.log(at), x[order], hyp1[order, j]) for j in range(problem.lat.size)])
     s0 = problem.basis.shear(start, problem.lat, np.array([at]))[0]
     s3 = problem.basis.shear(fit.state, problem.lat, np.array([at]))[0]
-    unit = lw.balance_weight(fit.final.wind, problem.composition, problem.gravity, problem.rotation, np.array([at]), np.ones((1, problem.lat.size)))[0]
+    unit = balance_weight(fit.final.wind, problem.composition, problem.gravity, problem.rotation, np.array([at]), np.ones((1, problem.lat.size)))[0]
     root = fit.final.products["3.0 S"]
     labels, T_wind = temperature_on_wind_grid(root.to_dataset(inherit=False), root["isobars"].to_dataset(inherit=False), problem.lat)
     row = T_wind[np.argmin(np.abs(np.log(labels / at)))]
@@ -661,7 +665,7 @@ def main():
 def driver_hyp1_equivalent(problem, level, hyp1, x, order):
     """The layer operator at hypothesis 1's wind and shear, at `level`'s points."""
     nodes = layer_pressures(level.pressure_Pa)
-    unit = lw.balance_weight(problem.wind, problem.composition, problem.gravity, problem.rotation, nodes, np.ones((nodes.size, problem.lat.size)))
+    unit = balance_weight(problem.wind, problem.composition, problem.gravity, problem.rotation, nodes, np.ones((nodes.size, problem.lat.size)))
     out = np.zeros(level.indices.size)
     for q, quadrature in enumerate(LAYER_WEIGHTS):
         term = wind_term(problem.wind, problem.gravity, problem.rotation, nodes[q])

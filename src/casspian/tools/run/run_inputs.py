@@ -23,7 +23,8 @@ from pathlib import Path
 from casspian.lib.control import ControlFileError
 from casspian.tools.composition import build_composition
 from casspian.tools.gravity import build_gravity, build_rotation
-from casspian.tools.wind import build_wind, shear
+from casspian.tools.shear import shear
+from casspian.tools.voyager_clouds import build_wind
 
 TOOL = "casspian-run-inputs"
 

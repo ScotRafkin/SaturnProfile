@@ -8,6 +8,7 @@ Three parts, of which only the first two grow as datasets are added:
 * **The solver** (`solver.py`): weighted least squares, the posterior, the consistency check and
   leave-one-out. It sees only matrices and group labels.
 
-`state.py` is the basis the shear is carried on, `driver.py` the command and the relinearization.
-The package is not `tools/wind/fit.py` because that module is SPEC_01's point-based latitude fit.
+`state.py` is the basis the shear is carried on, `balance.py` the linearized balance weight, `driver.py` the
+command and the relinearization. The fit estimates the wind and the level offset from every observation, so it is
+not a wind tool (SPEC_R2).
 """

@@ -16,7 +16,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from casspian.tools.lindal import iris_temperatures as iris
+from casspian.tools.iris import iris_temperatures as iris
 
 HERE = Path("reports/step10_1")
 HERE.mkdir(parents=True, exist_ok=True)

@@ -51,7 +51,7 @@ from scipy.special import expit
 
 from casspian.lib import heat_capacity as hc
 from casspian.lib.constants import MOLAR_GAS_CONSTANT
-from casspian.tools.wind.estimation.solver import Blocks
+from casspian.tools.estimation.solver import Blocks
 
 GROUP = "stability"
 #: `sigma = width = tolerance / FRACTION`; see the module's note.
@@ -287,7 +287,7 @@ class FieldStability:
         self.excess = np.full((latitudes.size, layers), np.nan)
         self.rows = np.full((latitudes.size, layers), -1)
         zs, rows, count = [], [], 0
-        from casspian.tools.wind.estimation.radio import path_integral
+        from casspian.tools.estimation.radio import path_integral
 
         for i, latitude in enumerate(latitudes):
             p = np.asarray(pressure_Pa[i], dtype="float64")

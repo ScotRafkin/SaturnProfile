@@ -25,7 +25,7 @@ from PIL import Image, ImageDraw
 
 from casspian.forward import transfer as forward_transfer
 from casspian.lib.constants import AVOGADRO_CONSTANT, MOLAR_GAS_CONSTANT
-from casspian.tools.lindal import iris_temperatures as iris
+from casspian.tools.iris import iris_temperatures as iris
 from casspian.tools.lindal import radio_profiles as rp
 from casspian.tools.run import run_inputs
 

@@ -28,8 +28,9 @@ from casspian.lib import geoid as gd
 from casspian.lib.constants import MOLAR_GAS_CONSTANT
 from casspian.lib.gravity import g_eff_radial, omega_abs
 from casspian.lib.windfield import WindField
-from casspian.tools.lindal import iris_temperatures as iris
-from casspian.tools.lindal import lindal_wind as lw
+from casspian.tools.iris import iris_temperatures as iris
+from casspian.tools.iris import iris_wind as lw
+from casspian.lib.composition import mean_molar_mass
 
 warnings.simplefilter("ignore")
 HERE = Path("reports/step11_2")
@@ -76,7 +77,7 @@ for level, pressure in LEVELS.items():
     r = np.asarray(gd.wind_geoid(phi, R_norm, "equatorial_radius",
                                  lambda x: np.interp(x, phi, u), Omega, GM, J, degrees, R_norm).radius)
     g = g_eff_radial(u, r, phi, Omega, GM, J, degrees, R_norm)
-    m_bar = lw.mean_molar_mass(composition, np.array([pressure]), lat_c)[0]
+    m_bar = mean_molar_mass(composition, np.array([pressure]), lat_c)[0]
     d = -g * m_bar / (MOLAR_GAS_CONSTANT * T) * (np.sin(phi) - np.cos(phi) / r * np.gradient(r, phi))
     d_u_d_Z = s * d + np.cos(phi) / r * np.gradient(u, phi)
     d_ln_T_wind = -2.0 * omega_abs(u, r, phi, Omega) * r * d_u_d_Z / g

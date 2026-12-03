@@ -32,7 +32,7 @@ from casspian.tools.composition import build_composition  # noqa: E402
 from casspian.tools.gravity import build_gravity, build_rotation  # noqa: E402
 from casspian.tools.lindal import build_inputs, build_raw  # noqa: E402
 from casspian.tools.run import run_inputs  # noqa: E402
-from casspian.tools.wind import build_wind  # noqa: E402
+from casspian.tools.voyager_clouds import build_wind  # noqa: E402
 
 LINDAL = ROOT / "occul_data" / "lindal"
 CLOSURE = ROOT / "forward" / "lindal_closure"

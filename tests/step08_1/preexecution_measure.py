@@ -14,7 +14,7 @@ SCR.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(REPO / "src"))
 os.chdir(REPO)
 from casspian.lib import io as cio, schema as sch, control as ctl
-from casspian.tools.wind import shear
+from casspian.tools.shear import shear
 
 WINDS = ["occul_data/lindal/lindal_wind.nc",
          "forward/lindal_closure/inputs/lindal_closure_wind.nc",

@@ -28,7 +28,7 @@ from casspian.forward import transfer as forward_transfer
 from casspian.lib import control as ctl
 from casspian.lib.constants import AVOGADRO_CONSTANT, MOLAR_GAS_CONSTANT
 from casspian.tools.lindal import egress_profile as ep
-from casspian.tools.lindal import iris_temperatures as iris
+from casspian.tools.iris import iris_temperatures as iris
 from casspian.tools.run import run_inputs
 
 HERE = Path("reports/step12_1")

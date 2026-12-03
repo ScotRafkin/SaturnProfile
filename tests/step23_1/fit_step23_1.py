@@ -19,8 +19,8 @@ from pathlib import Path
 
 import numpy as np
 
-from casspian.tools.wind.estimation import driver, solver
-from casspian.tools.wind.estimation.stability import GROUP as STABILITY
+from casspian.tools.estimation import driver, solver
+from casspian.tools.estimation.stability import GROUP as STABILITY
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "step22_2"))
 from fit_step22_2 import profiles  # noqa: E402

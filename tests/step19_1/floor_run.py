@@ -15,8 +15,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 import accept_step19_1 as accept  # noqa: E402
 from casspian.tools.lindal import radio_profiles as rp  # noqa: E402
-from casspian.tools.wind.estimation import driver  # noqa: E402
-from casspian.tools.wind.estimation.radio import interp_ln_p  # noqa: E402
+from casspian.tools.estimation import driver  # noqa: E402
+from casspian.tools.estimation.radio import interp_ln_p  # noqa: E402
 
 #: Before the floor (REPORT_19_step1_v04 section 4), and the closing's bound on the change at 31.2 S.
 BEFORE_31S_K = 3.34

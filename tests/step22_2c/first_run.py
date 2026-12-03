@@ -26,8 +26,8 @@ import xarray as xr
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "step22_1"))
 import build_product as bp  # noqa: E402
 from casspian.lib.windfield import WindField  # noqa: E402
-from casspian.tools.wind.estimation import reference  # noqa: E402
-from casspian.tools.wind.estimation.radio import layer_mean  # noqa: E402
+from casspian.tools.estimation import reference  # noqa: E402
+from casspian.tools.estimation.radio import layer_mean  # noqa: E402
 
 HERE = Path("reports/step22_2c")
 FIT = Path("fits/voyager_fit_3")

@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import xarray as xr  # noqa: E402
 
-from casspian.tools.wind.estimation.radio import layer_mean  # noqa: E402
+from casspian.tools.estimation.radio import layer_mean  # noqa: E402
 
 HERE = Path("reports/step22_1b")
 FIG = Path("reports/figures")

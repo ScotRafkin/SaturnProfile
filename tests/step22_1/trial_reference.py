@@ -8,8 +8,8 @@ from types import SimpleNamespace
 import numpy as np
 import xarray as xr
 
-from casspian.tools.wind.estimation import driver, reference
-from casspian.tools.wind.estimation.gradient import Systematic
+from casspian.tools.estimation import driver, reference
+from casspian.tools.estimation.gradient import Systematic
 
 TRIAL = Path("reports/step22_1/trial").resolve()
 

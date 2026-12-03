@@ -26,7 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "step22_1"))
 import build_product as bp  # noqa: E402
 from casspian.tools.run import new_run  # noqa: E402
-from casspian.tools.wind.estimation import reference  # noqa: E402
+from casspian.tools.estimation import reference  # noqa: E402
 
 HERE = Path("reports/step22_2")
 FIT = Path("fits/voyager_fit_3")
@@ -47,6 +47,9 @@ def lindal_check():
     if (Path("forward") / name).exists():
         shutil.rmtree(Path("forward") / name)
     new_run.new_run(name, bp.BASE)
+    # SPEC_R2: `casspian-new-run` writes the spline; this run reads linearly, as it did when the step was accepted.
+    _namelist = Path("forward") / name / f"{name}.toml"
+    _namelist.write_bytes(new_run.with_wind_reading(_namelist.read_bytes().decode("utf-8"), "linear").encode("utf-8"))
     for command in (["casspian-run-inputs", f"forward/{name}/{name}_build.toml"], ["casspian-forward", f"forward/{name}/{name}.toml"]):
         done = subprocess.run(command, capture_output=True, text=True)
         if done.returncode:

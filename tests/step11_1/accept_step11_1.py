@@ -23,8 +23,8 @@ from PIL import Image
 
 from casspian.lib import io as cio
 from casspian.lib.control import _admit_wind
-from casspian.tools.lindal import lindal_wind as lw
-from casspian.tools.wind import shear
+from casspian.tools.iris import iris_wind as lw
+from casspian.tools.shear import shear
 
 HERE = Path("reports/step11_1")
 HERE.mkdir(parents=True, exist_ok=True)
@@ -167,7 +167,7 @@ scan_note = "the scan of Fig. 3 is drawn beside it"
 if PDF.exists():
     with tempfile.TemporaryDirectory() as directory:
         page = Path(directory) / "p4.png"
-        from casspian.tools.lindal.iris_temperatures import find_ghostscript
+        from casspian.tools.iris.iris_temperatures import find_ghostscript
         subprocess.run([find_ghostscript(), "-q", "-dSAFER", "-dBATCH", "-dNOPAUSE",
                         "-sDEVICE=pnggray", "-r300", "-dFirstPage=4", "-dLastPage=4",
                         f"-sOutputFile={page}", str(PDF)], check=True)

@@ -28,7 +28,7 @@ from casspian.lib.control import ControlFileError
 from casspian.lib.schema import CasspianSchemaError
 from casspian.tools.plots import figures_profile
 from casspian.tools.plots.render import render as render_file
-from casspian.tools.wind import shear
+from casspian.tools.shear import shear
 
 HERE = Path("reports/step08_1")
 COPIES = HERE / "copies"

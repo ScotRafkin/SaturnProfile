@@ -20,9 +20,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import xarray as xr
 
-from casspian.tools.lindal import iris_temperatures, lindal_wind
-from casspian.tools.wind import build_wind, curve as curve_module
-from casspian.tools.wind.shear import _read
+from casspian.tools.iris import iris_temperatures, iris_wind as lindal_wind
+from casspian.tools.voyager_clouds import build_wind, curve as curve_module
+from casspian.tools.shear.shear import _read
 
 HERE = Path("reports/step13_1")
 HERE.mkdir(parents=True, exist_ok=True)

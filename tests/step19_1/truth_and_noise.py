@@ -13,7 +13,7 @@ sys.path.insert(0, "tests/step19_1")
 if __name__ == "__main__":
     warnings.simplefilter("ignore")
     import accept_step19_1 as m
-    from casspian.tools.wind.estimation import driver as d, solver
+    from casspian.tools.estimation import driver as d, solver
     problem = d.read_control(m.CONTROL)
     truth = problem.basis.project(d.base_shear(problem), problem.lat, problem.pressure)
     work = problem.directory / "work_linear"

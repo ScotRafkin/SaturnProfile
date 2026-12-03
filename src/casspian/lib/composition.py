@@ -24,7 +24,9 @@ from __future__ import annotations
 import numpy as np
 import xarray as xr
 
-__all__ = ["LATITUDE_DIM", "column_at", "latitudes_of"]
+from casspian.lib.reduction import mean_over_species
+
+__all__ = ["LATITUDE_DIM", "column_at", "latitudes_of", "mean_molar_mass"]
 
 #: The latitude dimension of kind C (SPEC_00 section 6.2).
 LATITUDE_DIM = "latitude_planetocentric"
@@ -90,3 +92,20 @@ def column_at(composition, latitude_deg: float):
     for name, child in composition.children.items():
         tree[name] = xr.DataTree(dataset=child.to_dataset(inherit=False))
     return tree
+
+
+def mean_molar_mass(composition, pressure_Pa, latitude_deg) -> np.ndarray:
+    """`m_bar` (kg/mol) of the run's composition at each pressure and latitude, log-linear in
+    pressure and linear in latitude on the file's own grid. Shape `(pressure, latitude)`."""
+    root = composition.to_dataset(inherit=False)
+    species = composition["species"].to_dataset(inherit=False)
+    names = [str(name) for name in species["species_name"].values]
+    x = np.stack([np.asarray(root[f"x_{name}"].values, dtype="float64") for name in names])
+    m_bar = mean_over_species(x, np.asarray(species["molar_mass_kg_mol"].values, dtype="float64"))
+    levels = np.asarray(root["pressure_Pa"].values, dtype="float64")
+    lat = np.asarray(root["latitude_planetocentric_deg"].values, dtype="float64")
+    rising, north = np.argsort(np.log(levels)), np.argsort(lat)
+    m_bar = m_bar[np.ix_(rising, north)]
+    on_levels = np.stack([np.interp(np.log(pressure_Pa), np.log(levels[rising]), m_bar[:, j])
+                          for j in range(lat.size)], axis=1)
+    return np.stack([np.interp(latitude_deg, lat[north], row) for row in on_levels])

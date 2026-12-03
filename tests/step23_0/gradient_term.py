@@ -16,8 +16,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from reference_wind_runs import CASES  # noqa: E402
 
-from casspian.tools.wind.estimation import driver  # noqa: E402
-from casspian.tools.wind.estimation.gradient import read_levels, wind_term  # noqa: E402
+from casspian.tools.estimation import driver  # noqa: E402
+from casspian.tools.estimation.gradient import read_levels, wind_term  # noqa: E402
 
 HERE = Path("reports/step23_0")
 CONTROL = Path("fits/voyager_fit_3/voyager_fit_3.toml")

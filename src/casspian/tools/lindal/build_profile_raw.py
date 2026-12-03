@@ -47,7 +47,7 @@ from casspian.lib.gravity import g_eff_vector
 from casspian.refrac.anchor import freeze_anchor
 from casspian.tools import profile_inputs as pi
 from casspian.tools.lindal.build_raw import SEASON_KEYS, _scaled, read_scalars
-from casspian.tools.lindal.lindal_wind import mean_molar_mass
+from casspian.lib.composition import mean_molar_mass
 
 RAW_TOOL = "casspian-voyager-raw"
 INPUTS_TOOL = "casspian-voyager-inputs"

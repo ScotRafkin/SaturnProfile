@@ -27,7 +27,7 @@ POINTS = 2
 
 def make(out) -> int:
     import casspian
-    from casspian.tools.wind.estimation import driver
+    from casspian.tools.estimation import driver
 
     kept = pickle.load(open("reports/step22_2/fit.pkl", "rb"))
     problem = driver.read_control(CONTROL)

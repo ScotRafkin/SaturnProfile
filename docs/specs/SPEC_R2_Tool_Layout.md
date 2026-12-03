@@ -1,7 +1,7 @@
 # SPEC R2. Housekeeping: the tools named for what they are
 
-Version 0.3, 3 December 2026. Author of record: S. Rafkin. **Status: accepted by the author,
-3 December 2026, with the rulings of §4. Step 0 accepted (REVIEW_R2_step0); Step 1 follows SPEC_23 Step 1's commit.**
+Version 1.0, 3 December 2026. Author of record: S. Rafkin. **Status: closed, 3 December 2026. Step 0 and
+Step 1 accepted (REVIEW_R2_step0, REVIEW_R2_step1); 6 of 6 checks.**
 Depends on SPEC_23 (closed at v1.0). Precedes the first Cassini specification.
 
 ## 0. Purpose
@@ -60,9 +60,10 @@ regression. **Ruled instead (author, 3 December): the default does not change.**
 
 - A run whose control file does not name a reading is read linearly, as now. Every run made before
   3 December then gives the numbers it gave, and its registered product stays its product.
-- `casspian-new-run` writes `vertical_reading = "spline"` into a copy whose source names no
-  reading, so a new run uses the spline without anyone having to remember. A source that names a
-  reading keeps it.
+- `casspian-new-run` writes `vertical_reading = "spline"` into every control file it makes,
+  whatever the source says (author, 3 December), so a new run uses the spline without anyone having
+  to remember and the tool carries no logic on what it finds. A run that must be linear is made by
+  changing that one line afterwards.
 - What follows (REVIEW_R2_step0 ruling 1): `tests/step05_3` check 6 expects the name and the
   reading to differ; the fit's `copy_run` sets the key in a `[wind]` table that already exists;
   Lindal's single-anchor check copies without `casspian-new-run`.
@@ -117,3 +118,7 @@ The reviewing agent then brings SPEC_00's layout section to the new paths.
 - v0.3, 3 December 2026: Step 0 accepted (REVIEW_R2_step0). The map as the coding agent drew it;
   `fit.py` deleted; the balance weight and the molar mass placed; a named reading kept by
   `casspian-new-run`; the regression defined.
+- v0.4, 3 December 2026: `casspian-new-run` always writes the spline (author), in place of keeping
+  a reading the source names.
+- v1.0, 3 December 2026: Step 1 accepted (REVIEW_R2_step1) and the specification closed. SPEC_00
+  §3.2 brought to the new directories (v0.26).

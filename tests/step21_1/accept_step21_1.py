@@ -42,11 +42,11 @@ from casspian.forward import transfer as forward_transfer  # noqa: E402
 from casspian.lib import heat_capacity as hc  # noqa: E402
 from casspian.lib import io as cio  # noqa: E402
 from casspian.tools.run import new_run, run_inputs  # noqa: E402
-from casspian.tools.wind.estimation import driver, solver  # noqa: E402
-from casspian.tools.wind.estimation.gradient import Systematic  # noqa: E402
-from casspian.tools.wind.estimation.stability import GROUP as STABILITY  # noqa: E402
-from casspian.tools.wind.estimation.prior import fine_grid  # noqa: E402
-from casspian.tools.wind.estimation.radio import interp_ln_p  # noqa: E402
+from casspian.tools.estimation import driver, solver  # noqa: E402
+from casspian.tools.estimation.gradient import Systematic  # noqa: E402
+from casspian.tools.estimation.stability import GROUP as STABILITY  # noqa: E402
+from casspian.tools.estimation.prior import fine_grid  # noqa: E402
+from casspian.tools.estimation.radio import interp_ln_p  # noqa: E402
 
 warnings.filterwarnings("ignore")
 HERE = Path("reports/step21_1")
@@ -248,6 +248,9 @@ def make_run(name, base, wind_path):
     if directory.exists():
         shutil.rmtree(directory)
     new_run.new_run(name, Path("forward") / base)
+    # SPEC_R2: `casspian-new-run` writes the spline; this run reads linearly, as it did when the step was accepted.
+    _namelist = Path("forward") / name / f"{name}.toml"
+    _namelist.write_bytes(new_run.with_wind_reading(_namelist.read_bytes().decode("utf-8"), "linear").encode("utf-8"))
     build = directory / f"{name}_build.toml"
     text = build.read_bytes().decode("utf-8")
     start, stop = text.index("\n[shear]") + 1, text.index("\n[composition]") + 1

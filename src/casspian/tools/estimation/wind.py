@@ -27,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
-from casspian.tools.wind.estimation.solver import Blocks
+from casspian.tools.estimation.solver import Blocks
 
 
 @dataclass(frozen=True)

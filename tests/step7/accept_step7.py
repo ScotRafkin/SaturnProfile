@@ -23,8 +23,8 @@ from casspian.lib import io as cio
 from casspian.lib.gravity import g_eff_radial
 from scipy.interpolate import PchipInterpolator
 from casspian.lib import latitude as latmod
-from casspian.tools.wind.build_wind import bin_points, bin_rms_about, read_points
-from casspian.tools.wind.curve import AssembledCurve, read_curve
+from casspian.tools.voyager_clouds.build_wind import bin_points, bin_rms_about, read_points
+from casspian.tools.voyager_clouds.curve import AssembledCurve, read_curve
 
 HERE = Path("reports/step7")
 HERE.mkdir(parents=True, exist_ok=True)

@@ -8,6 +8,12 @@ followed by a letter or digit; an underscore may follow, since `<run>_` is how a
 its prefix. So the prefixes, output names, `[inputs]` paths, `[output] product`, `[run] name` and
 titles follow, and a path that merely contains the name inside a longer word does not.
 
+One thing more is changed (SPEC_R2 v0.4 section 2): the new run's namelist is given
+`[wind] vertical_reading = "spline"`, whatever the source's says or does not say, so that a new run
+reads the wind between its pressure nodes as a spline without anyone having to remember. The
+forward model's default stays linear, so the source run and every run made before give the numbers
+they gave. A run that must be linear is made by changing that one line afterwards.
+
 It makes no inputs. The person edits `[shear]`, `[target]` or whatever the experiment changes,
 then runs `casspian-run-inputs` and `casspian-forward` as the runbook says. It refuses if the new
 directory exists, and it refuses a source directory without its two control files.
@@ -22,6 +28,8 @@ from pathlib import Path
 from casspian.lib.control import ControlFileError
 
 TOOL = "casspian-new-run"
+#: How a new run reads the wind between its pressure nodes (SPEC_R2 v0.4 section 2).
+READING = "spline"
 
 
 def renamed(text: str, old: str, new: str) -> str:
@@ -29,8 +37,26 @@ def renamed(text: str, old: str, new: str) -> str:
     return re.sub(rf"(?<![A-Za-z0-9_]){re.escape(old)}(?![A-Za-z0-9])", new, text)
 
 
+def with_wind_reading(text: str, reading: str) -> str:
+    """A run namelist's `text` with `[wind] vertical_reading` set to `reading`: the key's line replaced where the
+    namelist has it, added to a `[wind]` table that lacks it, or the table written before `[target]` (at the end,
+    for a namelist without one)."""
+    line = f'vertical_reading = "{reading}"'
+    table = re.search(r"(?ms)^\[wind\][^\n]*\n(.*?)(?=^\[|\Z)", text)
+    if table is None:
+        block = f"[wind]\n{line}\n"
+        if "\n[target]" in text:
+            return text.replace("\n[target]", f"\n{block}\n[target]", 1)
+        return text.rstrip("\n") + f"\n\n{block}"
+    body, count = re.subn(r"(?m)^vertical_reading[ \t]*=.*$", line, table.group(1))
+    if not count:
+        body = line + "\n" + table.group(1)
+    return text[:table.start(1)] + body + text[table.end(1):]
+
+
 def new_run(name: str, source_directory) -> Path:
-    """Make the run `name` beside `source_directory`, from its two control files. Returns it."""
+    """Make the run `name` beside `source_directory`, from its two control files, the namelist with the wind read
+    as a spline. Returns it."""
     source = Path(source_directory).resolve()
     old = source.name
     files = [source / f"{old}_build.toml", source / f"{old}.toml"]
@@ -43,9 +69,10 @@ def new_run(name: str, source_directory) -> Path:
     # FileExistsError (SPEC_R1 section 2).
     target.mkdir()
     for path in files:
-        text = path.read_bytes().decode("utf-8")
-        (target / path.name.replace(old, name, 1)).write_bytes(
-            renamed(text, old, name).encode("utf-8"))
+        text = renamed(path.read_bytes().decode("utf-8"), old, name)
+        if path is files[1]:
+            text = with_wind_reading(text, READING)
+        (target / path.name.replace(old, name, 1)).write_bytes(text.encode("utf-8"))
     return target
 
 

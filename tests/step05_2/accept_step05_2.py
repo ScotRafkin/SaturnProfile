@@ -91,7 +91,7 @@ def build_candidates():
     from casspian.tools.gravity import build_gravity, build_rotation
     from casspian.tools.lindal import build_inputs, build_raw
     from casspian.tools.run import run_inputs
-    from casspian.tools.wind import build_wind
+    from casspian.tools.voyager_clouds import build_wind
 
     lindal = TREE / "occul_data" / "lindal"
     closure, transfer = TREE / "forward" / "lindal_closure", TREE / "forward" / "lindal_transfer"

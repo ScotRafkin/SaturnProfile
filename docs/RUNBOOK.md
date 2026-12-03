@@ -1,6 +1,6 @@
 # CASSPIAN runbook: from a clean clone to the transfer product
 
-Version 0.4, 2 October 2026. Author of record: S. Rafkin. Status: sections 2 to 5 run by the
+Version 0.5, 3 December 2026. Author of record: S. Rafkin. Status: sections 2 to 5 run by the
 author on a clean clone of `e71d59e` on a CentOS 7 machine (glibc 2.17, bash 4.2, no C++
 compiler, system Python 3.7.4, Anaconda on the path), every value reproduced; section 6, the
 regression, waits on the acceptance scripts being committed under `tests/` (SPEC_00 v0.22). This is the document
@@ -170,7 +170,11 @@ casspian-forward    forward/shear_r5_decay20/shear_r5_decay20.toml
 ```
 
 `casspian-new-run` copies the two control files with the source run's name replaced by the new
-one, and nothing else; it refuses if the directory exists. The new run's control files are
+one, and writes `[wind] vertical_reading = "spline"` into the new namelist whatever the source's
+says, so that every new run reads the wind between its pressure nodes as a spline (SPEC_R2). The
+model's default stays linear: a run whose namelist does not name a reading gives the numbers it
+gave. A run that must be linear is made by changing that one line afterwards. It refuses if the
+directory exists. The new run's control files are
 committed; its `inputs/` and `output/` are ignored.
 
 ## 6. The regression
@@ -209,6 +213,7 @@ Windows ones.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.5 | 2026-12-03 | SPEC_R2: `casspian-new-run` writes the spline into the new run's namelist |
 | 0.4 | 2026-10-02 | SPEC_05 Step 3: the five sections of a run's build file, `casspian-new-run`, and the reinstall after a pull that adds a console entry; under REVIEW_05_step3, the registered netCDF products are committed and a rebuild is compared by value, not by hash, and the regression takes about 100 minutes and reads 29 of 29 |
 | 0.3 | 2026-09-29 | Section 6: reference counts live in the driver's table, the 26-suite summary line and exit code, running named suites; the console log written under the ignored `reports/regression/` |
 | 0.2 | 2026-09-29 | Sections 2 to 5 run by the author on a CentOS 7 clone: the `uv` route with `--seed`, `--only-binary=:all:` and `--no-deps` for glibc 2.17 without a compiler, the measured versions, values and wall time; section 6 with `nohup` and the regression driver at `tests/run_regression.sh` |

@@ -18,7 +18,7 @@ import numpy as np  # noqa: E402
 sys.path.insert(0, str(Path(__file__).parent))
 import accept_step19_1 as accept  # noqa: E402
 from casspian.tools.lindal import radio_profiles as rp  # noqa: E402
-from casspian.tools.wind.estimation import driver  # noqa: E402
+from casspian.tools.estimation import driver  # noqa: E402
 
 OUTPUT = Path("reports/figures/step19_1_absolute_profiles.png")
 #: The range of the figure, mbar.
