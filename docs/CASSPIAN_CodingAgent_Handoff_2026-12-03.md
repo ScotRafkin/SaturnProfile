@@ -10,7 +10,7 @@ SPEC_R2. Read with `CASSPIAN_CodingAgent_Brief_2026-12-03.md`, whose rules stand
   what may be done. A short message in chat ("review ready", "SPEC_xx ready") means: read the newest review or
   specification on disk, check the gate, then act. A draft on disk is not a go; where the files permit a step but
   the author has not said so, ask.
-- `main` is at `a97c343`, pushed. SPEC_22, SPEC_23 and SPEC_R2 are closed. There is no work in progress and no
+- `main` is at `a97c343` plus this handoff's own commits, pushed. SPEC_22, SPEC_23 and SPEC_R2 are closed. There is no work in progress and no
   branch.
 - The product of `fits/voyager_fit_4/` is the delivered answer for the Voyager epoch.
 - Next: the first Cassini specification, from `docs/CASSPIAN_Cassini_Epoch_Brief_2026-12-03.md`. Its first step
@@ -166,8 +166,8 @@ On disk only, and not to be committed unless a review lists it:
 - `docs/CONTROL_FILES.md` and `docs/USER_GUIDE.md` (ignored): the author's working documents. Change them on disk
   when a step touches what they describe, and say so in the report.
 - The author's own documents in `docs/` (briefs, handoffs, status notes), some modified, some untracked. They are
-  his; leave them alone. This handoff is the one exception, written at the reviewing agent's request, and it is
-  not committed by me.
+  his; leave them alone. This handoff is the one exception, written at the reviewing agent's request and committed
+  on the author's word.
 
 ## 7. Windows pitfalls
 
