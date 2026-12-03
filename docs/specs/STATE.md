@@ -235,3 +235,8 @@ SPEC_23 accepted by the author at v0.2 on 2 December 2026, with his rulings (§6
 ## SPEC_R2, housekeeping: the tools named for what they are
 
 SPEC_R2 accepted by the author at v0.2 on 3 December 2026, with his four rulings (§4). Step 0 has his go. Step 0 accepted 3 December (REVIEW_R2_step0), SPEC_R2 at v0.3: the map as drawn; `tools/wind/fit.py` deleted; `balance_weight` to `tools/estimation/balance.py`, `mean_molar_mass` to `lib/composition.py`; `casspian-new-run` keeps a reading its source names; the regression is the driver's 38 suites with acceptance 2. Step 1 follows SPEC_23 Step 1's commit. `tools/wind/` is split and the name retired (the Voyager cloud ingest, the fit, the shear tool); the IRIS code leaves `tools/lindal/`; commands keep their names; no data moves; no computed value changes; the default vertical reading stays linear and `casspian-new-run` writes the spline. Step 0 is a map with no code changes; Step 1 the moves, with the full regression. Next after it: one Cassini epoch on its own.
+
+| Step | Deliverable | Status | Report | Date |
+|---|---|---|---|---|
+| 0 | pre-execution report, no code changes: the map of the moves; how `lindal_wind.py` divides; the names; everything outside `src/` that names an old path; recorded module paths; the regression's chunks | accepted (REVIEW_R2_step0, SPEC_R2 v0.3; 60 test files in 28 suite directories name an old path; no committed file records a path that moves; the regression is the driver's 38 suites, 9775 s when last run whole, in six chunks) | | |
+| 1 | the moves; `casspian-new-run` writing the spline; tests, `pyproject.toml` and the three user documents at the new paths; the full regression | not started | | |
