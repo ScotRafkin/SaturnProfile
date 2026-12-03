@@ -238,5 +238,5 @@ SPEC_R2 accepted by the author at v0.2 on 3 December 2026, with his four rulings
 
 | Step | Deliverable | Status | Report | Date |
 |---|---|---|---|---|
-| 0 | pre-execution report, no code changes: the map of the moves; how `lindal_wind.py` divides; the names; everything outside `src/` that names an old path; recorded module paths; the regression's chunks | accepted (REVIEW_R2_step0, SPEC_R2 v0.3; 60 test files in 28 suite directories name an old path; no committed file records a path that moves; the regression is the driver's 38 suites, 9775 s when last run whole, in six chunks) | | |
+| 0 | pre-execution report, no code changes: the map of the moves; how `lindal_wind.py` divides; the names; everything outside `src/` that names an old path; recorded module paths; the regression's chunks | accepted (`e1d660a`; REVIEW_R2_step0, SPEC_R2 v0.3; 60 test files in 28 suite directories name an old path; no committed file records a path that moves; the regression is the driver's 38 suites, 9775 s when last run whole, in six chunks) | | |
 | 1 | the moves; `casspian-new-run` writing the spline; tests, `pyproject.toml` and the three user documents at the new paths; the full regression | not started | | |
