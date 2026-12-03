@@ -1,7 +1,8 @@
 # SPEC 23. Cloud-tracked winds and the reference wind
 
-Version 0.4, 2 December 2026. Author of record: S. Rafkin. **Status: accepted by the author, 2 December
-2026, with the rulings of §6. Step 0 accepted (REVIEW_23_step0); Step 1 has his go.**
+Version 1.0, 3 December 2026. Author of record: S. Rafkin. **Status: closed, 3 December 2026. Step 0 and
+Step 1 accepted (REVIEW_23_step0, REVIEW_23_step1). The product of `voyager_fit_4`, read with the
+spline, is the delivered answer for the Voyager epoch.**
 Depends on SPEC_19, SPEC_21, SPEC_22 (closed at v1.0) and
 `docs/CASSPIAN_Wind_Estimation_Design_Note_2026-11-05.md` v0.9, §3 and §10 item 2.
 
@@ -31,14 +32,20 @@ most (status note of 8 October). What moves is the wind and its stated uncertain
 
 ## 1. Design
 
-1. **The observation: a wind at a level.** The data are a kind W file that holds the source's
-   measured values at their own latitudes, at a stated level, with their uncertainty, **and nothing
-   else** (REVIEW_23_step0 ruling 3; author, 2 December). Every value in the file is an
-   observation. The fit reads no provenance flag and asks nothing about which values or which
-   column are observed. A wind a run can use, with its gaps bridged and its poles filled, is a
-   different file for a different purpose. Where there are no data there are no rows.
-   - For this source: the 260 rows of the table with their `u_rms`, made once by the wind tool and
-     kept, tracked, beside the table in `data_static/winds/`.
+1. **The observation: a wind at a level, given as a plain table** (author, 2 December). The data
+   are a table of the source's measured values: latitude, wind and its uncertainty, one row per
+   measurement, as the IRIS temperatures are given. Every row is an observation. The fit reads no
+   flag and asks nothing about which values are observed. Where there are no data there are no rows.
+   - **Only the model is restricted to the kinds.** A kind W file is the wind a run reads, on a grid,
+     with its gaps bridged and its poles filled. The fit is a tool outside the model and takes
+     observations as tables. The wind tool is not changed and no kind W file is written for
+     observations.
+   - For this source: the 260 rows of the table with their `u_rms`, made once from
+     `vasavada_saturn_winds.txt` by leaving out the two rows that file marks as fake, and kept,
+     tracked, beside it in `data_static/winds/`.
+   - **Where a wind came from** is found by the chain that exists: the fitted wind file records the
+     hash of its control file, which names the table and its property file, whose comments give the
+     source, the pages, the level and what the error is. Nothing is embedded in a kind file for it.
 2. **The operator** is the model's wind at the observation's latitude and level: the reference wind
    plus the shear integrated in `ln p` from the state's reference level, read as the forward model
    reads it. It is linear in the state and exact, so it needs no forward run.
@@ -63,7 +70,7 @@ most (status note of 8 October). What moves is the wind and its stated uncertain
    estimated in the same solve. To be looked at again when another epoch's winds can supply a
    climatological mean.
 6. **Errors,** each by what the observation is and never by its name:
-   - **The source's own error,** written in its data at ingest: the uncertainty the kind W file
+   - **The source's own error,** written in its data at ingest: the uncertainty column of the
      carries. The bins are taken as independent. The source's smoothing correlates neighboring bins,
      but its `u_rms` is the scatter of features and overstates the error of a bin mean by about the
      same factor, so no correlation is modeled and no length is an input. The basis is in a comment.
@@ -128,7 +135,7 @@ it needs a ruling first;** Step 0 proposes names and says if one of these is not
 |---|---|---|
 | the source's property file (`data_static/winds/sanchezlavega2000.toml`) | the level's range, low and high, one key, as `iris_properties.toml` holds IRIS's | the level error and the nominal level are computed from it |
 | the fit's control file, the reference wind's prior | broad amplitude; broad latitude length; jet amplitude; jet latitude length | the covariance. They replace `spread_ms`, which a control file with a held reference wind keeps |
-| the fit's control file, one entry per wind dataset | the kind W file; its property file | the path of the file to read, and where its level's range is |
+| the fit's control file, one entry per wind dataset | the table; its property file | the path of the table to read, and where its level's range is |
 | the fit's control file | the vertical reading of the fit's forward runs, linear where absent | `voyager_fit_3`'s control file must still give `voyager_fit_3` |
 
 That is eight keys, one of them replacing an old one.
@@ -144,7 +151,7 @@ That is eight keys, one of them replacing an old one.
 **Comments only:** the source's citation, pages and quotations; what `u_rms` is; the smoothing
 window; the navigation error; the history of the 398 mbar assignment; the epoch notes.
 
-**No new variable and no schema change.** The wind file's reference wind and its uncertainty
+**No new variable, no schema change and no change to the wind tool.** The wind file's reference wind and its uncertainty
 already exist and now hold fitted values. The level file, kind `profile` and the section are as
 SPEC_22 left them. The existing `[observation_level] value_Pa` of the source's property file is left
 as it is: older tools read it, and the fit does not.
@@ -243,6 +250,22 @@ the two reductions.
 The reference swap is not repeated: SPEC_22 settled it, and the new type does not involve the
 reference profile.
 
+## 4a. Step 1 accepted; SPEC_23 closed
+
+REVIEW_23_step1; author, 3 December. `voyager_fit_4` replaces `voyager_fit_3` as the delivered wind.
+
+- **Acceptance 2 reworded.** "The truth inside two posterior sd across the gaps" is read
+  statistically: over the gap nodes and the draws, the RMS of (recovered minus truth) over the
+  posterior sd no more than 1, and no more than 5 percent of values beyond two sd; the same in each
+  named gap. Measured 0.315 and 0.1 percent.
+- **Results.** Posterior sd of the wind at 1 bar: 7 m/s at data between 10 and 60 deg, 14 m/s within
+  10 deg of the equator, 58 m/s in the ring shadow, 71 m/s poleward of the last rows. The ring shadow
+  378 to 417 m/s. No layer of the wind grid over the adiabat. Closure 0.041 to 0.047 K. Delivered
+  temperature moved by 0.15 to 0.34 K at the profiles and 0.70 K at most in the section. `n = 2`;
+  2.8 h.
+- **Accepted without diagnosis:** the wind above 100 mbar at 2.5 S moved by 22 to 44 m/s, where 13
+  was expected; the expectation covered the level change only.
+
 ## 5. Notes
 
 1. **What this does not do.** One level of wind data cannot constrain the shear. The equatorial
@@ -253,6 +276,13 @@ reference profile.
    against each other. Winds are stated in System III.
 3. **The cloud winds' error is generous on purpose.** `u_rms` is the scatter of features, not the
    error of their mean. It is kept, by the rule that the budget is not tuned on one dataset.
+5. **The equatorial wind above 100 mbar is weakly determined** (REVIEW_23_step1 §3; author, 3
+   December). The balance weight is `2 Ω_abs sin φ`; the wind's own term does not remove the factor
+   `sin φ`, and on the equator the shear is tied to the curvature of temperature, a real constraint
+   and a weak one. The posterior sd within 10 deg of the equator is 61 m/s at 100 mbar and 330 m/s
+   at 10 mbar (medians). Without a measurement of the wind there, only dynamics constrains it. **For
+   the specification that brings Cassini and the Monte Carlo:** a bound on the equatorial wind or
+   shear stated in wind, so that the spread is wide and still physical.
 4. **The design note** is amended to v0.10 with this specification: the level offset, the product
    as the fit's posterior, stability at every delivered latitude, the tabulation rule, the spline
    reading and the wind observation type.
@@ -281,3 +311,9 @@ reference profile.
   the reference wind; the jet length 2 deg; the level change as measured. The key names: `range_Pa`;
   `broad_amplitude_ms`, `broad_latitude_correlation_deg`, `jet_amplitude_ms`,
   `jet_latitude_correlation_deg`; `data`, `properties`; `vertical_reading`.
+- v0.5, 2 December 2026: the observations are a plain table, as IRIS's are, not a kind W file; only
+  the model is restricted to the kinds. The wind tool is unchanged. Nothing is embedded in a kind
+  file for provenance.
+- v1.0, 3 December 2026: Step 1 accepted (REVIEW_23_step1) and the specification closed.
+  Acceptance 2 reworded; the equatorial wind aloft recorded as weakly determined, for the Monte
+  Carlo.

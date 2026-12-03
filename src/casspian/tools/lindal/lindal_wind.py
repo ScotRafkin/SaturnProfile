@@ -321,7 +321,9 @@ def balance_weight(wind, composition, gravity, rotation, pressure_Pa, temperatur
     surface under that level's wind, `g` and `Omega_abs` under it. Held fixed, the wind's own terms
     (`(du/dphi)_p`, and the wind in `g`, `Omega_abs` and the surface) do not enter `w`.
 
-    `wind` is a kind W dataset, read at `pressure_Pa` linearly in `ln p`; `temperature_K` is
+    `wind` is a kind W dataset, read at `pressure_Pa` linearly in `ln p` whatever a run's reading of it: the weight
+    takes the wind's value, not its shear, and the spline through the same nodes differs from the linear reading by
+    0.25 m/s at most (REPORT_22_step2c section 3; REVIEW_23_step0 section 4). `temperature_K` is
     `(pressure, latitude)` on the wind's planetocentric grid, NaN where unknown. Returns `w` in
     s m-1 rad-1, `(pressure, latitude)`, which changes sign at the equator with `D`."""
     lat_c = np.asarray(wind["latitude_planetocentric_deg"].values, dtype="float64")

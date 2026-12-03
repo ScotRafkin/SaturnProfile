@@ -1,0 +1,206 @@
+# CASSPIAN wind fit: the wind at the Voyager epoch, the shear and the reference wind together (SPEC_23).
+# The observations, their errors, the shear's prior, [tabulation] and [stability] are voyager_fit_3's, unchanged.
+# What differs: the cloud-tracked winds are observations of the wind at a level ([[wind]]), the reference wind is
+# part of the estimate with a prior of its own ([reference_wind]), and the fit's forward runs read the wind with
+# the spline, as its product does ([fit] vertical_reading).
+# Read by casspian-wind-fit. Every amplitude, length, form and threshold is here with its basis; a source's own
+# errors are in its data (SPEC_21 section 1 items 5 and 10). The values are SPEC_21 section 2's first guesses,
+# ruled as proposed, to be revisited on results.
+
+[fit]
+name   = "voyager_fit_4"
+epoch  = "1981-08-26"   # the Lindal anchor's date; Voyager 1 is near-epoch (SPEC_17 section 0)
+output = "voyager_fit_4_wind.nc"
+repository_root = "../.."
+# How the fit's forward runs read the wind file in ln p: the cubic spline through its node values, the reading its
+# product is made with, so that the stability rows hold the layers for the reading that delivers them (SPEC_22
+# section 3b; SPEC_23 section 0). Linear where absent.
+vertical_reading = "spline"
+
+[base]
+# This run gives the wind's grid and its reference level (398.1 mbar, a coordinate and not a statement about
+# clouds), the wind the shear's prior holds its weight at, and where the passes start. Its composition, Lindal's
+# with true molecular masses, is the one composition for every input (SPEC_19 section 1 item 6).
+run = "lindal_iris_v_sl_ii_110"
+
+[tabulation]
+# Every anchor a run uses is tabulated at n points per layer of the forward wind grid, and n is found, not set: a
+# run at n against one at n / 2 bounds the error of the run at n, and n is doubled from 2 until that is within this
+# tolerance on layer means at every target, at the first pass and again after every pass. With the spline reading a
+# run converges at second order in its anchor's spacing (REPORT_22_step2c section 4), so the difference is about
+# three times the error and the rule is the more cautious. One physical number, from the success scale (a
+# mean within a few kelvin), not from any dataset: what the data decide is n (SPEC_22 section 3b item 1).
+truncation_tolerance_K = 0.2
+
+[state]
+# Knots no farther apart than half of each correlation length (SPEC_21 section 1 item 3): 5 deg in latitude,
+# one scale height in ln p.
+latitude_step_deg = 2.5
+ln_p_step = 0.5
+bottom_Pa = 1.3e5
+top_Pa    = 20.0
+
+[prior]
+# Stated in temperature and carried to the shear by the model's balance (SPEC_21 section 1 item 1).
+# The temperature w is held at: the anchor's own profile, uniform in latitude (REVIEW_21_step0 ruling 3).
+temperature_profile = "occul_data/lindal/lindal_thermo.nc"
+# sigma_T(p) = 2 K (1 bar / p)^(1/2), capped at 15 K: meridional contrasts on isobars of a few K near the clouds,
+# 5 to 10 K near the tropopause, 10 to 15 K in the stratosphere (SPEC_21 section 2).
+sigma_T_K = 2.0
+sigma_T_reference_Pa = 1.0e5
+sigma_T_exponent = 0.5
+sigma_T_cap_K = 15.0
+# The jets' scale; IRIS resolves 4 deg. Matern 5/2, the least smooth form with a curvature.
+latitude_correlation_deg = 5.0
+latitude_form = "matern52"
+# The floor: at each latitude and level the length used is the larger of this one and the local deformation
+# radius, c / sqrt(f^2 + beta c), with c = N times the vertical length in height and N from the profile above.
+# A balanced structure cannot be narrower; narrower ones are waves (SPEC_21 v0.4 section 1 item 1a). It binds
+# near the equator, about 7 to 9 deg in the stratosphere for this profile.
+deformation_floor = true
+# One scale height, as SPEC_19.
+ln_p_correlation = 1.0
+ln_p_form = "matern52"
+
+[reference_wind]
+# The reference wind is part of the state: the whole wind at the reference level, on its own B-splines in latitude,
+# zero at the poles. Its prior carries no observation: the mean is zero in the System III frame, and the covariance
+# is stated in wind as the sum of two parts, each an amplitude and a correlation length in planetocentric latitude,
+# of the shear prior's form (Matern 5/2). SPEC_23 section 1 item 5, section 2; first guesses, to be looked at again
+# when another epoch's winds can supply a climatological mean.
+# The broad part, which the data on either side of a gap determine: the equatorial jet is about 470 m/s and tens of
+# degrees wide. Without it the estimate in the ring shadow falls 150 m/s toward zero (REPORT_23_preexecution
+# section 4).
+broad_amplitude_ms = 200.0
+broad_latitude_correlation_deg = 30.0
+# The jet part: the mid-latitude jets stand 50 to 100 m/s above their surroundings. 2 deg, which sets the basis
+# step at 1 deg (half of it, computed): a 1.5 deg step lowers the 77.9 N jet's peak by 15 m/s (REPORT_23_preexecution
+# section 3; REVIEW_23_step0 section 3).
+jet_amplitude_ms = 60.0
+jet_latitude_correlation_deg = 2.0
+
+[[wind]]
+# Winds at a level, one entry per dataset (SPEC_23 section 1 items 1 to 6). The data are a plain table of the
+# source's measured values at their own latitudes with their uncertainty, as the IRIS temperatures are; every row
+# is an observation. Here: Sanchez-Lavega, Rojas and Sada (2000), Table II, its 260 rows, the one reduction of the
+# Voyager images used (no observation twice: the Smith et al. 1982 points and the Ingersoll and Pollard 1982 curve
+# are the same images).
+# Errors: the table's own (u_rms), independent from bin to bin, and the uncertain level by the rule made for IRIS,
+# from the range in the property file, remade each pass. No representativeness: these are zonal means.
+data = "data_static/winds/sanchezlavega2000_table2.csv"
+# The data's own property, read at ingest: the range of pressure its level may take.
+properties = "data_static/winds/sanchezlavega2000.toml"
+
+[representativeness]
+# sigma_rep(p) = 0.5 K (1 bar / p)^(1/2), capped at 15 K, for every observation made at one place (the radio
+# profiles), none for zonal means: about 1.5 K at 110 mbar, 5 K at 10 mbar, 15 K by 1 mbar, the size of the
+# layering in the Voyager profiles aloft. A vertically propagating wave conserving energy grows as (p_0/p)^(1/2)
+# (design note v0.6 section 4; SPEC_21 section 2).
+sigma_K = 0.5
+sigma_reference_Pa = 1.0e5
+sigma_exponent = 0.5
+sigma_cap_K = 15.0
+# Matern 3/2 over half a scale height, the layering's own scale (REVIEW_21_step0 ruling 4).
+correlation_ln_p = 0.5
+correlation_form = "matern32"
+
+[radio]
+# The radio's own error correlation: Matern 3/2 over half a scale height, as SPEC_19, with a 0.3 K floor for the
+# linearized operator's rough departure (SPEC_19 v0.5 section 2 item 2).
+correlation_ln_p = 0.5
+correlation_form = "matern32"
+floor_K = 0.3
+# Every radio profile, the reference included, is compared at the forward model's resolution: averaged in ln p into
+# the layers between the forward wind grid's nodes (0.05 decade, 0.115 in ln p), the grid the stability constraint
+# uses, one row per layer. The fit is not asked to use structure below what the forward run resolves, and a
+# profile's weight does not depend on how finely it is sampled: Lindal's 58 levels and the Voyager profiles' 300
+# give one row per layer alike (REPORT_21_step1_check5_diagnosis). The floor, uncorrelated, enters once per layer;
+# the code keeps a correlated form (floor_correlation_ln_p), unused.
+average_layers = true
+
+[radio.reference]
+# One reference anchor with its error shared by every target (design note v0.6 section 6). Lindal's kind T
+# carries no uncertainty and must not change, so his is the file beside it (REVIEW_21_step0).
+name = "36.3 N"
+latitude_planetocentric_deg = 30.80556842739218
+thermo = "occul_data/lindal/lindal_thermo.nc"
+uncertainty = "occul_data/lindal/lindal_temperature_uncertainty.csv"
+# The reference's own reduction manifest, from which its tabulated anchors and the product's reference are derived
+# by the shared reduction, under this directory. Nothing registered is written to.
+manifest = "occul_data/lindal/lindal_reduction.toml"
+
+[[radio.target]]
+name = "31.2 S"
+run  = "lindal_iris_v_sl_ii_110"
+latitude_planetocentric_deg = -26.06095353762054
+thermo = "occul_data/lindal/voyager2_egress_thermo.nc"
+
+[[radio.target]]
+name = "74.2 S"
+run  = "lindal_iris_v_sl_ii_110_74s"
+latitude_planetocentric_deg = -71.06804211320447
+thermo = "occul_data/lindal/voyager1_ingress_thermo.nc"
+
+[[radio.target]]
+name = "3.0 S"
+run  = "lindal_iris_v_sl_ii_110_03s"
+latitude_planetocentric_deg = -2.3736176374048172
+thermo = "occul_data/lindal/voyager1_egress_thermo.nc"
+
+[gradient]
+# The operator is a uniform mean in ln p over half a scale height centered on each level, the retrievals'
+# vertical resolution (Conrath and Pirraglia 1983, Fig. 1); the thickness and quadrature are code (gradient.py).
+data = "occul_data/lindal/iris_temperatures.csv"
+# The data's own properties, read at ingest: the top level's range (SPEC_21 section 1 item 6).
+properties = "occul_data/lindal/iris_properties.toml"
+# The window's width, so that neighboring gradients are nearly independent.
+sample_deg = 4.0
+# Where no dot lies this near, the IRIS fit only bridges, and a bridge is not a measurement (REVIEW_21_step0
+# ruling 7). Nothing else is omitted.
+gap_deg = 2.0
+
+[gradient.levels_Pa]
+# Printed level (mbar) and where it is placed; the top level's placement is SPEC_11's, 110 mbar.
+110 = 11000.0
+290 = 29000.0
+730 = 73000.0
+
+[gradient.systematic]
+# IRIS's systematic part, sized by the consistency check (SPEC_21 section 1 item 7): correlated over 20 deg,
+# longer than the jets, so it spoils long integrals, not local gradients (SPEC_21 section 2). Gaussian, as the
+# candidate of SPEC_19.
+latitude_correlation_deg = 20.0
+form = "gaussian"
+
+[stability]
+# Two sets of one-sided rows, by a softened hinge, on layers between the wind grid's pressure nodes (0.115 in ln p)
+# with rows from the wind as the forward run sees it. Not observations: Huber's rule and the consistency check leave
+# them out.
+# (1) At the targets, as voyager_fit_2: no delivered profile less stable than its source, the excess over R / c_p
+# for normal hydrogen held to no more than the anchor's own in the same layer (SPEC_21 v0.5 section 1 item 1b).
+# (2) At every latitude the product delivers, against the adiabat itself: the product's section (the reference
+# smoothed, with the level offset) may have no layer over the dry adiabat for normal hydrogen, observed or not. The
+# rows act on the shear only; the level offset is read off after the solve (SPEC_22 section 1 item 8).
+# tolerance, in kappa - d ln T / d ln p: the outcome required of (2) is no delivered layer of the wind grid over the
+# adiabat and the least stable one within this of it, so that something binds and the adjustment is no larger than
+# it must be. About 0.02 K across a layer. How far the other layers move is reported, not bounded: the adjustment is
+# made through a smooth wind (SPEC_22 v0.7 section 3b item 2).
+tolerance = 0.002
+# sigma and width follow from the tolerance by a rule, not by trial: both are tolerance / 4. A layer k widths inside
+# its limit is pulled with exp(-2 k) of the pull at the limit, so at four widths, the tolerance, the pull is 3e-4 of
+# it; a constrained layer comes to rest nearer than that (stability.hinge_keys, which refuses larger values).
+sigma = 0.0005
+width = 0.0005
+# The latitudes of (2): the product's section, every 2.5 deg to 87.5 deg, planetocentric, with the fit's own targets.
+latitude_step_deg = 2.5
+latitude_limit_deg = 87.5
+
+[robust]
+# Huber's rule on whitened residuals within each group (REVIEW_21_step0 ruling 5): a common choice, reported,
+# not tuned (SPEC_21 section 2).
+huber_threshold = 2.0
+
+[solve]
+tolerance_K = 0.1
+# A limit, not a target: the iteration ends at the tolerance.
+max_passes  = 20

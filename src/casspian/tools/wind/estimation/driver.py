@@ -10,9 +10,11 @@ with its posterior covariance and written to `<fit name>_level.nc` (SPEC_22 sect
 
 **A fit that sets its own tabulation and delivers a stable field** (SPEC_22 section 3b, Step 2). With
 `[tabulation]`, every anchor a run uses is tabulated at `n` points per layer of the forward wind grid, the fit's
-reference as it is, not smoothed, and `n` is found: a forward run converges at first order in its anchor's spacing,
-so a run at `n` against one at `n / 2` estimates the error of the run at `n`, and `n` is doubled from 2 until that
-is within the truncation tolerance on layer means at every target. It is tested again at the final state. With a
+reference as it is, not smoothed, and `n` is found: a run at `n` against one at `n / 2` bounds the error of the run
+at `n`, and `n` is doubled from 2 until that is within the truncation tolerance on layer means at every target. With
+the wind read linearly in `ln p` a run converges at first order in its anchor's spacing and the difference is the
+error's own size; with the spline reading it converges at second order (REPORT_22_step2c section 4), so the
+difference is about three times the error and the rule is the more cautious. It is tested again at the final state. With a
 `tolerance` under `[stability]`, the one-sided rows also stand at every delivered latitude against the adiabat
 itself (`stability.FieldStability`), formed on the product's own section, which each pass makes: the reference
 smoothed, with the level offset of the solve before, carried by two marches. The solve of a pass is then settled on
@@ -51,11 +53,12 @@ from casspian.tools.wind.estimation import reference as level_reference
 from casspian.tools.wind.estimation import solver
 from casspian.tools.wind.estimation import stability as one_sided
 from casspian.tools.wind.estimation.gradient import Systematic, TemperatureGradients, layer_pressures, read_levels, wind_term
-from casspian.tools.wind.estimation.prior import DensePrior, fine_grid, temperature_prior
+from casspian.tools.wind.estimation.prior import DensePrior, JointPrior, fine_grid, temperature_prior, wind_prior
 from casspian.tools.wind.estimation.radio import (Profile, RadioTargets, Representativeness, Target, interp_ln_p,
                                                   layer_mean)
 from casspian.tools.wind.estimation.stability import GROUP as STABILITY, Constraint, FieldStability, Stability, hinge_keys
 from casspian.tools.wind.estimation.state import Basis
+from casspian.tools.wind.estimation.wind import WindsAtLevels, read_wind
 
 TOOL = "casspian-wind-fit"
 #: 66 levels at about 8 s each; the marches share nothing, so they run apart.
@@ -149,10 +152,12 @@ def _replace_line(text, key, line):
     return text
 
 
-def copy_run(base, name, wind, work, root, anchor=None, target_deg=None, datum_Pa=None) -> Path:
+def copy_run(base, name, wind, work, root, anchor=None, target_deg=None, datum_Pa=None, reading="linear") -> Path:
     """A run directory for `base`'s target under `wind`, nothing but the wind changed (as SPEC_17). With `anchor`,
     a derived anchor's slug, kind N and kind C (on its levels, as `forward.transfer.place` needs), the run starts
-    from it; with `target_deg` it ends there; `datum_Pa` replaces the datum isobar."""
+    from it; with `target_deg` it ends there; `datum_Pa` replaces the datum isobar. `reading`, where it is not the
+    forward model's default, is written as the run's `[wind] vertical_reading` (SPEC_22 Step 2c), which the base
+    run's namelist does not set."""
     source = root / "forward" / base
     target = work / name
     if target.exists():
@@ -175,6 +180,11 @@ def copy_run(base, name, wind, work, root, anchor=None, target_deg=None, datum_P
         text = _replace_line(text, "latitude_planetocentric_deg", f"latitude_planetocentric_deg = {float(target_deg)!r}")
     if datum_Pa is not None:
         text = _replace_line(text, "datum_isobar_Pa", f"datum_isobar_Pa = {float(datum_Pa)!r}")
+    if reading != "linear":
+        if text.count("\n[target]") != 1 or "\n[wind]" in text:
+            raise ValueError("the base run's namelist has no single [target] table to set the wind's reading before, "
+                             "or sets a [wind] table of its own")
+        text = text.replace("\n[target]", f'\n[wind]\nvertical_reading = "{reading}"\n\n[target]')
     namelist = target / f"{name}.toml"
     namelist.write_bytes(text.encode("utf-8"))
     return namelist
@@ -218,6 +228,7 @@ class Problem:
     stability: Stability = None
     tabulation: Tabulation = None
     everywhere: FieldStability = None                 #: the rows at every delivered latitude, or None
+    winds: WindsAtLevels = None                       #: the winds at a level, or None
     lat: np.ndarray = field(init=False)
     pressure: np.ndarray = field(init=False)
     wind_out: xr.Dataset = field(init=False)          #: the base wind extended above its top: the files' grid
@@ -318,13 +329,31 @@ def read_control(control_path) -> Problem:
     composition = _read(inputs / f"{base}_composition.nc", "composition")
     gravity = _read(inputs / f"{base}_gravity.nc", "gravity")
     rotation = _read(inputs / f"{base}_rotation.nc", "rotation")
-    if float(c["reference_wind"]["spread_ms"]) != 0.0:
-        raise ValueError(f"{control_path}: the reference wind is held until wind observations enter (SPEC_23)")
+    # The reference wind (SPEC_23 section 1 items 4 and 5): held at the base run's where its table gives a zero
+    # spread, else part of the state, with a prior of two parts in latitude. Its basis step is half the shorter
+    # length, so that the basis holds what the prior allows.
+    rw = c["reference_wind"]
+    free = "spread_ms" not in rw
+    if not free and float(rw["spread_ms"]) != 0.0:
+        raise ValueError(f"{control_path}: a held reference wind has spread_ms = 0; a free one has the two parts of its "
+                         "prior in place of spread_ms (SPEC_23)")
     s = c["state"]
     basis = Basis.build(c["fit"]["epoch"], s["latitude_step_deg"], s["ln_p_step"], s["bottom_Pa"], s["top_Pa"],
-                        float(wind["reference_level_pressure_Pa"]))
+                        float(wind["reference_level_pressure_Pa"]), c["fit"].get("vertical_reading", "linear"),
+                        0.5 * float(rw["jet_latitude_correlation_deg"]) if free else None)
     prior = build_prior(c["prior"], basis, wind, composition, gravity, rotation, root,
                         float(c["radio"]["reference"]["latitude_planetocentric_deg"]))
+    if free:
+        # The form is the shear prior's, for both parts.
+        prior = JointPrior(prior, wind_prior(basis, ((rw["broad_amplitude_ms"], rw["broad_latitude_correlation_deg"]),
+                                                     (rw["jet_amplitude_ms"], rw["jet_latitude_correlation_deg"])),
+                                             c["prior"]["latitude_form"]))
+    winds = None
+    if c.get("wind"):
+        winds = WindsAtLevels([read_wind(root / entry["data"], root / entry["properties"],
+                                         np.asarray(wind["latitude_planetocentric_deg"].values, dtype="float64"),
+                                         np.asarray(wind["latitude_planetographic_deg"].values, dtype="float64"))
+                               for entry in c["wind"]])
     r, rep = c["radio"], c["representativeness"]
     path = lambda entry: str(root / entry) if entry else ""
     reference = Profile(r["reference"]["name"], r["reference"]["latitude_planetocentric_deg"], path(r["reference"]["thermo"]),
@@ -375,7 +404,7 @@ def read_control(control_path) -> Problem:
     return Problem(c["fit"]["name"], here, root, basis, prior, radio, gradients, wind, composition, gravity, rotation,
                    c["solve"]["tolerance_K"], c["solve"]["max_passes"], here / c["fit"]["output"], control_path,
                    float(c["robust"]["huber_threshold"]), float(g["systematic"]["latitude_correlation_deg"]),
-                   g["systematic"]["form"], stability, tabulation, everywhere)
+                   g["systematic"]["form"], stability, tabulation, everywhere, winds)
 
 
 def base_shear(problem: Problem) -> np.ndarray:
@@ -391,6 +420,9 @@ def base_shear(problem: Problem) -> np.ndarray:
 def wind_dataset(problem: Problem, state, sigma=None) -> xr.Dataset:
     out = problem.wind_out.copy(deep=True)
     u_ref = np.asarray(out["u_reference_ms"].values, dtype="float64")
+    if problem.basis.n_ref:
+        u_ref = problem.basis.reference_wind(state, problem.lat)
+        out["u_reference_ms"].values[...] = u_ref
     u = u_ref[:, None] + problem.basis.wind_change(state, problem.lat, problem.pressure_out)
     out["u_total_ms"].values[...] = u
     out["u_shear_ms"].values[...] = u - u_ref[:, None]
@@ -400,7 +432,8 @@ def wind_dataset(problem: Problem, state, sigma=None) -> xr.Dataset:
             "long_name": "posterior standard deviation of the wind", "uncertainty_kind": "1sigma",
             "uncertainty_method": "the fit's posterior covariance (SPEC_19)"})
     out.attrs["vertical_structure"] = (f"the shear fitted on a B-spline basis (SPEC_19), epoch {problem.basis.epoch}; "
-                                       "the reference wind held")
+                                       + ("the reference wind fitted with it (SPEC_23)" if problem.basis.n_ref
+                                          else "the reference wind held"))
     return out
 
 
@@ -459,7 +492,7 @@ def submit_runs(problem: Problem, wind, work: Path, pool, points=None, tag="") -
     anchor = None
     if problem.tabulation is not None:
         anchor = problem.tabulation.anchors[problem.tabulation.points if points is None else points]
-    lists = [copy_run(t.run, f"{problem.name}{tag}_{i}", wind, work, problem.root, anchor)
+    lists = [copy_run(t.run, f"{problem.name}{tag}_{i}", wind, work, problem.root, anchor, reading=problem.basis.reading)
              for i, t in enumerate(problem.radio.targets)]
     return [pool.submit(_run_job, namelist) for namelist in lists]
 
@@ -558,7 +591,7 @@ def submit_marches(problem: Problem, wind, work: Path, pool, anchor) -> list:
                          (limit, latitudes >= problem.everywhere.anchor_latitude_deg)):
         if side.any():
             namelist = copy_run(problem.radio.targets[0].run, f"{problem.name}_{'north' if target > 0 else 'south'}", wind,
-                                work, problem.root, anchor, target, SECTION_DATUM_Pa)
+                                work, problem.root, anchor, target, SECTION_DATUM_Pa, problem.basis.reading)
             jobs.append(pool.submit(_march_job, (str(namelist), latitudes[side])))
     return jobs
 
@@ -579,7 +612,12 @@ def gather_section(problem: Problem, jobs) -> tuple:
 
 def linearize(problem: Problem, state, work: Path, pool, data=None, offset_K=None) -> Pass:
     """The runs and the weights at `state`. `data`, for a synthetic case, replaces the observed `y`. `offset_K` is
-    the level offset the product's section is made with, where the rows stand at every delivered latitude."""
+    the level offset the product's section is made with, where the rows stand at every delivered latitude.
+
+    The temperature rows, the gradient rows and the one-sided rows are written on the shear's coefficients and
+    widened to the whole state with zeros (`Basis.pad`): no derivative with respect to the reference wind is
+    written (SPEC_23 section 1 item 9). They see it through the runs and the weights, remade here from the wind."""
+    basis = problem.basis
     wind = wind_dataset(problem, state)
     if work.exists():
         shutil.rmtree(work)
@@ -605,10 +643,15 @@ def linearize(problem: Problem, state, work: Path, pool, data=None, offset_K=Non
     at = {center: (unit_levels[k], terms_levels[k], center) for k, center in enumerate(centers)}
     nodes = None if problem.stability is None else problem.pressure
     delivered = problem.radio.delivered(problem.basis, products, unit[:labels.size], problem.lat, nodes)
-    radio_block = problem.radio.block(problem.basis, products, unit[:labels.size], problem.lat, delivered,
-                                      problem.pressure)
-    gradient_block = problem.gradients.block(problem.basis, state, at, problem.lat)
-    observed = solver.concatenate([radio_block, gradient_block])
+    widen = lambda b: solver.Blocks(b.y, b.h, basis.pad(b.H), b.R, b.groups)
+    radio_block = widen(problem.radio.block(problem.basis, products, unit[:labels.size], problem.lat, delivered,
+                                            problem.pressure))
+    gradient_block = widen(problem.gradients.block(problem.basis, state[:basis.size], at, problem.lat))
+    parts = [radio_block, gradient_block]
+    if problem.winds is not None:
+        held = lambda lat: np.interp(lat, problem.lat, np.asarray(problem.wind["u_reference_ms"].values, dtype="float64"))
+        parts.append(problem.winds.block(basis, state, problem.pressure, held))
+    observed = solver.concatenate(parts)
     if data is not None:
         # A synthetic case replaces the observations, `data` one value per observation row; the constraint's rows
         # keep their own `y`.
@@ -618,7 +661,7 @@ def linearize(problem: Problem, state, work: Path, pool, data=None, offset_K=Non
     if problem.stability is None:
         return out
     if problem.everywhere is None:
-        out.blocks = solver.concatenate([observed, problem.stability.block(delivered, problem.basis.size)])
+        out.blocks = solver.concatenate([observed, widen(problem.stability.block(delivered, problem.basis.size))])
     else:
         # The one-sided rows before the hinge, the targets' first, then every delivered latitude's.
         at_targets = problem.stability.constraint(delivered)
@@ -631,6 +674,7 @@ def linearize(problem: Problem, state, work: Path, pool, data=None, offset_K=Non
         everywhere = problem.everywhere.constraint(problem.basis, problem.everywhere.latitudes_deg, s_labels, s_pressure,
                                               s_temperature, s_unit, problem.lat)
         out.constraint = Constraint.join([at_targets, everywhere])
+        out.constraint.D = basis.pad(out.constraint.D)
         out.field_start = at_targets.z.size
         out.excess, out.rows = problem.everywhere.excess.copy(), problem.everywhere.rows.copy()
         out.offset_K = None if offset_K is None else np.asarray(offset_K, dtype="float64").copy()
@@ -739,6 +783,7 @@ class Fit:
     sigma_wind: np.ndarray = None
     outcomes: list = field(default_factory=list)   #: the stability outcome at every linearization of the passes
     watched: np.ndarray = None   #: the layers followed for overshoot at the final linearization
+    reference_winds: list = field(default_factory=list)   #: the reference wind at the start and after every pass
 
 
 def iterate(problem: Problem, start, work: Path, pool, data=None, offset_K=None) -> Fit:
@@ -759,6 +804,7 @@ def iterate(problem: Problem, start, work: Path, pool, data=None, offset_K=None)
     state = np.asarray(start, dtype="float64")
     current = linearize(problem, state, work, pool, data, offset_K)
     changes, outcomes = [], []
+    reference = [problem.basis.reference_wind(state, problem.lat)] if problem.basis.n_ref else []
     if problem.everywhere is not None:
         outcomes.append(outcome(problem, current.excess))
         print(f"stability at the first linearization: {describe_outcome(outcomes[-1])}; the product's reference itself, "
@@ -813,6 +859,10 @@ def iterate(problem: Problem, start, work: Path, pool, data=None, offset_K=None)
             # which holds the change of tabulation as well as the step's.
             change = truncation(layer_means(problem, following.products), layer_means(problem, current.products))
         changes.append(change)
+        if problem.basis.n_ref:
+            reference.append(problem.basis.reference_wind(following_state, problem.lat))
+            print(f"pass {count}: the reference wind moved by at most {np.max(np.abs(reference[-1] - reference[-2])):.2f} m/s "
+                  "from the state before", flush=True)
         print(f"pass {count} ({'plain' if plain else f'Anderson {mix:+.3f}'}): the solve's linear change in T "
               f"{expected:.3f}; largest change in delivered T {change}; stability active at {current.active}", flush=True)
         stable = True
@@ -828,7 +878,8 @@ def iterate(problem: Problem, start, work: Path, pool, data=None, offset_K=None)
             np.savez(problem.directory / "work_anchors" / "checkpoint.npz", state=state, points=problem.tabulation.points,
                      offset_K=np.empty(0) if current.offset_K is None else current.offset_K)
         if plain and max(change.values()) < problem.tolerance_K and stable:
-            return Fit(state, solution, last, current, changes, count, weights, weighted, None, outcomes, watched)
+            return Fit(state, solution, last, current, changes, count, weights, weighted, None, outcomes, watched,
+                       reference)
     raise RuntimeError(f"not converged in {problem.max_passes} passes; the changes {changes}")
 
 
@@ -839,6 +890,9 @@ def wind_sigma(problem: Problem, solution) -> np.ndarray:
     variance = np.empty((problem.lat.size, problem.pressure_out.size))
     for j in range(problem.pressure_out.size):
         matrix = problem.basis.row(lat_part, np.repeat(x_part[j:j + 1], problem.lat.size, axis=0))
+        if problem.basis.n_ref:
+            # The whole wind: the reference wind's own part with the shear's (SPEC_23 section 4 deliverable 4).
+            matrix = np.hstack([matrix, problem.basis.ref_matrix(problem.lat)])
         variance[:, j] = solver.posterior_variance(problem.prior, solution, matrix)
     return np.sqrt(np.maximum(variance, 0.0))
 
@@ -858,7 +912,9 @@ def size_systematic(problem: Problem, fit: Fit) -> dict:
 def write_wind(problem: Problem, fit: Fit, record: dict = None) -> Path:
     fit.sigma_wind = wind_sigma(problem, fit.solution)
     out = wind_dataset(problem, fit.state, fit.sigma_wind)
-    out.attrs["title"] = f"{problem.name}: the wind fitted to the radio targets and IRIS gradients (SPEC_19, SPEC_21)"
+    out.attrs["title"] = (f"{problem.name}: the wind fitted to the radio targets and IRIS gradients (SPEC_19, SPEC_21)"
+                          + (", and to the winds at a level, the reference wind with it (SPEC_23)" if problem.basis.n_ref
+                             else ""))
     out.attrs["epoch_of_fit"] = problem.basis.epoch
     out.attrs["input_hashes"] = cio.input_hashes([problem.control_path], problem.output)
     for key, value in (record or {}).items():
@@ -992,6 +1048,10 @@ def run(control_path, pool=None, start=None, write=True, start_offset_K=None) ->
     try:
         if start is None:
             start = problem.basis.project(base_shear(problem), problem.lat, problem.pressure)
+            if problem.basis.n_ref:
+                # Where the passes start, not a prior mean: the base run's reference wind on the basis.
+                start = np.concatenate([start, problem.basis.project_reference(
+                    np.asarray(problem.wind["u_reference_ms"].values, dtype="float64"), problem.lat)])
         if problem.tabulation is not None:
             shutil.rmtree(problem.directory / "work_anchors", ignore_errors=True)
             find_points(problem, start, pool)

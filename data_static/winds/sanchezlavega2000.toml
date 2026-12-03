@@ -4,16 +4,32 @@
 # measurements in each bin (their Eq. 6), linear in latitude between rows, NaN in the ring gap and
 # poleward of the rows (SPEC_13 ruling 2).
 #
-# Latitude planetographic (their abstract). System III, eastward positive (their section 2).
-# Observation level: 1 bar, a project assignment as for Ingersoll and Pollard; the source states no
-# pressure. A run with the IRIS shear reassigns the cloud wind to 398 mbar (SPEC_11).
+# Latitude planetographic (their abstract; measured as planetographic, p. 408). System III, eastward positive
+# (p. 408): the period 10 h 39 min 22.4 s.
+# What was measured (pp. 406 to 409): 2074 wind vectors from Voyager 1 (5 to 12 November 1980) and Voyager 2
+# (19 August to 4 September 1981) green-filter images, pairs about 10 h apart; 16 rejected as more than 25 m/s
+# from a linear fit in their 0.5 deg box. On average 7.9 measurements per bin; the count per bin is not in the
+# table (their Fig. 1 is a histogram per 1 deg).
+# Smoothing (p. 409): loess, its window "0.3 to 2.5%" of the points (6 to 52 points, 0.4 to 3.3 deg full width at
+# the mean density; no width in degrees is given), then the mean of the loess values in each 0.5 deg bin (Eq. 5).
+# Errors (pp. 408, 409): navigation about 10 m/s and 0.5 deg for one target, worst case with pointing 17 m/s and
+# 0.6 deg; for the mean of a 1 deg box about 3 m/s statistical (N = 20) and 3 m/s navigation (10 frames). u_rms is
+# the scatter of the measurements, not the error of their mean, and overstates the latter (REPORT_23_preexecution
+# section 1: 1.8 times the paper's own estimate for a 1 deg box, the bins taken as independent).
+# Observation level (p. 418): the tracers are "somewhere between 0.5 and 1 bar" outside stormy epochs, after
+# Tomasko et al. (1984); tracers at different heights within that range would scatter the wind by about 15 m/s.
+# range_Pa is that range, read as uniform; a fit places the winds at its middle in ln p, 0.71 bar, and carries the
+# range as an error common to every latitude (SPEC_23 section 1 item 6). value_Pa is the 1 bar the project assigned
+# before the paper was read for it (SPEC_13), which the wind tool still reads when it builds a wind for a run; a
+# run with the IRIS shear reassigned the cloud wind to 398 mbar (SPEC_11). A fit does not read value_Pa.
 # Epoch: the profile combines Voyager 1 (Nov 1980) and Voyager 2 (Aug 1981) imaging and carries the
 # date of the Voyager 2 occultation it serves. Ls 18.2 deg computed for that date (15 Sep 2026, JPL
 # approximate elements); to be replaced by the ephemeris value.
-# Wind source: sanchezlavega2000.
+# Wind source: sanchezlavega2000. The rows alone, with nothing bridged or filled, are sanchezlavega2000_table2.csv.
 
 [observation_level]
 value_Pa = 1.0e5
+range_Pa = [5.0e4, 1.0e5]
 
 [latitude]
 convention = "planetographic"

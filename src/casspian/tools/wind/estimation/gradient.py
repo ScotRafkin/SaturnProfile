@@ -80,7 +80,11 @@ def read_levels(table, levels, lat_c, lat_g, sample_deg, gap_deg, ranges=None) -
 
 
 def wind_term(wind, gravity, rotation, pressure_Pa) -> np.ndarray:
-    """`a` on the wind's latitude grid at one level: the balance's part that the wind itself carries."""
+    """`a` on the wind's latitude grid at one level: the balance's part that the wind itself carries.
+
+    The wind's value is read linearly in `ln p` between the file's nodes, whatever the fit's forward runs' reading:
+    it is the value that enters, not the shear, and the spline through the same nodes differs from it by 0.25 m/s at
+    most (REPORT_22_step2c section 3; REVIEW_23_step0 section 4)."""
     lat = np.asarray(wind["latitude_planetocentric_deg"].values, dtype="float64")
     phi = np.radians(lat)
     grid = np.asarray(wind["pressure_Pa"].values, dtype="float64")

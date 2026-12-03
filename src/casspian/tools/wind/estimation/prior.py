@@ -31,6 +31,14 @@ gradient's covariance stays exact: `-rho''(psi - psi') psi_phi psi'_phi'`. The f
 the conditioning on zero gradient at the equator and the poles is made on every level at once.
 
 The first form, an amplitude times Gaussian correlations in shear (SPEC_19), is kept for SPEC_19's control files.
+
+**The reference wind's prior (SPEC_23 section 1 item 5).** Where the reference wind is part of the state it has a
+prior of its own, stated in wind, since balance says nothing about the wind at one level. The mean is zero in the
+run's rotating frame: the prior carries no observation. The covariance is a sum of stationary parts in latitude,
+each an amplitude and a length: a broad one, which the data on either side of a gap determine, and a short one for
+the jets about it, so that the estimate in a gap relaxes to the local large-scale wind and not to zero. It is
+conditioned on zero at both poles and carried onto the reference wind's basis by the basis's least-squares
+projection, as the shear's is (`wind_prior`). `JointPrior` is the two priors as one, independent of each other.
 """
 
 from __future__ import annotations
@@ -199,3 +207,46 @@ def temperature_prior(basis: Basis, w, T_bar, sigma_T, lat_length_deg, lat_form,
             M[k, l], M[l, k] = m, m.T
     B = np.einsum("klij,ak,bl->iajb", M, p_x, p_x, optimize=True).reshape(basis.size, basis.size)
     return DensePrior(np.zeros(basis.size), 0.5 * (B + B.T), np.degrees(used[:, :n_f]))
+
+
+#: The fine latitude grid the reference wind's covariance is formed on before projection, degrees.
+WIND_FINE_STEP_DEG = 0.25
+
+
+def wind_prior(basis: Basis, parts, form, ridge=1e-8) -> np.ndarray:
+    """The covariance of the reference wind's coefficients, `(n_ref, n_ref)`: the sum over `parts`, each
+    `(amplitude in m/s, latitude length in deg)`, of stationary correlations of `form` in planetocentric latitude,
+    conditioned on zero at both poles."""
+    lat = np.arange(-90.0 + WIND_FINE_STEP_DEG / 2, 90.0, WIND_FINE_STEP_DEG)
+    points = np.concatenate([lat, [-90.0, 90.0]])
+    K = sum(float(a) ** 2 * correlation(points[:, None] - points[None, :], float(length), form) for a, length in parts)
+    n = lat.size
+    K = K[:n, :n] - K[:n, n:] @ np.linalg.solve(K[n:, n:], K[n:, :n])
+    a = basis.ref_matrix(lat)
+    p = np.linalg.solve(a.T @ a + ridge * np.eye(a.shape[1]), a.T)
+    B = p @ K @ p.T
+    return 0.5 * (B + B.T)
+
+
+@dataclass(frozen=True)
+class JointPrior:
+    """The shear's prior and the reference wind's as one prior on the whole state, the two independent."""
+
+    shear: DensePrior
+    B_ref: np.ndarray
+
+    @property
+    def mean(self):
+        return np.concatenate([self.shear.mean, np.zeros(self.B_ref.shape[0])])
+
+    def apply(self, matrix):
+        matrix = np.asarray(matrix)
+        n = self.shear.mean.size
+        return np.hstack([self.shear.apply(matrix[:, :n]), matrix[:, n:] @ self.B_ref])
+
+    def covariance(self):
+        n, m = self.shear.mean.size, self.B_ref.shape[0]
+        out = np.zeros((n + m, n + m))
+        out[:n, :n] = self.shear.covariance()
+        out[n:, n:] = self.B_ref
+        return out
