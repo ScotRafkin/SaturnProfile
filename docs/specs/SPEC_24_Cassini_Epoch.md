@@ -1,7 +1,8 @@
 # SPEC 24. The first Cassini epoch: the equinox before the storm
 
-Version 0.2, 4 December 2026. Author of record: S. Rafkin. **Status: accepted by the author at v0.2
-with his rulings (§11). Step 0 has his go.**
+Version 0.3, 4 December 2026. Author of record: S. Rafkin. **Status: accepted by the author at v0.2
+with his rulings (§11). Step 0 accepted (REVIEW_24_step0) and ruled (§11a), which governs any older
+wording below. Step 1 has the go.**
 Depends on SPEC_23 and SPEC_R2 (closed at v1.0); `docs/CASSPIAN_Cassini_Epoch_Brief_2026-12-03.md`,
 `docs/CASSPIAN_Cassini_Survey_2026-12-03.md` and `docs/CASSPIAN_Cassini_Figure_Inventory_2026-12-04.md`.
 
@@ -47,7 +48,8 @@ These are properties of the published data, not of the method. Each goes beside 
   delivered profiles should sit about 3.5 percent, about 5 K, below the published ones. This is the
   apples-to-apples step of brief §4, not an error.
 - **The equatorial stratosphere should differ from Voyager's by several kelvin.** Sinclair et al.
-  (2014) find CIRS 7.1 ± 1.2 K warmer than IRIS near 2 mbar at the equator. A difference of that size
+  (2014, Table 2) find CIRS warmer than IRIS near 2 mbar at the equator by 7.1 ± 1.2 K in 2009 and
+  5.9 ± 0.7 K in 2010. A difference of that size
   is the oscillation's.
 
 ## 1. Carried rulings
@@ -167,8 +169,8 @@ own (brief §4 item 1). Their stated assumptions (Schinder et al. 2011 §2):
 - **Latitude:** planetocentric at the 1 bar level, Table 1.
 
 **The radio error rule, general.** Half a drawn bar is the 1 sigma at the pressure where it is drawn
-(SPEC_15 ruling 3). Between bars the error is interpolated linearly in `ln p` in `ln sigma`; beyond
-the outermost bars the nearest bar holds, as `lindal_temperature_uncertainty.csv` does. Written into
+(SPEC_15 ruling 3). Between bars the error is interpolated linearly in `ln p` in sigma, as the
+existing code does (§11a item L); beyond the outermost bars the nearest bar holds. Written into
 kind T at ingest (SPEC_21 §1 item 5). These bars are thermal noise only; the composition and wind
 errors the paper names shift all profiles together, and the fit's floor and representativeness carry
 the rest.
@@ -369,12 +371,17 @@ run at each profile's own latitude, as SPEC_18 did for Kliore.
 ### Step 3. `cassini_fit_1` and its product
 
 **Deliverables.** The fit's array of temperature-row datasets and the row width from the property
-file; `iris_properties.toml` with its width; `fits/cassini_fit_1/` and its product as SPEC_22 defines
+file; `iris_properties.toml` with its width; gradient errors from a stated-error column (§11a
+item E); the derivative of the wind term with respect to the whole state in the radio and stability
+rows, with a finite-difference check against forward runs (§11a item G); `fits/cassini_fit_1/` and its product as SPEC_22 defines
 it.
 
 **Acceptance (`tests/step24_3/`, under `reports/step24_3/`).**
-1. **`voyager_fit_4` unchanged:** one linearization at its final state and its solve, every array
-   equal in every value under the code before and after (SPEC_R2 acceptance 2).
+1. **`voyager_fit_4` under the new code** (§11a item G): one linearization at its final state and
+   its solve; the change in its rows and in the solve's step reported against the code before.
+   `voyager_fit_4` stays the delivered Voyager answer unless the change exceeds materiality, when the
+   author decides on a refit. Every part of the linearization other than the new wind-term
+   derivative is equal in every value.
 2. **Synthetic, before real data:** a known state sampled as these data are, with their errors.
    Recovered within the statistical reading of SPEC_23 §4a: RMS of (recovered minus truth) over
    posterior sd no more than 1, and no more than 5 percent beyond two sd, overall and in each gap
@@ -401,7 +408,8 @@ it.
      the two posterior sds combined. Stated as an upper bound on interannual variance, since it also
      holds what is left of the bias between missions (brief §4 item 4). Winds compared at common
      pressures (§5).
-   - The equatorial 2.1 mbar difference against Sinclair's 7.1 ± 1.2 K.
+   - The equatorial 2.1 mbar difference against Sinclair's Table 2 (2009 minus 1980, 7.1 ± 1.2 K;
+     2010 minus 1980, 5.9 ± 0.7 K).
    - Whether the Voyager 3.0 S inversion near 10 to 20 mbar has a counterpart.
 
    Latitudes planetographic, planetocentric in parentheses.
@@ -437,8 +445,69 @@ At this specification's closure the reviewing agent brings SPEC_00 to it:
    rule that the reviewing agent writes no repository code (author; an exception is allowed if not).
 7. **The fit's name:** `cassini_fit_1`.
 
+## 11a. Ruled by the author on the Step 0 report, 4 December
+
+REVIEW_24_step0's recommendations, approved in full. They govern any older wording above.
+
+- **A. Fletcher's dates.** Rows from the key's cells wholly inside the window, each dated by its
+  cell's span of `Ls` (the key is linear in `Ls`, 100 cells of 1.25 deg, not months).
+- **B. The February 2010 equatorial limb data.** Sylvestre et al. (2015) Fig. 7, the red squares
+  (`Ls` 7), at their nine observed latitudes with their drawn errors, are the rows. Guerlet et al.
+  (2018) Fig. 3's contours are a check only. No observation twice.
+- **C. Radio errors.** Rev 123E's drawn bars serve all three profiles, factor 1, the reason in each
+  scalars file. Rev 123E is the reference by the rule of §11 item 2.
+- **D. Rev 125I** ends at 160 mbar: a target above 160 mbar only, and its reference swap reported
+  above 160 mbar only.
+- **E. Gradient errors.** Where a row table carries a `temperature_uncertainty_K` column, the
+  gradient's error is the stated errors carried through the same local fit; where it carries none,
+  the scatter, as now. A Step 3 deliverable.
+- **F. The two papers** (now in `docs/Cassini Epoch/`):
+  - **CB2 level:** 350 to 500 mbar, Garcia-Melendo et al. (2011, Icarus 215, 62), abstract, for the
+    CB filters of the same camera; System III. The range is the cloud winds' property.
+  - **Row width:** the width in `ln p` at half maximum of the source's functional derivatives, read
+    from its own figure at the wavenumbers that set each level (Fletcher et al. 2007, Fig. 1 and
+    Table 2, for Fletcher's far-infrared levels; Sinclair et al. 2014, Fig. 5, for his). Fletcher et
+    al. (2007) Table 2 gives 114 to 885 mbar for the whole 10 to 500 cm-1 band, 2.05 in `ln p`: an
+    upper bound, not the width of one level. Where a paper states a range (the limb sets, 1 to 2
+    scale heights), the middle of it in `ln p`, the range in a comment.
+- **G. The equatorial linearization.** The derivative of the wind term with respect to the whole
+  state (shear and reference wind) is written into the radio and stability rows. Step 3 acceptance
+  1 is restated accordingly. The limits of short equatorial paths (Step 0 report §7 risks 2 and 3)
+  are §0a item 1's and are comments.
+- **H. Dates in the run files.** The base, target and product runs carry the reference sounding's
+  own date and `Ls`, with a comment; the fit's wind and level files carry the window as an ISO 8601
+  interval. §1 item 2's "no nominal `Ls`" applies to the fitted files.
+- **I. The two limb sets** are one table, each row keeping its own date.
+- **J. No row above the fit's top;** `top_Pa` unchanged. Limb rows at 10 and 1 hPa only. For a radio
+  profile whose source states an assumed boundary, no rows at pressures below `e × p_b` (0.27 mbar
+  here); the `sigma_b` rule of §4 stands below that.
+- **K. Overlapping bins.** Rows only from bins whose centers fall on multiples of the bin width
+  counted from the equator. Fletcher's duplicates at two spectral resolutions are kept as separate
+  rows unless the paper says one is derived from the other; Step 1 reports their number.
+- **L. Radio error interpolation:** as coded, linear in `ln p` in sigma.
+- **Representativeness of limb rows** (§11 item 5): none applied to rows from retrievals smoothed
+  over a scale height or more; the `zonal_mean` key is not needed. Basis: Guerlet et al. (2018)
+  measure 2.5 K peak to peak (0.9 K rms) at 0.5 hPa, within 0.2 K of none (Step 0 report §9).
+- **Sayanagi's rows:** every 0.5 deg at 4 m/s each until his table arrives; none inside a stretch the
+  curve bridges with a straight segment. His stated error for this date is 3.8 m/s at 32.6 N.
+- **Lopsided errors** (Sinclair's widened bars, Sylvestre's Table 2): the larger half. Sinclair's
+  errors are the capped segments, not the fixed stroke through every marker.
+- **Group labels:** the data file's stem; acceptance compares numbers, not labels.
+- **Moves:** `hydrostatic_height` and the general stage two to `tools/profile_inputs.py`; `read_csv`
+  to `lib/io.py`; the local fit and its derivative from `tools/iris/` to `tools/estimation/`.
+- **Schinder's molecular refractivities** enter as a set `schinder2011` in `species_master.toml`;
+  the scalars-file key of §7 is not needed. His tops read 148.4 to 150.0 K at 0.1 mbar, so Step 1
+  acceptance 2 allows 2 K there.
+- **Rev 123E's latitude:** Table 1's 1.5 N planetocentric governs; the legend's 1.5 S is noted and
+  asked of the authors.
+- **For later, not this specification:** above 1 mbar the radio's own `sigma_rep` sits at its 15 K
+  cap, so the absolute stratosphere is uncertain by 9 to 17 K whatever the limb rows do. That is
+  `voyager_fit_4`'s value and belongs to the Monte Carlo specification.
+
 ## 12. Revision history
 
 - v0.1, 4 December 2026: first draft.
 - v0.2, 4 December 2026: accepted with the author's seven rulings (§11); the within-window check
   restated so that it keeps the radio.
+- v0.3, 4 December 2026: Step 0 accepted (REVIEW_24_step0) and ruled (§11a); the two papers of
+  finding F read; Step 1 has the go.
