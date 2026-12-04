@@ -1,0 +1,444 @@
+# SPEC 24. The first Cassini epoch: the equinox before the storm
+
+Version 0.2, 4 December 2026. Author of record: S. Rafkin. **Status: accepted by the author at v0.2
+with his rulings (§11). Step 0 has his go.**
+Depends on SPEC_23 and SPEC_R2 (closed at v1.0); `docs/CASSPIAN_Cassini_Epoch_Brief_2026-12-03.md`,
+`docs/CASSPIAN_Cassini_Survey_2026-12-03.md` and `docs/CASSPIAN_Cassini_Figure_Inventory_2026-12-04.md`.
+
+## 0. Purpose
+
+Fit one Cassini epoch on its own, exactly as the Voyager epoch was fitted, with the machinery as it
+stands. Only each source's ingest is new. This is the test of whether the fit is general (brief §5).
+
+- **The data come from published figures** (author, 4 December). The requests to the teams go out
+  in parallel; anything that arrives later replaces the traced version as a better reduction of the
+  same data, with no change to the fit.
+- **The fit becomes general in the number of datasets.** A second temperature-row source, and a
+  sixth, enter by an entry in the control file and a table with a property file, as the cloud winds
+  did in SPEC_23. Nothing accepts one source or one file name.
+- **A new fitted wind, `cassini_fit_1`,** and its product as SPEC_22 defines it.
+
+Not here: the time coupling, the storm, the Monte Carlo, the Voyager IRIS rows of Sinclair et al.
+(2014) (deferred, §1 item 6), an isobar's radius as an observation (no radii are published for these
+soundings). Protocol as SPEC_04 §0. Lindal's and Kliore's registered files are untouched, and
+`voyager_fit_4` stays the delivered answer for the Voyager epoch. Reports, reviews and figures to disk
+under `reports/`.
+
+### 0a. The limits, stated first
+
+These are properties of the published data, not of the method. Each goes beside the product.
+1. **Every radio profile is within 2.1 deg of the equator.** The absolute temperature away from the
+   equator is carried there by the temperature gradients, through the latitudes where balance is
+   weakest. Nine unpublished soundings in the window would remove this limit (the letter to Flasar
+   and Schinder).
+2. **There is no cloud wind south of 20 N or at the equator in the window.** The equatorial and
+   southern winds rest on the temperatures and the prior. SPEC_23 note 5 applies in full: the
+   equatorial wind aloft is weakly determined.
+3. **The southern stratosphere above 2 mbar has no data in the window.**
+4. **The window is treated as simultaneous.** Its 1.3 years span 0.3 to 0.5 scale height of the
+   equatorial oscillation's descent (Guerlet et al. 2018, Table 4). §11 item 1 says how far this can
+   be checked.
+
+### 0b. What to expect
+
+- **Undoing the radio team's composition is material.** Their He/H2 = 0.11 by number gives a mean
+  molar mass near 2.21 amu; the fit's forward composition, `voyager_fit_4`'s (§11 item 3),
+  is near 2.135. Temperatures from the same refractivity scale nearly as the molar mass, so the
+  delivered profiles should sit about 3.5 percent, about 5 K, below the published ones. This is the
+  apples-to-apples step of brief §4, not an error.
+- **The equatorial stratosphere should differ from Voyager's by several kelvin.** Sinclair et al.
+  (2014) find CIRS 7.1 ± 1.2 K warmer than IRIS near 2 mbar at the equator. A difference of that size
+  is the oscillation's.
+
+## 1. Carried rulings
+
+1. **The window** (author, 4 December): `Ls` 0 to 16.2, 11 August 2009 to 5 December 2010, the
+   equinox to the storm's onset. A datum dated by a period is in the window if the whole period is.
+2. **Simultaneity:** the uncoupled fit treats every datum in the window as simultaneous. Every datum
+   keeps its own date, and its `Ls` in comments. The product records the window's range and no nominal
+   `Ls`. Once the time coupling exists, the window and this assumption have no meaning.
+3. **The refit without the early data is a reported check, not a rule** (4 December). As ruled it cannot be run;
+   §11 item 1 gives the ruled replacement, reported at Step 3 acceptance 8.
+4. **No future date** appears in any document. The model answers for any epoch the user chooses.
+5. **`prefix` is optional** in every build section (4 December). Where absent, the default title is
+   made without it, and `[stage_two]` takes its manifest slug from the output names.
+6. **Sinclair's IRIS 1980 rows are deferred** (4 December). They are new data for a closed fit.
+7. **The extraction is the coding agent's,** as repository tools, reproducible and committed. The
+   reviewing agent checks a sample of points independently from the same PDFs (§9, Step 1 acceptance 3).
+8. **Materiality:** a mean within a few kelvin, winds within about 10 percent; under about 1 K or
+   5 percent is a comment unless it points to an error in coding or physics.
+9. **Nothing is tuned to the present data.** Every amplitude, length and range is an input with its
+   basis in a comment; first guesses are those of SPEC_21 and SPEC_23 unless this specification says
+   otherwise.
+10. **Observations enter the fit as plain tables with a property file;** only the model is restricted
+    to the kinds (SPEC_23 v0.5). A key exists only if code computes or selects with its value
+    (SPEC_23 §2a).
+11. **Ingest is named for its data product; a general tool for what it does** (SPEC_R2).
+
+## 2. The data
+
+All papers are in `docs/Cassini Epoch/`. Latitude conventions as each source states them; Step 0
+confirms each against the paper.
+
+| Dataset | Source | Enters as | Window date (`Ls`) | Form | Error | Latitude |
+|---|---|---|---|---|---|---|
+| three radio profiles: Rev 123E 1.5 N, Rev 125I 1.5 S, Rev 125E 2.1 N | Schinder et al. 2011, Fig. 1; Table 1 | radio reference and targets, through kind N | 26 Dec 2009 (4.7); 27 Jan 2010 (5.8) | vector | drawn bars, thermal noise by Monte Carlo | planetocentric, at 1 bar (Table 1 note b) |
+| T at 145.1 and 2.1 mbar, CIRS 2009 and 2010 | Sinclair et al. 2014, Fig. 8 | temperature rows | about 3 and 14 | vector | drawn, 1 sigma | planetographic |
+| T at 110 and 330 mbar, monthly | Fletcher et al. 2016, Fig. 4, the window's months by color | temperature rows | September 2009 to November 2010 | vector | stated, 0.5 to 1.0 K | planetographic |
+| equatorial stratosphere, 20 to 0.01 hPa, 20 S to 20 N | Guerlet et al. 2018, Fig. 3, the February 2010 map | temperature rows on isobars, from the contours | 13 Feb 2010 (6.3) | vector contours | from the text | Step 0 |
+| northern stratosphere at 10, 1, 0.1, 0.01 hPa, 25 N to 80 N | Sylvestre et al. 2015, Fig. 7 | temperature rows | 23 Sep 2010 (13.8) | raster, traced | Table 2, text | Step 0 |
+| CB2 cloud wind, 20 N to 70 N | Sayanagi et al. 2013, Fig. 15a, the dotted curve | wind at a level | 7 Sep 2010 (13.3) | vector | 2 to 4 m/s, in the text at one latitude | planetocentric |
+
+**No observation twice.**
+- Sinclair et al. (2013) Fig. 3 is the same 2.1 mbar data as Sinclair et al. (2014) Fig. 8. The later
+  paper is used.
+- Guerlet et al. (2011) Fig. 1 is the same limb data as Guerlet et al. (2018) Fig. 3, which the later
+  paper calls slightly updated. The later reduction is used.
+- Fletcher's supplementary GIFs are the time regression, not the retrievals. Cross-check only.
+
+**The `Ls` of Sylvestre's sets.** The paper gives 7 and 12; this project's orbit gives 6.3 and 13.8
+for the dates read. No computed value depends on it: the window holds both either way, and each lies
+on the same side of `Ls` 8.8 under both. Step 0 reads the dates the paper gives for each set and
+records the reason in a comment.
+
+## 3. Reading the figures
+
+**General tools, in `tools/figures/`** (proposed name; Step 0 confirms), named for what they do and
+used by every source's ingest:
+1. **Axis calibration from the tick marks,** linear or logarithmic, with the residual of every tick
+   reported.
+2. **Vector reading:** curves and markers selected by stroke color, dash pattern or marker shape,
+   their coordinates taken exactly after calibration. The reading error is the stroke's half-width in
+   data units.
+3. **Raster tracing,** generalized from the tracing in `tools/lindal/radio_profiles.py` (SPEC_15).
+   The tracing error is carried as observation error. That file then calls the general tool, and its
+   output is shown unchanged.
+4. **Contours on isobars:** where each contour line crosses a chosen isobar, a row at that latitude
+   with the contour's value. Between contours nothing is read; the raster fill under them is not read.
+5. **A color key:** a marker is assigned to a key entry if its color matches exactly one entry within
+   a stated tolerance; otherwise it is dropped, and the count of dropped markers is reported.
+
+**Reading rules, stated once, coded once:**
+1. **A curve is read at the source's own resolution,** its bin spacing where it states one, or at its
+   drawn points where the curve passes through points. Never finer: a smooth curve read densely
+   counts one measurement many times.
+2. **Contour rows are no closer in `ln p` than the source's vertical resolution,** for the same
+   reason (the radio's layer averaging, SPEC_21 step 1, is the precedent). Step 0 proposes how the
+   isobars are placed.
+3. **Limb rows are written only where the source says its data govern.** Outside that range the
+   retrieval returns toward its a priori, which for these sets is Lindal et al. (1985), a profile the
+   project already holds. Where there are no data there are no rows (SPEC_23 §1 item 1).
+4. **Errors are the source's own:** drawn bars at their levels; a value stated per dataset applied
+   to every row; a stated range taken at its upper end, with a comment (generous on purpose, as
+   `u_rms` was, SPEC_23 note 3).
+5. **Latitude is converted to planetocentric** by `lib.latitude` on the ellipsoid the source states,
+   or on the 1 bar ellipsoid (60268 by 54364 km) where it states none, with a comment.
+6. **Every row keeps its date.** A file of rows from several dates carries the date per row.
+7. **Any decision made by hand is coded in the source's ingest,** as SPEC_15 required.
+
+**Each source's ingest** lives in a directory named for it (proposed: `tools/schinder2011/`,
+`tools/sinclair2014/`, `tools/fletcher2016/`, `tools/guerlet2018/`, `tools/sylvestre2015/`,
+`tools/sayanagi2013/`; Step 0 may group them). Each holds only what is that figure's: which curves,
+which colors, which ticks, which hand decisions.
+
+## 4. The radio profiles
+
+**Ingest, as Lindal's and Kliore's.** The traced `T(p)` is turned back into refractivity against
+radius by undoing the team's assumptions, and the model rebuilds temperature and pressure under its
+own (brief §4 item 1). Their stated assumptions (Schinder et al. 2011 §2):
+- **Composition:** H2 and He only, He/H2 = 0.11 by number; molecular refractivities 5.0558e-18 and
+  1.3e-18 cm3 (Mohammed and Steffes 2003). The undo uses their refractivities, not
+  `species_master.toml`'s; the redo uses the model's. Step 0 says how Lindal's undo obtains its
+  refractivities and whether the shared function takes them from the source's scalars.
+- **Gravity and rotation:** GM = 3.79312077e7 km3 s-2 (printed "kg3 s-2", a misprint, with a
+  comment), Ω = 1.6378499e-4 rad/s, a = 60330 km, J2 = 1.6291419485e-2, J4 = -9.30059692e-4,
+  J6 = 9.2794848e-5, from the Cassini navigation team's constants (Flasar et al. 2014 name them
+  Jacobson et al. 2006). Transcribed as `data_static/harmonics/schinder2011.toml`, as
+  `null1981.toml` serves Lindal's undo. Not run with: the forward model's field stays `iess2019.toml`.
+  Ω is System III.
+- **Wind and shape:** Sanchez-Lavega et al. (2000) at one level at the cloud tops, constant on
+  cylinders, the northern profile used for both hemispheres. Not removable at this level and carried
+  as error (brief §4 item 1). The reduction's kind W approximates it with the tools that exist; Step 0
+  sizes the difference at these latitudes.
+- **Geodesy:** no radii are published. Lindal's fitted 100 mbar and 1 bar surfaces are transcribed
+  into the profile's scalars, as for the Voyager 1 profiles (SPEC_20). Step 0 sizes what a 20 km
+  error in the anchor radius does to the reduced temperature; at these latitudes it should be a
+  comment.
+- **Latitude:** planetocentric at the 1 bar level, Table 1.
+
+**The radio error rule, general.** Half a drawn bar is the 1 sigma at the pressure where it is drawn
+(SPEC_15 ruling 3). Between bars the error is interpolated linearly in `ln p` in `ln sigma`; beyond
+the outermost bars the nearest bar holds, as `lindal_temperature_uncertainty.csv` does. Written into
+kind T at ingest (SPEC_21 §1 item 5). These bars are thermal noise only; the composition and wind
+errors the paper names shift all profiles together, and the fit's floor and representativeness carry
+the rest.
+
+**The upper boundary rule, general.** These inversions start from an assumed temperature,
+T = 150 K at 0.1 mbar, and every profile carries that assumption, not data, for about a scale height
+below it. An error in the starting temperature decays downward as the pressure ratio. For any profile
+whose source states such a boundary:
+- `sigma_b(p) = sigma_boundary × (p_b / p)` for `p >= p_b`, added in quadrature to the profile's
+  error in kind T at ingest;
+- `p_b` and `T_b` are the source's, in its scalars file with the quotation;
+- **`sigma_boundary = 15 K`,** the cap the error budget already gives stratospheric temperature
+  anomalies (SPEC_21 §2), not a value from these data.
+
+At 0.1 mbar the profile then carries 15 K, at 1 mbar 1.5 K, at 10 mbar 0.15 K. The error is in fact
+fully correlated down the profile, and the fit's radio correlation (Matérn 3/2 over half a scale
+height) treats it as partly independent. Step 0 sizes the difference against a rank-one term; if it
+is material, a rank-one term is specified then. Lindal's and Kliore's profiles state no boundary and
+are unchanged.
+
+**Data placement:** `occul_data/schinder2011/`, files prefixed by the sounding (proposed
+`rev123e`, `rev125i`, `rev125e`). Each profile has its own raw bundle, kinds C, T, D, G, R and W,
+manifest and kind N, as the Voyager 1 profiles have.
+
+## 5. The temperature rows and the cloud winds
+
+**Temperature rows: one entry per dataset.** The fit's single `[gradient]` table becomes an array of
+entries, as `[[wind]]` is. A single table is read as an array of one, so `voyager_fit_4.toml` is read
+unchanged and its wind file's hash of that control file still holds. Each entry names its table, its
+property file, its levels and its window (`sample_deg`, `gap_deg`, `levels_Pa` and `[systematic]`
+keep their meanings, per entry).
+
+**The vertical width of a row becomes a property of its data.** Today the operator's thickness, half
+a scale height for IRIS (Conrath and Pirraglia 1983), is fixed in `gradient.py`. CIRS nadir
+retrievals are broader, and limb retrievals differ again. The width goes into each dataset's property
+file, required. `iris_properties.toml` gains it with IRIS's value and source. Step 0 confirms no
+recorded hash covers that file; acceptance shows `voyager_fit_4` unchanged in every value.
+
+**The limb sets' level registration** is an uncertain level by the rule already built (SPEC_21
+§1 item 6): each source's stated altitude error divided by the local scale height gives each level's
+range in `ln p`, computed by the ingest and written into the property file with its basis.
+
+**Representativeness of limb rows: open (§11 item 5).** The rule today applies
+`sigma_rep(p)` to every observation made at one place and none to zonal means. The limb rows are made
+at one place. Applied as it stands, `sigma_rep` reaches its 15 K cap above about 1 mbar, where the
+limb rows are the only data; but it was sized on the layering of full-resolution radio profiles, and
+a retrieval smoothed over a scale height or more averages most of that layering out. Guerlet et al.
+(2018) measure longitudinal waves of 2.5 K peak to peak at 0.5 hPa, an independent size for
+comparison and not a tuning. Step 0 sizes both readings; the author rules before Step 3.
+
+**CIRS composition.** The teams assumed He/H2 = 0.135. As rows of gradients along isobars, a bias
+common to all latitudes largely cancels (brief §4 item 2); a bias that varies with latitude, most
+plausibly through the ortho-para ratio, is carried by each dataset's systematic part. Comment.
+
+**Fletcher's months.** The window's months are those wholly inside it, September 2009 to November
+2010, chosen from the figure's own color key. Each month's retrieval at a latitude is a row: under the
+simultaneity ruling they are repeated observations of one state, with independent random errors and
+a shared systematic part. The consistency check will show if drift makes them disagree.
+
+**Cloud winds.** Sayanagi's curve, read at his stated bin spacing (Step 0), as a plain table with a
+property file, by SPEC_23's type unchanged.
+- **The level's range is the source's.** Sayanagi calls CB2 the top of the cloud deck; where he gives
+  no pressure, Garcia-Melendo et al. (2011) give 350 to 500 mbar for the same camera and filter. Step 0
+  reads both. The Voyager cloud winds sit at 0.5 to 1 bar (SPEC_23 ruling 1). Within one epoch the
+  difference is only a level. Between epochs the same tracers would sit at different assigned levels,
+  so **any Voyager to Cassini wind comparison is made at a common pressure, never "at cloud level".**
+- **The error,** the text's 2 to 4 m/s at one latitude, taken at its upper end for every row (§3
+  rule 4; §11 item 4).
+- System III, planetocentric, so nothing is converted.
+
+**Data placement (proposed; Step 0 confirms against SPEC_00 §2):** temperature rows and their
+property files in `data_static/temperatures/`, the wind beside the Voyager table in
+`data_static/winds/`. The IRIS rows stay where they are (SPEC_R2: no data moves).
+
+**What moves out of Lindal's ingest** (SPEC_R2, recorded): `read_csv` from
+`tools/lindal/radio_profiles.py` and `hydrostatic_height` from `tools/lindal/build_profile_raw.py`,
+to general modules, once Step 0 shows the Cassini ingest uses them.
+
+## 6. The fit
+
+`fits/cassini_fit_1/`, fitted as `voyager_fit_4` was: radio profiles, temperature
+rows, wind rows, the reference wind in the state, the level offset, stability rows at every delivered
+latitude, the tabulation rule, the spline from the first pass. Every amplitude, length, form and
+threshold as in `voyager_fit_4.toml`, with its basis, unless named here.
+
+1. **The reference anchor is equatorial.** All three profiles are. The reference is chosen by a stated
+   rule, not by its fit (§11 item 2): the profile with the smallest drawn errors over
+   the pressures the fit uses, ties to the deeper profile. The other two are targets. **Step 0 checks
+   that nothing in the reduction, the transfer or the fit assumes the anchor away from the equator:**
+   a division by `sin φ` at the anchor, a geostrophic reading at it, a tilt or kernel term that
+   degenerates there.
+2. **The forward composition** of every input is one composition (SPEC_19 §1 item 6): `voyager_fit_4`'s,
+   so the two epochs differ only by their data (§11 item 3).
+3. **The base run** gives the grid, the reference level and the start. It is anchored on the Cassini
+   reference with the model's gravity and rotation. **The prior carries no observation** (SPEC_19
+   v0.5): zero mean shear, zero mean reference wind, the temperature at which the prior is linearized
+   the Cassini anchor's own. Nothing of the Voyager epoch enters the prior or the data.
+4. **The start does not matter, and is shown not to.** The fit is run from two starts, the prior mean
+   and `voyager_fit_4`'s wind, and the answers compared (Step 3 acceptance 6). That is the proof that
+   no Voyager information leaks in through the base run.
+5. **The epoch.** The window as a range, 2009-08-11 to 2010-12-05. Step 0 lists every place the code
+   requires one date or one `Ls`, and what it computes with it. Where it computes nothing, the range is
+   written as an ISO 8601 interval in place of a date; where it computes something, Step 0 says what
+   and proposes.
+6. **The reference wind's prior** keeps SPEC_23's two scales. SPEC_23 said to revisit it when another
+   epoch's winds can supply a climatological mean. Voyager's could now, but that would put one epoch's
+   data into another's prior; it waits for the time coupling. Comment.
+
+## 7. Keys and variables
+
+The whole list. A key beyond it needs a ruling first; Step 0 proposes names and says if any is not
+needed.
+
+| Where | Key | Why code needs it |
+|---|---|---|
+| fit control file | `[[gradient]]` as an array, one entry per dataset | the table, property file, levels and window of each. No new key: the existing ones per entry |
+| each temperature-row property file | the vertical width of a row, in `ln p` | the operator's thickness, today fixed in code |
+| each temperature-row property file | whether the rows are zonal means or made at one place | whether `sigma_rep` applies (§11 item 5; not needed if the ruling is that it never applies to rows) |
+| each temperature-row property file | each level's range, where uncertain | already a key (`level_range_Pa`); now per dataset |
+| radio scalars file | `p_b`, `T_b` of a stated upper boundary | the boundary error (§4). Read by the ingest only |
+| radio scalars file | the source's molecular refractivities | the undo (§4), if the shared function does not already take them |
+| radio ingest | `sigma_boundary` | the boundary error's amplitude. A constant with its basis, in the shared function, not a key, unless Step 0 shows a reason |
+| build sections | `prefix`, now optional | ruled 4 December |
+
+No new variable in any kind. The fitted wind and level files are as SPEC_23 left them.
+
+## 8. Step 0: `reports/REPORT_24_preexecution.md`. No code changes
+
+1. **The sources, read:** for each dataset of §2, the dates (per row where it varies), latitude
+   convention and ellipsoid, stated errors, vertical resolution, the range where limb data govern,
+   altitude registration error, and for Sayanagi the bin spacing and level. Each with its page.
+2. **The window:** every dataset's dates against §1 item 1, and any set the rule would drop. If one
+   would be, the author rules.
+3. **The figures:** for each, vector or raster confirmed, the curves or markers to read and how they
+   are told apart (Schinder's six overlaid profiles, three of them in the window; Fletcher's colors
+   for the window's months), and any figure that cannot be read as planned.
+4. **The layout:** the general tools and the source directories of §3, the data placement of §5,
+   confirmed or replaced against SPEC_R2 and SPEC_00 §2.
+5. **The radio undo:** how Lindal's undo gets its refractivities and composition; whether the shared
+   function takes Schinder's from his scalars; their wind against what kind W can express, sized at
+   1.5 S to 2.1 N; the effect of a 20 km anchor radius error.
+6. **The boundary rule:** the boundary error as specified against a rank-one term, sized as the change
+   in the posterior temperature above 1 mbar at the equator from the radio rows alone.
+7. **The equatorial anchor:** item 1 of §6, every function checked.
+8. **The fit's generalization:** what changes in the reader and operator for an array of
+   temperature-row datasets; that `voyager_fit_4.toml` reads unchanged; that no recorded hash covers
+   `iris_properties.toml`.
+9. **Representativeness of limb rows** (§5): both readings sized; the delivered stratosphere's sd
+   under each.
+10. **The epoch** (§6 item 5): every place one date or `Ls` is required, and what is computed with it.
+11. **The within-window check** (§11 item 1): which rows the proposed check removes, and what it
+    can and cannot test.
+12. **Cost:** the passes at `n = 2`, the target runs, the stability rows, against `voyager_fit_4`'s
+    2.8 hours.
+13. **The keys** of §7: names, any not needed, any further.
+14. **Anything that blocks.**
+
+## 9. Steps 1 to 3, each after the one before is ruled
+
+### Step 1. The figures read
+
+**Deliverables.** The general tools and each source's ingest of §3; the data tables and property
+files of §2 and §5, committed; the overlays.
+
+**Acceptance (`tests/step24_1/`, under `reports/step24_1/`).**
+1. **Calibration:** every axis's tick residuals, in figure units and data units.
+2. **What the source states, reproduced:** Schinder's three profiles reach 150 K at 0.1 mbar;
+   Sinclair's Fig. 9 equatorial 2.1 mbar values against his Table 2; Sayanagi's stated values in the
+   text; Sylvestre's Table 2. Each difference against the reading error.
+3. **The reviewer's spot check.** For each dataset the reviewing agent reads 10 points of its own
+   choosing from the same PDF, without the tool's output, and compares. Pass: within the reading
+   error (vector: the stroke's half-width; raster: the stated tracing error). The readings are made
+   in the reviewer's workspace, are not committed and are tabulated in the review.
+4. **Counts:** rows per dataset, per date and per level; markers dropped by the color rule; contour
+   crossings per isobar.
+5. **The SPEC_15 tracing unchanged:** Lindal's traced files made again through the general raster
+   tool equal to the committed ones.
+6. **For the author:** every figure with every reading drawn over it.
+
+### Step 2. The radio profiles reduced, and the runs
+
+**Deliverables.** `data_static/harmonics/schinder2011.toml`; the three profiles' raw bundles, kinds
+and kind N; `prefix` optional; the base run on the chosen reference; the two target runs; a closure
+run at each profile's own latitude, as SPEC_18 did for Kliore.
+
+**Acceptance (`tests/step24_2/`, under `reports/step24_2/`).**
+1. **Lindal's and Kliore's answers unchanged:** no registered file changes; any shared tool that
+   changed rebuilds their files equal in value (SPEC_18 acceptance 1).
+2. **The round trip:** each kind N reduced again under Schinder's own composition, gravity and wind
+   returns the traced profile, within the reading error. This proves the undo.
+3. **The change from their assumptions to the model's,** per profile against pressure: composition,
+   gravity, and the two together. Expected near -3.5 percent from composition (§0b).
+4. **Closure** at each profile's latitude, with SPEC_03's measures and bins, against the traced
+   profile's errors.
+5. **The base and target runs** complete, with their pressure identity; nothing singular at the
+   equatorial anchor.
+
+### Step 3. `cassini_fit_1` and its product
+
+**Deliverables.** The fit's array of temperature-row datasets and the row width from the property
+file; `iris_properties.toml` with its width; `fits/cassini_fit_1/` and its product as SPEC_22 defines
+it.
+
+**Acceptance (`tests/step24_3/`, under `reports/step24_3/`).**
+1. **`voyager_fit_4` unchanged:** one linearization at its final state and its solve, every array
+   equal in every value under the code before and after (SPEC_R2 acceptance 2).
+2. **Synthetic, before real data:** a known state sampled as these data are, with their errors.
+   Recovered within the statistical reading of SPEC_23 §4a: RMS of (recovered minus truth) over
+   posterior sd no more than 1, and no more than 5 percent beyond two sd, overall and in each gap
+   named in §0a.
+3. **Convergence** under the existing stopping rule, `n` by the tabulation rule.
+4. **Stability:** no layer of the wind grid over the normal adiabat in the product's section or
+   runs, read with the spline, and the least stable within 0.002 of it.
+5. **Closure** at the two targets within 0.1 K on layer means.
+6. **Two starts:** from the prior mean and from `voyager_fit_4`'s wind, the delivered temperature and
+   wind agree within 0.2 posterior sd everywhere.
+7. **The reference swap:** each of the other two profiles as reference; the delivered change against
+   about 1 K (SPEC_22).
+8. **Reported, not bounded:**
+   - each group's misfit over expected;
+   - the within-window check of §11 item 1, against the posterior sd;
+   - Sinclair's equatorial 2.1 mbar, 2009 against 2010: the drift inside the window measured directly;
+   - the posterior sd of the wind at 1 bar, 100 mbar and 10 mbar against latitude;
+   - the limb rows' residuals near 0.5 hPa beside Guerlet's 2.5 K waves;
+   - the margin between delivered levels.
+9. **For the author, absolute first.**
+   - The three profiles with both hydrogen adiabats, then delivered minus observed.
+   - The section, zonal wind shaded under temperature contours, and its posterior sd.
+   - **Cassini minus Voyager** (`cassini_fit_1` against `voyager_fit_4`) in temperature and wind, with
+     the two posterior sds combined. Stated as an upper bound on interannual variance, since it also
+     holds what is left of the bias between missions (brief §4 item 4). Winds compared at common
+     pressures (§5).
+   - The equatorial 2.1 mbar difference against Sinclair's 7.1 ± 1.2 K.
+   - Whether the Voyager 3.0 S inversion near 10 to 20 mbar has a counterpart.
+
+   Latitudes planetographic, planetocentric in parentheses.
+
+## 10. Documents
+
+At this specification's closure the reviewing agent brings SPEC_00 to it:
+- §7.2's example namelist, which still lists `[numerics.geopotential]` and `[numerics.hydrostatic]`
+  (refused by `lib/control.py`) and omits `[wind]`;
+- `prefix` optional;
+- the temperature-row array and its property files; the radio scalars' boundary;
+- §2's layout for the new directories.
+
+`docs/CONTROL_FILES.md`, `docs/USER_GUIDE.md` and `docs/RUNBOOK.md` follow with the keys as built.
+
+## 11. Ruled by the author, 4 December
+
+1. **The within-window check.** As first ruled it cannot be run: leaving out the data before `Ls` 8.8
+   removes all three radio profiles (`Ls` 4.7 to 5.8), the only absolute level, and the equatorial
+   limb map (6.3). **Ruled:** keep the radio, remove every other row dated before 27 April 2010,
+   refit, and compare against the posterior sd; and report Sinclair's 2009 against 2010 at the
+   equator at 2.1 mbar, which measures the drift directly. Stated with it: the equatorial stratosphere
+   above 2 mbar cannot be tested this way, since every datum there is early.
+2. **The reference anchor:** the profile with the smallest drawn errors over the fit's range, ties to
+   the deeper one, with the swap to the other two as Step 3 acceptance 7. Until evidence dictates
+   otherwise.
+3. **The forward composition:** `voyager_fit_4`'s, so the two epochs differ only by their data. The
+   Monte Carlo varies it later.
+4. **Sayanagi's error:** the text's 4 m/s for every row. The author asks Sayanagi for his table
+   directly; when it arrives it replaces the traced curve and this error.
+5. **Representativeness of limb rows:** held until Step 0 sizes it (§5); ruled before Step 3.
+6. **The reviewer's spot check** by a script in the reviewer's workspace, not committed, meets the
+   rule that the reviewing agent writes no repository code (author; an exception is allowed if not).
+7. **The fit's name:** `cassini_fit_1`.
+
+## 12. Revision history
+
+- v0.1, 4 December 2026: first draft.
+- v0.2, 4 December 2026: accepted with the author's seven rulings (§11); the within-window check
+  restated so that it keeps the radio.

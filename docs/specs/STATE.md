@@ -240,3 +240,10 @@ SPEC_R2 accepted by the author at v0.2 on 3 December 2026, with his four rulings
 |---|---|---|---|---|
 | 0 | pre-execution report, no code changes: the map of the moves; how `lindal_wind.py` divides; the names; everything outside `src/` that names an old path; recorded module paths; the regression's chunks | accepted (`e1d660a`; REVIEW_R2_step0, SPEC_R2 v0.3; 60 test files in 28 suite directories name an old path; no committed file records a path that moves; the regression is the driver's 38 suites, 9775 s when last run whole, in six chunks) | | |
 | 1 | the moves; `casspian-new-run` writing the spline; tests, `pyproject.toml` and the three user documents at the new paths; the full regression | accepted (`440f0b8`; REVIEW_R2_step1, SPEC_R2 v1.0; REPORT_R2_step1: 6 of 6; 38 of 38 suites at their reference counts, 10299 s; `voyager_fit_4` equal in every value before and after) | | |
+
+## SPEC_24, the first Cassini epoch: the equinox before the storm
+
+SPEC_24 accepted by the author at v0.2 on 4 December 2026, with his seven rulings (§11). Step 0 has his go. One Cassini epoch on its own, `Ls` 0 to 16.2 (11 August 2009 to 5 December 2010), treated as simultaneous, fitted as `voyager_fit_4` was; the data read from published figures by repository tools, with the reviewing agent's spot check; the radio team's composition, gravity and wind undone; temperature rows as an array of datasets, each with its own property file; the fit `cassini_fit_1` with `voyager_fit_4`'s forward composition, an equatorial reference chosen by a stated rule, and a prior that carries no observation. Step 0 is a sizing report with no code changes. Lindal's and Kliore's registered files untouched; `voyager_fit_4` unchanged in every value.
+
+| Step | Deliverable | Status | Report | Date |
+|---|---|---|---|---|
