@@ -52,6 +52,10 @@ from pathlib import Path
 
 import numpy as np
 
+from casspian.lib.io import read_csv  # noqa: F401  (moved there, SPEC_24; kept under this name for its users)
+from casspian.tools.figures import pdf as figure_pdf
+from casspian.tools.figures import raster
+
 
 PAGE = 5
 DPI = 600
@@ -228,25 +232,10 @@ OUTPUTS = {
 
 def render(pdf) -> np.ndarray:
     """Page `PAGE` at `DPI`, ink True."""
-    import subprocess
-    import tempfile
-
-    from PIL import Image
-
-    from casspian.tools.lindal.egress_profile import find_ghostscript
-
-    with tempfile.TemporaryDirectory() as directory:
-        out = Path(directory) / "page.png"
-        subprocess.run([find_ghostscript(None), "-q", "-dSAFER", "-dBATCH", "-dNOPAUSE",
-                        "-sDEVICE=pnggray", f"-r{DPI}", f"-dFirstPage={PAGE}", f"-dLastPage={PAGE}",
-                        f"-sOutputFile={out}", str(pdf)], check=True)
-        with Image.open(out) as image:
-            return np.asarray(image.convert("L")) < 128
+    return figure_pdf.render(pdf, PAGE, DPI) < 128
 
 
-def _runs(mask_1d, offset=0):
-    edges = np.flatnonzero(np.diff(np.concatenate([[0], mask_1d.astype(np.int8), [0]])))
-    return [(int(a) + offset, int(b) + offset) for a, b in zip(edges[::2], edges[1::2])]
+_runs = raster.runs
 
 
 @dataclass
@@ -311,49 +300,11 @@ def calibrate(ink, name) -> Calibration:
 # The tracer
 # ---------------------------------------------------------------------------
 
-def resample(guide, step=STEP_PX):
-    """Points every `step` px along the polyline `guide`, and the polyline's direction at each."""
-    g = np.asarray(guide, dtype="float64")
-    seg = np.diff(g, axis=0)
-    length = np.hypot(seg[:, 0], seg[:, 1])
-    s_nodes = np.concatenate([[0.0], np.cumsum(length)])
-    s_out = np.arange(0.0, s_nodes[-1] + 1e-9, step)
-    x = np.interp(s_out, s_nodes, g[:, 0])
-    y = np.interp(s_out, s_nodes, g[:, 1])
-    k = np.clip(np.searchsorted(s_nodes, s_out, side="right") - 1, 0, len(seg) - 1)
-    angle = np.arctan2(seg[k, 1], seg[k, 0])
-    return np.column_stack([x, y]), angle
-
-
-def snap(ink, point, angle):
-    """`point` moved across `angle` to the centre of its ink run (module docstring, step 3), and
-    whether it moved."""
-    x, y = point
-    nx, ny = -np.sin(angle), np.cos(angle)
-    offsets = np.arange(-SNAP_PX - 2 * LINE_WIDTH_PX, SNAP_PX + 2 * LINE_WIDTH_PX + 1)
-    xs = np.clip(np.round(x + offsets * nx).astype(int), 0, ink.shape[1] - 1)
-    ys = np.clip(np.round(y + offsets * ny).astype(int), 0, ink.shape[0] - 1)
-    on = ink[ys, xs]
-    runs = [(offsets[a], offsets[b - 1]) for a, b in _runs(on)]
-    candidates = [(lo, hi) for lo, hi in runs if lo <= NEAR_PX and hi >= -NEAR_PX]
-    if not candidates:
-        return (x, y), False
-    lo, hi = min(candidates, key=lambda r: 0.0 if r[0] <= 0 <= r[1] else min(abs(r[0]), abs(r[1])))
-    if hi - lo + 1 > MERGED_WIDTHS * LINE_WIDTH_PX:
-        return (x, y), False
-    shift = 0.5 * (lo + hi)
-    return (x + shift * nx, y + shift * ny), True
-
-
 def trace_guide(ink, guide):
-    """The traced path along a guide, page px, and which points the ink placed."""
-    points, angles = resample(guide)
-    out, snapped = [], []
-    for point, angle in zip(points, angles):
-        q, moved = snap(ink, point, angle)
-        out.append(q)
-        snapped.append(moved)
-    return np.array(out), np.array(snapped)
+    """The traced path along a guide, page px, and which points the ink placed: the general tracer
+    (`tools.figures.raster`) with this figure's sizes."""
+    return raster.trace_guide(ink, guide, STEP_PX, SNAP_PX + 2 * LINE_WIDTH_PX, NEAR_PX, LINE_WIDTH_PX,
+                              MERGED_WIDTHS)
 
 
 @dataclass
@@ -369,42 +320,16 @@ class Trace:
 
 def binned(path_px, calibration: Calibration):
     """Median temperature in each `BIN_DEX` bin of log10 p (module docstring, step 4)."""
-    T = calibration.temperature(path_px[:, 0])
-    log_p = np.log10(calibration.pressure_mbar(path_px[:, 1]))
-    lo, hi = np.ceil(log_p.min() / BIN_DEX), np.floor(log_p.max() / BIN_DEX)
-    grid = np.arange(lo, hi + 1) * BIN_DEX
-    index = np.round(log_p / BIN_DEX).astype(int) - int(lo)
-    ok = (index >= 0) & (index < grid.size)
-    value = np.full(grid.size, np.nan)
-    for i in np.unique(index[ok]):
-        value[i] = np.median(T[ok][index[ok] == i])
-    filled = ~np.isfinite(value)
-    value[filled] = np.interp(grid[filled], grid[~filled], value[~filled])
+    grid, value, filled = raster.binned(np.log10(calibration.pressure_mbar(path_px[:, 1])),
+                                        calibration.temperature(path_px[:, 0]), BIN_DEX)
     return 10.0 ** grid, value, filled
 
 
 def measure_bar(ink, point, calibration: Calibration):
-    """A horizontal error bar through `point`, as (pressure mbar, half length K, centre K).
-
-    The bar is a line two pixels thick between two end caps several rows tall, broken in places by
-    a pixel or two, so on each row within `BAR_ROWS_PX` of `point` the runs `BAR_GAP_PX` or less
-    apart are joined, and the longest joined run through `point` is the bar, end cap to end cap."""
-    x, y = map(int, point)
-    left, right = calibration.frame["left"], calibration.frame["right"]
-    best = None
-    for row in range(y - BAR_ROWS_PX, y + BAR_ROWS_PX + 1):
-        joined = []
-        for a, b in _runs(ink[row, left:right], left):
-            if joined and a - joined[-1][1] <= BAR_GAP_PX:
-                joined[-1] = (joined[-1][0], b)
-            else:
-                joined.append((a, b))
-        for a, b in joined:
-            if a <= x < b and (best is None or b - a > best[2] - best[1]):
-                best = (row, a, b)
-    if best is None or best[2] - best[1] < 60:
-        raise ValueError(f"no horizontal bar through {point}")
-    row, a, b = best
+    """A horizontal error bar through `point`, as (pressure mbar, half length K, centre K), end cap to end
+    cap (`raster.horizontal_bar`)."""
+    row, a, b = raster.horizontal_bar(ink, point, calibration.frame["left"], calibration.frame["right"],
+                                      BAR_ROWS_PX, BAR_GAP_PX, 60)
     T_lo, T_hi = calibration.temperature([a, b - 1])
     return (float(calibration.pressure_mbar(row)), 0.5 * float(T_hi - T_lo), 0.5 * float(T_hi + T_lo))
 
@@ -440,13 +365,6 @@ def coincident_ranges(a: Trace, b: Trace, calibration: Calibration):
 # ---------------------------------------------------------------------------
 # Files
 # ---------------------------------------------------------------------------
-
-def read_csv(path):
-    """A data CSV whose top comment lines (`#`) precede the header, as a structured array."""
-    lines = [line for line in Path(path).read_text(encoding="utf-8").splitlines()
-             if not line.lstrip().startswith("#") and line.strip()]
-    return np.genfromtxt(lines, delimiter=",", names=True, comments="#")
-
 
 def write_profile(trace: Trace, path, header_lines) -> Path:
     """`pressure_mbar, temperature_K, temperature_uncertainty_K`, top down, the last NaN except

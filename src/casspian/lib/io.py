@@ -383,3 +383,11 @@ def _check_profile_anchor_groups(groups, where: str) -> None:
             f"closure mode or transfer_record in transfer mode; this has {records or 'neither'} "
             "(SPEC_03 Step 3 deliverable 3, SPEC_04 Step 5 deliverable 3)."
         )
+
+
+def read_csv(path):
+    """A data CSV whose top comment lines (`#`) precede the header, as a structured array. Columns that are not
+    numbers (a date) read as NaN."""
+    lines = [line for line in Path(path).read_text(encoding="utf-8").splitlines()
+             if not line.lstrip().startswith("#") and line.strip()]
+    return np.genfromtxt(lines, delimiter=",", names=True, comments="#")

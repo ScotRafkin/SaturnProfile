@@ -1,0 +1,19 @@
+# CASSPIAN: properties of the temperatures in fletcher2016_fig4.csv that are the data's own, written by
+# src/casspian/tools/fletcher2016/temperatures.py (SPEC_24 Step 1). Each value with its source.
+#
+# Fletcher et al. (2016), Icarus 264, 137. Cassini CIRS far-infrared nadir spectra (10 to 600 cm-1) at
+# 2.5 and 15 cm-1, retrieved with NEMESIS; helium at a mole fraction of 0.135 (p. 141). Latitude
+# planetographic. Zonal means in bins 4 deg wide, one retrieval per latitude and month.
+# Cells of the color key written: 54 to 64 of 0 to 99.
+
+[layer_thickness_ln_p]
+# A row's vertical width: the full width at half maximum of the temperature functional derivative at
+# the wavenumber where it peaks at the level, from Fletcher et al. (2007), Icarus 189, 457, Fig. 1a, a
+# contour plot in steps of 0.1 read by src/casspian/tools/fletcher2016/functional_derivatives.py
+# (SPEC_24 section 11a item F). The maximum is known only to lie between two contours; the width for
+# its middle is written and the widths for its ends are the range given. That paper's Table 2 gives
+# 114 to 885 mbar for the whole 10 to 500 cm-1 band, 2.05 in ln p: an upper bound, not one level's.
+# 110 mbar: at 346 cm-1, the maximum at 110 mbar, half maximum at 52 and 191 mbar; range 1.21 to 1.41.
+110 = 1.31
+# 330 mbar: at 279 cm-1, the maximum at 338 mbar, half maximum at 158 and 581 mbar; range 1.25 to 1.36.
+330 = 1.30

@@ -1,0 +1,17 @@
+# CASSPIAN: properties of the temperatures in sinclair2014_fig8.csv that are the data's own, written by
+# src/casspian/tools/sinclair2014/temperatures.py (SPEC_24 Step 1). Each value with its source.
+#
+# Sinclair et al. (2014), Icarus 233, 281. Cassini CIRS nadir spectra at 15.5 cm-1, 600 to 1400 cm-1,
+# retrieved with NEMESIS. Latitude planetographic (Fig. 8). Zonal means in bins 10 deg wide.
+# The paper does not state its He/H2.
+
+[layer_thickness_ln_p]
+# A row's vertical width: the full width at half maximum of the functional derivative that sets the
+# level, from the paper's Fig. 5, right panel (15.5 cm-1), the solid curves (emission angle under
+# 20 deg): 600 to 680 cm-1 for 145.1 mbar, 1230 to 1380 cm-1 for 2.1 mbar (SPEC_24 section 11a item F).
+# 145.1 mbar: half maximum at 59.3 and 229 mbar; the dotted curve (emission angle over 60 deg)
+# gives 23.5 to 117 mbar, 1.61 in ln p.
+"145.1" = 1.35
+# 2.1 mbar: half maximum at 0.593 and 5.84 mbar; the dotted curve (emission angle over 60 deg)
+# gives 0.515 to 5.45 mbar, 2.36 in ln p.
+"2.1" = 2.29

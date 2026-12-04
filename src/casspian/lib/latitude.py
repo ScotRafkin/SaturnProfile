@@ -35,6 +35,7 @@ from casspian.lib.gravity import g_eff_vector
 
 __all__ = [
     "planetocentric_from_ellipsoid",
+    "planetographic_from_ellipsoid",
     "planetocentric_fixed_point",
     "planetographic_from_planetocentric",
 ]
@@ -50,6 +51,14 @@ def planetocentric_from_ellipsoid(phi_g, flattening):
     phi_g = np.asarray(phi_g, dtype="float64")
     scale = (1.0 - np.asarray(flattening, dtype="float64")) ** 2
     return np.arctan2(scale * np.sin(phi_g), np.cos(phi_g))
+
+
+def planetographic_from_ellipsoid(phi_c, flattening):
+    """The inverse of `planetocentric_from_ellipsoid`, exact on an ellipsoid of flattening `f`: for a source
+    that states its latitudes on one (SPEC_24 section 3 rule 5)."""
+    phi_c = np.asarray(phi_c, dtype="float64")
+    scale = (1.0 - np.asarray(flattening, dtype="float64")) ** 2
+    return np.arctan2(np.sin(phi_c), scale * np.cos(phi_c))
 
 
 def planetographic_from_planetocentric(

@@ -1,0 +1,25 @@
+# CASSPIAN: properties of the temperatures in sylvestre2015_fig7.csv that are the data's own, written by
+# src/casspian/tools/sylvestre2015/temperatures.py (SPEC_24 Step 1). Each value with its source.
+#
+# Sylvestre et al. (2015), Icarus 258, 224. Cassini CIRS limb spectra; temperature and tangent altitude
+# retrieved together; He/H2 = 0.1355 (p. 227). A priori Lindal et al. (1985); the data govern from 20
+# to 0.003 hPa (pp. 226, 227). Latitude planetographic (the figure's axis). Each row is one sounding.
+# Table 2's errors, quadratic sums: +1.0/-2.0 K at 10 hPa, +1.1/-0.9 K at 1 hPa; the rows carry the
+# bars drawn on the figure.
+
+[level_range_Pa]
+# The retrieved tangent altitudes are uncertain by 7 km (p. 229). Divided by the scale height
+# R T / (M g) at the level, with T the rows' mean, M = 2.135 g/mol and g = 10.4 m/s2, that is the
+# level's half range in ln p, read as uniform (SPEC_24 section 5; SPEC_21 section 1 item 6).
+# One g for every latitude: from 25 to 80 N the true g varies by about 15 percent, which moves the half
+# range by about 0.02 (REVIEW_24_step1 item 8).
+# 10 hPa: T = 107.4 K, scale height 40.2 km, half range 0.174.
+10 = [840.2, 1190.1]
+# 1 hPa: T = 139.2 K, scale height 52.1 km, half range 0.134.
+1 = [87.4, 114.4]
+
+[layer_thickness_ln_p]
+# A row's vertical width: the paper gives a vertical resolution of 1 to 2 scale heights (p. 225), and
+# the middle of that range is written (SPEC_24 section 11a item F).
+10 = 1.5
+1 = 1.5
