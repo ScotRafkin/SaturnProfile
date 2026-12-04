@@ -1,0 +1,47 @@
+# CASSPIAN data_static: the gravity harmonic set of the Cassini radio occultation reduction.
+# Schinder et al. (2011), GRL 38, L08205, para. 8 (p. 2): "The expansion coefficients for the potential
+# and the rotation rate and mass of Saturn are obtained from a PCK (planetary constants kernel) computed
+# by the Cassini Navigation team. Throughout this paper, we use GM = 3.79312077 x 10^7 kg3 s-2,
+# W = 1.6378499 x 10^-4 rad s-1, a = 60330 km, J2 = 1.6291419485 x 10^-2, J4 = -9.30059692 x 10^-4,
+# and J6 = 9.2794848 x 10^-5." Flasar et al. (2014) name the kernel's source as Jacobson et al. (2006).
+# This is the set that undoes their reduction (SPEC_24 section 4), as null1981.toml undoes Lindal's.
+# No forward run of the model uses it.
+
+[meta]
+citation             = "Schinder, P. J., et al. 2011, GRL 38, L08205, para. 8; the Cassini Navigation team's planetary constants kernel"
+epoch                = "Cassini, 2005 to 2010"
+normalization_radius_m = 60330.0e3
+normalization_status = "verified"
+normalization_source = "Schinder et al. 2011, para. 8: 'a = 60330 km', 'a is a reference equatorial radius'"
+harmonic_convention  = "U = -(GM/r)[1 - J2 P2 (a/r)^2 - J4 P4 (a/r)^4 - J6 P6 (a/r)^6] + Q (Schinder et al. 2011 Eq. 1), the argument of P_n the cosine of the planetocentric colatitude"
+rotation_note        = "The paper's rotation rate, 1.6378499e-4 rad/s, is 2 pi / 38362.4 s to its last printed digit: System III, the entry system_iii of data_static/rotation/system_iii.toml"
+
+[J.2]
+value = 1.6291419485e-2
+uncertainty = nan             # the paper states none
+fitted = true
+status = "verified"
+value_source = "Schinder et al. 2011, para. 8: J2 = 1.6291419485 x 10^-2"
+
+[J.4]
+value = -9.30059692e-4
+uncertainty = nan
+fitted = true
+status = "verified"
+value_source = "Schinder et al. 2011, para. 8: J4 = -9.30059692 x 10^-4"
+
+[J.6]
+value = 9.2794848e-5
+uncertainty = nan
+fitted = true
+status = "verified"
+value_source = "Schinder et al. 2011, para. 8: J6 = 9.2794848 x 10^-5"
+
+[GM]
+# Printed as "3.79312077 x 10^7 kg3 s-2": the unit is a misprint for km3 s-2. The value is Jacobson et
+# al. (2006) Table 3's planet GM, 37931207.7 km3 s-2, to the digits printed.
+planet_value_m3s2 = 3.79312077e16
+planet_uncertainty_m3s2 = nan
+planet_status = "verified"
+planet_source = "Schinder et al. 2011, para. 8: GM = 3.79312077 x 10^7, printed in 'kg3 s-2', read as km3 s-2"
+scope = "planet"

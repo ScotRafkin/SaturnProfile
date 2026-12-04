@@ -1,8 +1,9 @@
 # SPEC 24. The first Cassini epoch: the equinox before the storm
 
-Version 0.3, 4 December 2026. Author of record: S. Rafkin. **Status: accepted by the author at v0.2
-with his rulings (§11). Step 0 accepted (REVIEW_24_step0) and ruled (§11a), which governs any older
-wording below. Step 1 has the go.**
+Version 0.5, 4 December 2026. Author of record: S. Rafkin. **Status: accepted by the author at v0.2
+with his rulings (§11). Step 0 accepted (REVIEW_24_step0) and ruled (§11a); Step 1 accepted
+(REVIEW_24_step1); Step 2 stopped and ruled (§11b, REVIEW_24_step2_stop). §11a and §11b govern any
+older wording below.** §11c adds one sizing to Step 3.
 Depends on SPEC_23 and SPEC_R2 (closed at v1.0); `docs/CASSPIAN_Cassini_Epoch_Brief_2026-12-03.md`,
 `docs/CASSPIAN_Cassini_Survey_2026-12-03.md` and `docs/CASSPIAN_Cassini_Figure_Inventory_2026-12-04.md`.
 
@@ -155,8 +156,8 @@ own (brief §4 item 1). Their stated assumptions (Schinder et al. 2011 §2):
 - **Gravity and rotation:** GM = 3.79312077e7 km3 s-2 (printed "kg3 s-2", a misprint, with a
   comment), Ω = 1.6378499e-4 rad/s, a = 60330 km, J2 = 1.6291419485e-2, J4 = -9.30059692e-4,
   J6 = 9.2794848e-5, from the Cassini navigation team's constants (Flasar et al. 2014 name them
-  Jacobson et al. 2006). Transcribed as `data_static/harmonics/schinder2011.toml`, as
-  `null1981.toml` serves Lindal's undo. Not run with: the forward model's field stays `iess2019.toml`.
+  Jacobson et al. 2006). Transcribed as `data_static/harmonics/schinder2011.toml`. Not run with:
+  the forward model's field is `null1981.toml`, as for every earlier run (§11b item 3).
   Ω is System III.
 - **Wind and shape:** Sanchez-Lavega et al. (2000) at one level at the cloud tops, constant on
   cylinders, the northern profile used for both hemispheres. Not removable at this level and carried
@@ -400,7 +401,8 @@ it.
    - Sinclair's equatorial 2.1 mbar, 2009 against 2010: the drift inside the window measured directly;
    - the posterior sd of the wind at 1 bar, 100 mbar and 10 mbar against latitude;
    - the limb rows' residuals near 0.5 hPa beside Guerlet's 2.5 K waves;
-   - the margin between delivered levels.
+   - the margin between delivered levels;
+   - the composition correction of §11c, sized on every temperature-row dataset.
 9. **For the author, absolute first.**
    - The three profiles with both hydrogen adiabats, then delivered minus observed.
    - The section, zonal wind shaded under temperature contours, and its posterior sd.
@@ -504,6 +506,58 @@ REVIEW_24_step0's recommendations, approved in full. They govern any older wordi
   cap, so the absolute stratosphere is uncertain by 9 to 17 K whatever the limb rows do. That is
   `voyager_fit_4`'s value and belongs to the Monte Carlo specification.
 
+## 11b. Ruled by the author on the Step 2 stop, 4 December
+
+REVIEW_24_step2_stop's recommendations, approved. Checks 1, 2 and 4 of Step 2 are accepted.
+
+1. **The model's composition is the model's,** independent of any source's (author). Where an
+   observable allows, a source's composition is removed and the model's used in its place: radio
+   profiles through refractivity, as built. Where it does not (CIRS retrievals), the mismatch is
+   carried as error: rows as gradients, a systematic part per dataset, and for the Monte Carlo a
+   sensitivity of retrieved temperature to composition.
+   - **Mechanics.** One model composition file, built once from Lindal's bundle with his ammonia
+     and fill rule, on a pressure grid from 0.01 mbar to 2 bar: `voyager_fit_4`'s composition as a
+     file any run can name. In transfer mode `transfer.place` reads it onto the anchor's labels by
+     decision L's rule, as it already does at the target. Closure keeps its bit-for-bit check.
+   - **Acceptance added to Step 2:** every existing transfer run made again under the changed
+     `transfer.place`, equal in every value.
+2. **The nominal composition** for SPEC_24 is `voyager_fit_4`'s (§11 item 3), so the epochs differ
+   only by their data. The nominal helium fraction and its spread are for the specification that
+   brings the Monte Carlo, applied to every epoch at once, `voyager_fit_4` included. Recorded:
+   undoing He/H2 = 0.11 and redoing at Lindal's 6 percent lowers every Cassini temperature by about
+   3.5 percent, so the nominal sets the product's absolute temperature at the several-kelvin level.
+3. **Gravity:** `null1981.toml` for every Cassini run, as for every earlier run. Iess et al. (2019)
+   against it moves delivered temperature by 0.015 K; a move is for both epochs together, later.
+4. **The base run:** the Sanchez-Lavega cloud wind with no shear, on Rev 123E, dated as its
+   sounding (§11a item H). The two transfers under it show a stability margin of -0.039 beside the
+   equatorial reference: the start, not a product, and the first thing watched in Step 3.
+
+## 11c. The composition correction for retrieved temperatures (author, 4 December)
+
+A thermal retrieval is not kind T: it enters the fit as rows compared with the model's temperature,
+and its composition cannot be undone through an observable as the radio's is (§11b item 1). The
+author ruled that the correction belongs in the model, in that comparison, not only in the Monte
+Carlo: even at the nominal composition the model's (Lindal's 6 percent helium) and a retrieval's
+(He/H2 = 0.135 for the CIRS teams) differ.
+
+**The first-order correction.** The far-infrared continuum is collision-induced, so its opacity goes
+as density squared weighted by the pair strengths; a nadir radiance is set near unit optical depth,
+where `tau` scales as `p^2 f(x) / (mu g T)`. For a fixed radiance, a change of composition moves the
+pressure assigned to a temperature by `delta ln p = -(1/2) delta ln (f / mu)`, so the retrieval's
+temperature at a given pressure shifts by about `-(dT / d ln p) delta ln p`: the local lapse rate
+times a level shift. Rows are gradients, so what survives is the latitude variation of that product.
+Estimated, not measured: a level shift of about 0.04 to 0.05 in `ln p`, up to about 1 K at 330 mbar,
+a few tenths of a kelvin on a gradient.
+
+**In SPEC_24: sized, not built.** Step 3 reports, for every temperature-row dataset at the nominal
+composition, the correction on its gradient rows, computed from the delivered profile's own lapse
+rate and each dataset's stated retrieval composition (taken from its paper, in the report, not a key
+yet), with the pair strengths stated and sourced. The author then decides whether it is built here
+or in the specification that brings the Monte Carlo. Either way it is to be checked against the
+helium sensitivities quantified in Fletcher et al. (2007), and the author notes it may be worth
+building as the more accurate comparison even where small, since its size depends on the data and
+the composition in use.
+
 ## 12. Revision history
 
 - v0.1, 4 December 2026: first draft.
@@ -511,3 +565,8 @@ REVIEW_24_step0's recommendations, approved in full. They govern any older wordi
   restated so that it keeps the radio.
 - v0.3, 4 December 2026: Step 0 accepted (REVIEW_24_step0) and ruled (§11a); the two papers of
   finding F read; Step 1 has the go.
+- v0.4, 4 December 2026: Step 1 accepted (REVIEW_24_step1); Step 2 stopped on the model's
+  composition and ruled (§11b): one model composition file read by interpolation in transfer mode;
+  `voyager_fit_4`'s nominal kept; `null1981.toml` the model's gravity, §4 corrected.
+- v0.5, 4 December 2026: §11c, the composition correction for retrieved temperatures, belonging in
+  the model's comparison; sized at Step 3 before it is built.

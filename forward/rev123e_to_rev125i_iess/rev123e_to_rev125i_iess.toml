@@ -1,0 +1,71 @@
+# CASSPIAN run namelist (SPEC_00 section 7.2), written by tests/step24_2/build_runs.py (SPEC_24 Step 2).
+# Inputs built by: casspian-run-inputs forward/rev123e_to_rev125i_iess/rev123e_to_rev125i_iess_build.toml
+
+[run]
+name        = "rev123e_to_rev125i_iess"
+description = "The rev123e refractivity transferred to the latitude of rev125i under the Sanchez-Lavega cloud wind with no shear, the paper's composition and Iess et al. (2019) harmonic set"
+mode        = "transfer"
+solar_longitude_deg = 4.7
+date        = "2009-12-26"
+
+[[anchors]]
+slug   = "rev123e"
+path   = "../../occul_data/schinder2011/rev123e_refractivity.nc"
+weight = 1.0
+measurement_uncertainty_scale = 1.0
+
+[inputs]
+composition = "inputs/rev123e_to_rev125i_iess_composition.nc"
+gravity     = "inputs/rev123e_to_rev125i_iess_gravity.nc"
+rotation    = "inputs/rev123e_to_rev125i_iess_rotation.nc"
+wind        = "inputs/rev123e_to_rev125i_iess_wind.nc"
+
+[hydrostatic_boundary]
+p_b_rule     = "anchor_profile_top"
+
+[isobars]
+gauge_isobar_Pa = 1.0e4
+datum_isobar_Pa = 1.0e+05
+
+[wind]
+vertical_reading = "spline"
+
+[target]
+latitude_planetocentric_deg = -1.5000000694068198
+
+[grid]
+geopotential_spacing_m2s2 = 5.0e4
+latitude_spacing_deg      = 0.05
+
+[numerics.reference_surface]
+scheme = "rk4"
+
+[numerics.shear_integral]
+scheme = "trapezoid"
+
+[numerics.isobar_tracing]
+scheme = "rk4"
+
+[numerics.transfer]
+scheme = "trapezoid"
+
+[numerics.altitude]
+scheme = "trapezoid"
+
+[numerics.outer_loop]
+relative_tolerance_ln_p = 1.0e-8
+max_iterations          = 50
+
+[estimation]
+gauge_latitude_rule                = "weighted_centroid"
+kernel_uncertainty_per_rad         = 0.02
+model_error_correlation_length_deg = 0.0
+
+[output]
+directory = "output"
+product   = "rev123e_to_rev125i_iess_profile.nc"
+
+[diagnostics]
+figures = true
+format  = "png"
+dpi     = 150

@@ -44,6 +44,7 @@ import numpy as np
 import xarray as xr
 
 from casspian.lib import io as cio
+from casspian.tools.profile_inputs import scaled as _scaled  # moved there (SPEC_24)
 
 TOOL = "casspian-lindal-raw"
 
@@ -61,18 +62,6 @@ CONVERSIONS = (
     "ammonia converted from ppm to mole fraction by a factor of 1e-6",
     "altitude converted from km to m by a factor of 1000",
 )
-
-
-def _scaled(text: str, scale: str) -> float:
-    """Convert one printed value to SI, exactly in decimal, then once to float64.
-
-    A blank cell is no information at that location and becomes NaN. SPEC_00 section 5: the
-    reader never fills a NaN, and filling is the job of a tool under a declared rule.
-    """
-    text = text.strip()
-    if not text:
-        return float("nan")
-    return float(Decimal(text) * Decimal(scale))
 
 
 #: The unit Table I prints its pressures in, from the CSV column name `pressure_mbar`. The

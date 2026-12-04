@@ -44,7 +44,7 @@ SECTION_KEYS = {
     "species_master": True,
     "species_set": True,
     "output": True,
-    "prefix": True,
+    "prefix": False,      # optional (SPEC_24 section 1 item 5): only the default title uses it
     "h2_fraction_of_remainder": True,
     "he_fraction_of_remainder": True,
     "nh3_fill_rule": False,     # required when the raw table carries an ammonia column
@@ -101,7 +101,7 @@ def build(control_path, section: str = "composition") -> Path:
     """Build the kind C file from the control file's named section."""
     control = load_section(control_path, section, SECTION_KEYS, path_keys=PATH_KEYS)
     output = Path(control["output"])
-    prefix = control["prefix"]
+    prefix = control.get("prefix", "")
     set_name = control["species_set"]
     h2_share = float(control["h2_fraction_of_remainder"])
     he_share = float(control["he_fraction_of_remainder"])
@@ -239,7 +239,7 @@ def build(control_path, section: str = "composition") -> Path:
         )
     )
     dataset.attrs.update({
-        "title": control.get("title", f"{prefix} composition"),
+        "title": control.get("title", f"{prefix} composition".strip()),
         "source": str(source_group.get("citation", "")),
         # SPEC_01 v0.25 Step 8: the composition is an assumption of the source, valid at the
         # observation's date and declared season independent.

@@ -1,0 +1,36 @@
+# CASSPIAN run namelist (SPEC_00 section 7.2), written by tests/step24_2/build_runs.py (SPEC_24 Step 2).
+# Inputs built by: casspian-run-inputs forward/rev125i_gravity_null/rev125i_gravity_null_build.toml
+
+[run]
+name        = "rev125i_gravity_null"
+description = "The rev125i anchor at its own latitude under the paper's composition, the model's gravity as Null et al. (1981)"
+mode        = "closure"
+solar_longitude_deg = 5.8
+date        = "2010-01-27"
+
+[[anchors]]
+slug   = "rev125i"
+path   = "../../occul_data/schinder2011/rev125i_refractivity.nc"
+weight = 1.0
+measurement_uncertainty_scale = 1.0
+
+[inputs]
+composition = "inputs/rev125i_gravity_null_composition.nc"
+gravity     = "inputs/rev125i_gravity_null_gravity.nc"
+rotation    = "inputs/rev125i_gravity_null_rotation.nc"
+wind        = "inputs/rev125i_gravity_null_wind.nc"
+
+[hydrostatic_boundary]
+p_b_rule     = "anchor_profile_top"
+
+[isobars]
+gauge_isobar_Pa = 1.0e4
+
+[output]
+directory = "output"
+product   = "rev125i_gravity_null_profile.nc"
+
+[diagnostics]
+figures = true
+format  = "png"
+dpi     = 150

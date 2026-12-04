@@ -1,0 +1,87 @@
+# CASSPIAN raw transcription: the scalars the reduction of the Cassini Rev 125 ingress profile needs (SPEC_24
+# section 4). Each value names where it was read. The profile is ../rev125i.csv, read from Schinder et al.
+# (2011) Fig. 1 (SPEC_24 Step 1), temperature against pressure; no radius, altitude or refractivity is published.
+#
+# Drawn to 160 mbar only: it has no troposphere, and is a target above 160 mbar only (SPEC_24 section 11a item D).
+# Their reduction (paras. 8 to 14): an axisymmetric, barotropic atmosphere; the potential of their Eq. 1 with the
+# Cassini navigation team's constants (data_static/harmonics/schinder2011.toml); the centrifugal part from the
+# wind of Sanchez-Lavega et al. (2000), taken at one level at the cloud tops and constant on cylinders, the
+# northern profile used for both hemispheres; hydrogen and helium only, He/H2 = 0.11 by number.
+# Errors (paras. 15 and 16): the drawn bars are the effect of thermal noise, from Monte Carlo runs; a wrong
+# He/H2 or wind shifts all profiles together, and no size is given. The figure draws no bar on this profile.
+# Vertical resolution (para. 14): the Fresnel scale, 6 to 7 km.
+
+[source]
+citation         = "Schinder, P. J., Flasar, F. M., Marouf, E. A., French, R. G., McGhee, C. A., Kliore, A. J., Rappaport, N. J., Barbinis, E., Fleischman, D., Anabtawi, A. 2011, GRL 38, L08205"
+spacecraft       = "Cassini Rev 125"
+event            = "ingress"
+observation_date = "2010-01-27"
+observation_date_source = "Table 1"
+solar_longitude_deg    = 5.8
+subsolar_latitude_deg  = 2.61
+solar_longitude_source = "SPEC_24 section 2, the reviewing agent's value for 2010-01-27; the subsolar latitude from sin(delta) = sin(26.73 deg) sin(Ls), as lindal_scalars.toml; not stated by the source; to be replaced by the ephemeris value when the season tool exists"
+table1_footnote  = "Fig. 1, read (SPEC_24 Step 1). Computed for He/H2 = 0.11 by number, started from T = 150 K at 0.1 mbar."
+
+[latitude]
+planetocentric_deg = -1.5
+value_source       = "Table 1: 1.5 S"
+convention_source  = "Table 1 note b: planetocentric; para. 5: the latitude and longitude are at the 1 bar level. Read here at the anchor isobar, 100 mbar (SPEC_24 section 4)"
+
+[composition]
+# He/H2 = 0.11 by number and nothing else: the hydrogen mole fraction is 1 / 1.11.
+h2_fraction    = 0.9009009009009008
+h2_uncertainty = nan
+h2_source      = "para. 13: 'composed entirely of hydrogen and helium, and that the number fraction of He to H2 is 0.11 [Conrath and Gautier, 2000]'; 1 / 1.11"
+
+[profile]
+trace          = "../rev125i.csv"
+output         = "rev125i_raw.nc"
+value_source   = "Schinder et al. (2011) Fig. 1, read from the figure's drawing commands (SPEC_24 Step 1)"
+
+[uncertainty]
+# SPEC_24 section 11a item C: Rev 123E's drawn bars serve all three profiles of the window, factor 1. The figure
+# draws bars on Rev 123E only; the three soundings were made within a month, by one method, at one range of
+# signal to noise, and the paper states one error source for all of them.
+curve         = "../rev123e.csv"
+curve_source  = "Schinder et al. (2011) Fig. 1, the six bars drawn on Rev 123E (thermal noise, Monte Carlo; paras. 15 and 16), half a bar as 1 sigma at the pressure where it is drawn, at this profile's pressures"
+factor        = 1.0
+factor_source = "SPEC_24 section 11a item C"
+
+[boundary]
+# The inversion starts from an assumed temperature (SPEC_24 section 4, the upper boundary rule).
+pressure_Pa   = 10.0
+temperature_K = 150.0
+source        = "Fig. 1 caption: 'All profiles were started at T = 150 K at a pressure of 0.1 mbar'; para. 15: 'the merging of all the profiles at T = 150 K at 0.1 mbar reflects the common upper boundary condition'"
+
+# No radius is published. Lindal's fitted surfaces are transcribed from lindal_scalars.toml, as for the
+# Voyager 1 profiles (SPEC_20; SPEC_24 section 4), so that this profile's kind D carries its own name.
+[geodesy]
+citation                  = "Lindal, G. F., Sweetnam, D. N., Eshleman, V. R. 1985, AJ 90, 1136"
+fit_method                = "Least-squares fit of a computed geoid to the five observed 100 mbar radii (four Voyager occultations, one Pioneer 11); p. 1141 and Fig. 9 caption"
+fit_residual_km           = [3.0, 4.0]
+fit_residual_source       = "p. 1141: 'the standard deviations of these fits range from 3 to 4 km'"
+fit_inputs                = "External gravity field (Null et al. 1981; Campbell 1984 pers. comm.), zonal winds at the cloud tops (Smith et al. 1982; Ingersoll and Pollard 1982; Garneau 1984 is also cited in the Fig. 9 caption), assumed independent of altitude (p. 1141, Appendix p. 1144), pole vector (Kozai 1957; Null et al. 1981; Simpson et al. 1983), System III rotation"
+fit_latitude_convention   = "planetocentric (Fig. 9 abscissa; Appendix: 'r and phi denote the distance to the center of mass and the planetocentric latitude')"
+reference_geoid_polar_radius_km = 54438.0
+reference_geoid_source    = "Lindal et al. 1985, Appendix Eq. 12 and Fig. 9 caption"
+
+[geodesy.surface_100mbar]
+pressure_Pa               = 1.0e4
+radius_equatorial_km      = 60367.0
+radius_equatorial_unc_km  = 4.0
+radius_polar_mean_km      = 54438.0
+radius_polar_mean_unc_km  = 10.0
+oblateness                = 0.09822
+oblateness_unc            = 0.00018
+value_source              = "Lindal et al. 1985, p. 1141, abstract and Fig. 9 caption"
+polar_asymmetry_note      = "Lindal et al. 1985, Fig. 9 caption: south-polar radius may be of order 10 km greater than the north-polar radius, possibly seasonal."
+
+[geodesy.surface_1bar]
+pressure_Pa               = 1.0e5
+radius_equatorial_km      = 60268.0
+radius_equatorial_unc_km  = 4.0
+radius_polar_mean_km      = 54364.0
+radius_polar_mean_unc_km  = 10.0
+oblateness                = 0.09796
+oblateness_unc            = 0.00018
+value_source              = "Lindal et al. 1985, p. 1141 and Table II p. 1143"

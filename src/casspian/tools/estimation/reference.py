@@ -46,7 +46,7 @@ from casspian.lib import io as cio
 from casspian.lib.constants import MOLAR_GAS_CONSTANT
 from casspian.refrac.anchor import freeze_anchor
 from casspian.refrac.product import build_product
-from casspian.tools.lindal.build_profile_raw import hydrostatic_height
+from casspian.tools.profile_inputs import hydrostatic_height
 from casspian.tools.estimation.radio import layer_mean
 
 TOOL = "casspian-level-reference"

@@ -35,7 +35,7 @@ TOOL = "casspian-gravity-file"
 
 #: SPEC_01 v0.28: `epoch` is required, the date of the observation the harmonic set serves. `role`
 #: is retired (SPEC_R1).
-SECTION_KEYS = {"source": True, "output": True, "prefix": True, "epoch": True,
+SECTION_KEYS = {"source": True, "output": True, "prefix": False, "epoch": True,
                 "title": False}
 
 #: SPEC_00 section 6.4. CF style flag pair for `J_status`.
@@ -61,7 +61,7 @@ def build(control_path, section: str = "gravity") -> Path:
                            path_keys=("source", "output"))
     source_path = Path(control["source"])
     output = Path(control["output"])
-    prefix = control["prefix"]
+    prefix = control.get("prefix", "")
     epoch = str(control["epoch"])
 
     if not source_path.exists():
@@ -153,7 +153,7 @@ def build(control_path, section: str = "gravity") -> Path:
     )
 
     globals_ = {
-        "title": control.get("title", f"{prefix} gravity harmonic set"),
+        "title": control.get("title", f"{prefix} gravity harmonic set".strip()),
         "source": meta.get("citation", str(source_path.name)),
         "GM_scope": gm.get("scope", "unstated"),
         # SPEC_01 v0.28: the date of the observation the set serves, from the build file; the

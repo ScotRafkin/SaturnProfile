@@ -67,7 +67,7 @@ SECTION_KEYS = {
     "rotation_file": True,
     "raw_bundle": True,
     "output": True,
-    "prefix": True,
+    "prefix": False,
     "bin_width_deg": False,
     "min_count_per_bin": False,
     "gap_rule": True,
@@ -170,7 +170,7 @@ def build(control_path, section: str = "wind") -> Path:
     table_form = curve_format == "table"
 
     output = Path(control["output"])
-    prefix = control["prefix"]
+    prefix = control.get("prefix", "")
     pressure = np.asarray(control["pressure_grid_Pa"], dtype="float64")
     step = float(control["latitude_grid_step_deg"])
 
@@ -335,7 +335,7 @@ def build(control_path, section: str = "wind") -> Path:
 
     if table_form:
         dataset.attrs.update({
-            "title": control.get("title", f"{prefix} cloud top zonal wind"),
+            "title": control.get("title", f"{prefix} cloud top zonal wind".strip()),
             "source": f"{table.header} ({Path(control['curve_source']).name})",
             "rotation_system_name": rotation_name,
             "rotation_rate_rad_s": Omega,
@@ -405,7 +405,7 @@ def build(control_path, section: str = "wind") -> Path:
     north_min, north_max = curve.north_min, curve.north_max
     south_min, south_max = curve.south_min, curve.south_max
     dataset.attrs.update({
-        "title": control.get("title", f"{prefix} cloud top zonal wind"),
+        "title": control.get("title", f"{prefix} cloud top zonal wind".strip()),
         "source": ("Ingersoll, A. P., and Pollard, D. 1982, Icarus 52, 62, Fig. 5, solid "
                    "curve; uncertainty from Smith, B. A., et al. 1982, Science 215, 504, "
                    "Fig. 4"),

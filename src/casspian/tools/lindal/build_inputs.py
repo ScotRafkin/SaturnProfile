@@ -40,7 +40,7 @@ TOOL = "casspian-lindal-inputs"
 def build(control_path, section: str = "stage_two"):
     """Write kinds T and D and the reduction manifest. Returns the three paths."""
     control = pi.read_control(control_path, section)
-    prefix = control["prefix"]
+    prefix = pi.slug(control)
     control_path = Path(control_path)
     thermo_output = Path(control["thermo_output"])
 

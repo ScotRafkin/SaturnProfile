@@ -28,37 +28,15 @@ from casspian.lib import io as cio
 from casspian.lib.gravity import g_eff_vector
 from casspian.refrac.anchor import geoid_setup
 from casspian.tools import profile_inputs as pi
+from casspian.tools.profile_inputs import tilt  # noqa: F401  (moved there, SPEC_24)
 
 TOOL = "casspian-kliore-inputs"
-
-
-def tilt(control, geodesy_path, latitude_deg: float) -> float:
-    """`psi` in radians at the planetocentric `latitude_deg`, on the geoid `refrac` will march."""
-    def read(path, kind):
-        handle = cio.read(path, kind)
-        try:
-            return handle.load()
-        finally:
-            handle.close()
-
-    inputs = SimpleNamespace(gravity=read(control["gravity_file"], "gravity"),
-                             rotation=read(control["rotation_file"], "rotation"),
-                             wind=read(control["wind_file"], "wind"),
-                             geodesy=read(geodesy_path, "geodesy"))
-    manifest = SimpleNamespace(anchor_surface_Pa=float(control["geoid_anchor_surface_Pa"]),
-                               anchor_quantity=control["geoid_anchor_quantity"],
-                               anchor_rule=control["geoid_anchor_rule"],
-                               convergence_m=float(control["geoid_convergence_m"]))
-    setup = geoid_setup(inputs, manifest)
-    at = np.radians(np.array([latitude_deg]))
-    radius = setup.march(at).radius
-    return float(g_eff_vector(setup.u_of_phi(at), radius, at, *setup.constants)[3][0])
 
 
 def build(control_path, section: str = "stage_two"):
     """Write kinds D and T and the reduction manifest. Returns the three paths."""
     control = pi.read_control(control_path, section)
-    prefix = control["prefix"]
+    prefix = pi.slug(control)
     control_path = Path(control_path)
     thermo_output = Path(control["thermo_output"])
     raw_path = Path(control["raw_bundle"])

@@ -72,6 +72,41 @@ refractivity_stp_e6 = 0.0
 status              = "verified_reading"
 source              = "Lindal et al. 1985: the Fig. 3 caption states the number density was computed assuming 94 percent hydrogen with the remainder helium, and that other nonpolar mixtures may be scaled, so the refractivity conversion used H2 and He only; the Table I footnote puts NH3 in the remainder for the temperature (mean molar mass), not the refractivity. Zero is therefore the value to reproduce Lindal; the true S/X band value is in the modern set"
 
+# ---------------------------------------------------------------- set: schinder2011
+# The set that undoes the Cassini radio reduction of Schinder et al. (2011), GRL 38, L08205, para. 13:
+# "The refractivities per molecule of hydrogen and helium used are 5.0558 x 10^-18 cm-3 and
+# 1.3 x 10^-18 cm-3, respectively [Mohammed and Steffes, 2003]." The unit is printed "cm-3", a
+# misprint for cm3: N-units times cm3 per molecule. Entered as this file's unit, the refractivity at STP
+# times 1e6, which is the printed value times the Loschmidt constant in cm-3 (2.686780111e19), with
+# the digits that return the printed value on the tool's division (SPEC_24 section 11a).
+[refractivity.schinder2011.H2]
+refractivity_stp_e6 = 135.8382288519
+uncertainty_e6      = nan
+frequency_Hz        = 0.0        # not stated by Schinder et al.; Mohammed and Steffes 2003 not read for it
+status              = "verified"
+source              = "Mohammed and Steffes 2003, Icarus 166, 425, as used by Schinder et al. 2011"
+value_source        = "Schinder et al. 2011, GRL 38, L08205, para. 13: 5.0558e-18 per molecule"
+temperature_dependence = "none (nonpolar)"
+
+[refractivity.schinder2011.He]
+refractivity_stp_e6 = 34.928141443
+uncertainty_e6      = nan
+frequency_Hz        = 0.0
+status              = "verified"
+source              = "Mohammed and Steffes 2003, Icarus 166, 425, as used by Schinder et al. 2011"
+value_source        = "Schinder et al. 2011, GRL 38, L08205, para. 13: 1.3e-18 per molecule"
+temperature_dependence = "none (nonpolar)"
+
+[refractivity.schinder2011.CH4]
+refractivity_stp_e6 = 0.0
+status              = "not_used"
+source              = "Schinder et al. 2011, para. 13: 'composed entirely of hydrogen and helium'"
+
+[refractivity.schinder2011.NH3]
+refractivity_stp_e6 = 0.0
+status              = "not_used"
+source              = "Schinder et al. 2011, para. 13: 'composed entirely of hydrogen and helium'"
+
 # ---------------------------------------------------------------- set: modern
 [refractivity.modern.H2]
 refractivity_stp_e6 = 135.77

@@ -32,7 +32,7 @@ SECTION_KEYS = {
     "source": True,
     "entry": True,
     "output": True,
-    "prefix": True,
+    "prefix": False,
     "epoch": True,
     "title": False,
 }
@@ -44,7 +44,7 @@ def build(control_path, section: str = "rotation") -> Path:
                            path_keys=("source", "output"))
     source_path = Path(control["source"])
     output = Path(control["output"])
-    prefix = control["prefix"]
+    prefix = control.get("prefix", "")
     entry_name = control["entry"]
     epoch = str(control["epoch"])
 
@@ -83,7 +83,7 @@ def build(control_path, section: str = "rotation") -> Path:
             ),
         },
         attrs={
-            "title": control.get("title", f"{prefix} rotation system"),
+            "title": control.get("title", f"{prefix} rotation system".strip()),
             "source": entry.get("citation", source_path.name),
             "system_name": entry.get("name", entry_name),
             # SPEC_01 v0.28: the date of the observation the system serves, from the build

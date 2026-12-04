@@ -46,55 +46,15 @@ from casspian.lib.constants import MOLAR_GAS_CONSTANT
 from casspian.lib.gravity import g_eff_vector
 from casspian.refrac.anchor import freeze_anchor
 from casspian.tools import profile_inputs as pi
-from casspian.tools.lindal.build_raw import SEASON_KEYS, _scaled, read_scalars
-from casspian.lib.composition import mean_molar_mass
+from casspian.tools.lindal.build_raw import SEASON_KEYS, read_scalars
+from casspian.tools.profile_inputs import (  # noqa: F401  (moved there, SPEC_24; kept under these names for their users)
+    ANCHOR_ISOBAR_Pa, hydrostatic_height, insert_level, on_curve, profile_uncertainty, read_trace, sigma_curve)
 
 RAW_TOOL = "casspian-voyager-raw"
 INPUTS_TOOL = "casspian-voyager-inputs"
 
-#: The anchor isobar in Pa.
-ANCHOR_ISOBAR_Pa = 1.0e4
-
 
 # ---- stage one ------------------------------------------------------------------------------------
-
-def read_trace(path: Path) -> dict:
-    """The traced CSV in SI, increasing pressure. `height_m` only where the trace has altitudes."""
-    with open(path, encoding="utf-8", newline="") as handle:
-        rows = list(csv.DictReader(line for line in handle if not line.lstrip().startswith("#")))
-    table = {
-        "pressure_Pa": np.array([_scaled(r["pressure_mbar"], "100") for r in rows]),
-        "temperature_K": np.array([_scaled(r["temperature_K"], "1") for r in rows]),
-        "temperature_uncertainty_K": np.array([_scaled(r["temperature_uncertainty_K"] or "", "1") for r in rows]),
-    }
-    if "altitude_km" in rows[0]:
-        table["height_m"] = np.array([_scaled(r["altitude_km"], "1000") for r in rows])
-    order = np.argsort(table["pressure_Pa"])
-    table = {k: v[order] for k, v in table.items()}
-    if np.any(np.diff(table["pressure_Pa"]) <= 0):
-        raise ValueError(f"{path}: pressures repeat")
-    return table
-
-
-def insert_level(table: dict, pressure_Pa: float) -> tuple[dict, bool]:
-    """The table with a row at `pressure_Pa` if it has none: temperature and height linear in ln p,
-    the traced bar NaN there. Returns the table and whether a row was inserted."""
-    p = table["pressure_Pa"]
-    if np.any(p == pressure_Pa):
-        return table, False
-    k = int(np.searchsorted(p, pressure_Pa))
-    weight = math.log(pressure_Pa / p[k - 1]) / math.log(p[k] / p[k - 1])
-    out = {}
-    for name, column in table.items():
-        if name == "pressure_Pa":
-            value = pressure_Pa
-        elif name in ("temperature_K", "height_m"):
-            value = column[k - 1] + weight * (column[k] - column[k - 1])
-        else:
-            value = np.nan
-        out[name] = np.insert(column, k, value)
-    return out, True
-
 
 def lindal_ammonia(bundle: Path, pressure_Pa) -> np.ndarray:
     """Lindal's Table I ammonia, linear in pressure onto `pressure_Pa` inside his tabulated span, NaN
@@ -165,135 +125,20 @@ def build_raw(scalars_toml) -> Path:
 
 # ---- stage two ------------------------------------------------------------------------------------
 
-def _read(path, kind):
-    handle = cio.read(path, kind)
-    try:
-        return handle.load()
-    finally:
-        handle.close()
-
-
-def hydrostatic_height(pressure, temperature, composition, anchor, constants, datum_Pa=ANCHOR_ISOBAR_Pa) -> np.ndarray:
-    """Height along the local vertical above the anchor isobar `datum_Pa`, 100 mbar unless given,
-    `dh = -R T / (m_bar g) d ln p`."""
-    x = np.log(pressure)
-    datum = int(np.flatnonzero(pressure == datum_Pa)[0])
-    phi_deg = float(np.degrees(anchor.phi_c_rad))
-    m = mean_molar_mass(composition, pressure, np.array([phi_deg]))[:, 0]
-    h = np.zeros_like(pressure)
-    for _ in range(2):
-        radius = anchor.r0_m + h * math.cos(anchor.psi_rad)
-        g = np.asarray(g_eff_vector(np.full(h.shape, anchor.u_at_phi_c_ms), radius,
-                                    np.full(h.shape, anchor.phi_c_rad), *constants)[2])
-        rate = -MOLAR_GAS_CONSTANT * temperature / (m * g)
-        h = np.concatenate([[0.0], np.cumsum(0.5 * (rate[1:] + rate[:-1]) * np.diff(x))])
-        h = h - h[datum]
-    return h
+#: What this tool says in the files the shared stage two writes.
+WORDS = pi.Words(
+    tool=INPUTS_TOOL,
+    traced_height_source="Lindal's altitude above 1 bar along the local vertical, as traced (SPEC_15)",
+    traced_datum_note="1 bar, Lindal's datum; refrac uses only the height above 100 mbar",
+    reduction_set="Lindal's G, R and W",
+    height_basis="REVIEW_20_step0 ruling 1",
+    isobar_basis="SPEC_20",
+)
 
 
 def build_inputs(control_path, section: str = "stage_two"):
-    """Write kinds D and T and the reduction manifest. Returns the three paths."""
-    control = pi.read_control(control_path, section)
-    prefix = control["prefix"]
-    control_path = Path(control_path)
-    thermo_output = Path(control["thermo_output"])
-    raw_path = Path(control["raw_bundle"])
-    if float(control["anchor_isobar_Pa"]) != ANCHOR_ISOBAR_Pa:
-        raise ValueError(f"{control_path}: the anchor isobar is {ANCHOR_ISOBAR_Pa:g} Pa here (SPEC_20)")
-
-    raw = cio.read(raw_path, "raw")
-    try:
-        table1 = raw["table1"].dataset
-        pressure = np.asarray(table1["pressure_Pa"].values, dtype="float64")
-        temperature = np.asarray(table1["temperature_K"].values, dtype="float64")
-        traced_height = (np.asarray(table1["height_m"].values, dtype="float64")
-                         if "height_m" in table1.variables else None)
-        source = dict(raw["scalars/source"].attrs)
-        latitude = dict(raw["scalars/latitude"].attrs)
-        profile = dict(raw["scalars/profile"].attrs)
-        uncertainty = dict(raw["scalars/uncertainty"].attrs)
-    finally:
-        raw.close()
-
-    pi.check_companions(control)
-    geodesy_path = pi.write_geodesy(control, control_path, raw_path, INPUTS_TOOL)
-
-    label = float(latitude["planetographic_deg"])
-    if traced_height is not None:
-        height = traced_height
-        height_source = "Lindal's altitude above 1 bar along the local vertical, as traced (SPEC_15)"
-        datum_note = "1 bar, Lindal's datum; refrac uses only the height above 100 mbar"
-        method = "the traced altitudes"
-    else:
-        inputs = SimpleNamespace(gravity=_read(control["gravity_file"], "gravity"),
-                                 rotation=_read(control["rotation_file"], "rotation"),
-                                 wind=_read(control["wind_file"], "wind"),
-                                 geodesy=_read(geodesy_path, "geodesy"),
-                                 thermo=SimpleNamespace(attrs={"latitude_planetographic_deg": label}))
-        manifest = SimpleNamespace(anchor_surface_Pa=float(control["geoid_anchor_surface_Pa"]),
-                                   anchor_quantity=control["geoid_anchor_quantity"],
-                                   anchor_rule=control["geoid_anchor_rule"],
-                                   convergence_m=float(control["geoid_convergence_m"]),
-                                   fixed_point_tolerance_deg=float(control["fixed_point_tolerance_deg"]),
-                                   max_iterations=int(control["max_iterations"]))
-        anchor = freeze_anchor(inputs, manifest)
-        g, r = inputs.gravity, inputs.rotation
-        constants = (float(r["angular_rate_rad_s"]), float(g["GM_m3s2"]), np.asarray(g["J"].values, dtype="float64"),
-                     np.asarray(g["degree"].values), float(g["normalization_radius_m"]))
-        composition = cio.read(control["composition_file"], "composition")
-        try:
-            height = hydrostatic_height(pressure, temperature, composition, anchor, constants)
-        finally:
-            composition.close()
-        height_source = (f"hydrostatic from 100 mbar on the traced temperature, m_bar of this profile's kind C, "
-                         f"g of Lindal's G, R and W at r0 {anchor.r0_m:.1f} m, psi {np.degrees(anchor.psi_rad):.5f} deg, "
-                         f"phi_c {np.degrees(anchor.phi_c_rad):.5f} deg, as refrac finds them (REVIEW_20_step0 ruling 1)")
-        datum_note = "the 100 mbar level"
-        method = (f"heights hydrostatic from 100 mbar at phi_c {np.degrees(anchor.phi_c_rad):.5f} deg, "
-                  f"r0 {anchor.r0_m:.1f} m")
-
-    nan = np.full(pressure.shape, np.nan)
-    sigma_T, sigma_method = profile_uncertainty(pressure, uncertainty, raw_path.parent)
-    thermo = xr.Dataset({
-        "pressure_Pa": (("level",), pressure,
-                        pi.attrs("Pa", "pressure of the source profile", "derived", value_source=profile["value_source"],
-                                 positive="down", direction="increasing")),
-        "pressure_printed_Pa": (("level",), pressure.copy(),
-                                pi.attrs("Pa", "pressure of the source profile as traced", "derived",
-                                         value_source=profile["value_source"])),
-        "pressure_uncertainty_Pa": (("level",), nan.copy(),
-                                    pi.attrs("Pa", "uncertainty on pressure", "derived", uncertainty_kind="stated",
-                                             uncertainty_method="the source states none")),
-        "temperature_K": (("level",), temperature,
-                          pi.attrs("K", "temperature of the source profile", "derived",
-                                   value_source=profile["value_source"])),
-        "temperature_uncertainty_K": (("level",), sigma_T,
-                                      pi.attrs("K", "uncertainty on temperature", "derived", uncertainty_kind="1sigma",
-                                               uncertainty_method=sigma_method)),
-        "height_m": (("level",), height,
-                     pi.attrs("m", "altitude above the datum, along the local vertical", "derived",
-                              value_source=height_source)),
-        "height_uncertainty_m": (("level",), nan.copy(),
-                                 pi.attrs("m", "uncertainty on height", "derived", uncertainty_kind="stated",
-                                          uncertainty_method="the source states none")),
-    })
-    thermo.attrs.update({
-        "title": f"{prefix} thermodynamic profile, kind T",
-        **pi.season_of(source),
-        "source": source["citation"],
-        "vertical_coordinate": "pressure_Pa",
-        "latitude_planetocentric_absent_meaning": "point",
-        "latitude_planetographic_deg": label,
-        "latitude_planetographic_deg_value_source": latitude["value_source"],
-        "latitude_definition": latitude["convention_source"],
-        "height_datum": datum_note,
-        **pi.provenance(raw_path, control_path, thermo_output),
-    })
-    cio.history_append(thermo, f"{INPUTS_TOOL}: pressure and temperature from the raw bundle table1 group; "
-                               f"{method}; uncertainties present and NaN; no composition and no geodesy in this file")
-    thermo_path = pi.write_unless_unchanged(thermo_output, thermo, "thermo", INPUTS_TOOL)
-    manifest_path = pi.write_manifest(control, thermo_path, geodesy_path, INPUTS_TOOL)
-    return thermo_path, geodesy_path, manifest_path
+    """Write kinds D and T and the reduction manifest, by the shared stage two. Returns the three paths."""
+    return pi.build_traced_inputs(control_path, section, WORDS)
 
 
 def main_raw(argv=None) -> int:
@@ -316,34 +161,6 @@ def main_inputs(argv=None) -> int:
 
 
 # ---- each profile's uncertainty (SPEC_21 section 1 item 5, REVIEW_21_step0) --------------------------------
-
-def sigma_curve(trace_csv: Path):
-    """A traced sigma_T curve, `(pressure_Pa, sigma_K)` in increasing pressure, from the rows that carry one."""
-    table = read_trace(Path(trace_csv))
-    good = np.isfinite(table["temperature_uncertainty_K"])
-    return table["pressure_Pa"][good], table["temperature_uncertainty_K"][good]
-
-
-def on_curve(pressure_Pa, curve) -> np.ndarray:
-    """The curve at `pressure_Pa`, linear in `ln p`; beyond the drawn bars, the nearest bar (REVIEW_21_step0 ruling 6)."""
-    p, s = curve
-    return np.interp(np.log(np.asarray(pressure_Pa, dtype="float64")), np.log(p), s)
-
-
-def profile_uncertainty(pressure_Pa, table: dict, directory: Path):
-    """The temperature uncertainty a scalars transcription's `[uncertainty]` table states: a traced curve times a
-    factor, and one band added in quadrature. Returns the values and the method in words."""
-    curve = sigma_curve(directory / str(table["curve"]))
-    sigma = float(table["factor"]) * on_curve(pressure_Pa, curve)
-    method = f"{table['curve_source']}, times {float(table['factor']):g} ({table['factor_source']})"
-    if "added_K" in table:
-        p = np.asarray(pressure_Pa, dtype="float64")
-        band = (p >= float(table["added_top_Pa"])) & (p <= float(table["added_bottom_Pa"]))
-        sigma = np.where(band, np.hypot(sigma, float(table["added_K"])), sigma)
-        method += (f"; {float(table['added_K']):g} K added in quadrature from {float(table['added_top_Pa']) / 100:g} to "
-                   f"{float(table['added_bottom_Pa']) / 100:g} mbar ({table['added_source']})")
-    return sigma, method + "; beyond the drawn bars, the nearest bar"
-
 
 UNCERTAINTY_TOOL = "casspian-anchor-uncertainty"
 

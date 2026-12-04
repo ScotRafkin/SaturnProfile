@@ -1,0 +1,36 @@
+# Reduction manifest for the rev125e profile (SPEC_00 section 7.1).
+# Written by casspian.tools.schinder2011.build_raw inputs. Pointers and declared choices only; every number the reduction
+# consumes is in the files named below.
+
+[profile]
+slug        = "rev125e"
+description = "Cassini Rev 125 egress, Schinder et al. 2011, Fig. 1, read"
+
+[inputs]
+thermo      = "rev125e_thermo.nc"
+composition = "rev125e_composition.nc"
+geodesy     = "rev125e_geodesy.nc"
+gravity     = "schinder2011_gravity.nc"
+rotation    = "schinder2011_rotation.nc"
+wind        = "schinder2011_wind.nc"
+
+[anchor_isobar]
+pressure_Pa = 10000
+
+[anchor_latitude]
+fixed_point_tolerance_deg = 1e-06
+max_iterations            = 20
+
+[geoid]
+anchor_surface_Pa = 10000
+anchor_quantity   = "radius_equatorial_m"
+anchor_rule       = "equatorial_radius"   # SPEC_01 v0.16: how the one constant of Eq. B3 is fixed
+convergence_m     = 1
+
+[output]
+product = "rev125e_refractivity.nc"
+
+[diagnostics]
+figures = true
+format  = "png"
+dpi     = 150

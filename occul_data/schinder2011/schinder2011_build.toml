@@ -1,0 +1,54 @@
+# CASSPIAN build control file for what the three Cassini profiles of Schinder et al. (2011) share: the paper's
+# own gravity, rotation and wind (SPEC_24 section 4). Pointers and declared choices only. Each profile's own
+# files are built from its <profile>_build.toml. No section states a prefix (SPEC_24 section 1 item 5).
+#
+# Built by casspian-gravity-file, casspian-rotation-file and casspian-wind-from-curve on this file, after the
+# raw bundle of Rev 123E, which the wind tool reads for the reference geoid's polar radius.
+
+[gravity]
+source = "../../data_static/harmonics/schinder2011.toml"
+output = "schinder2011_gravity.nc"
+epoch  = "2009-12-26"
+title  = "The Cassini navigation team's harmonic set, as used in the reduction of Schinder et al. (2011)"
+
+[rotation]
+# The paper's rate, 1.6378499e-4 rad/s, is System III's 2 pi / 38362.4 s to its last printed digit.
+source = "../../data_static/rotation/system_iii.toml"
+entry  = "system_iii"
+output = "schinder2011_rotation.nc"
+epoch  = "2009-12-26"
+title  = "System III rotation, as used in the reduction of Schinder et al. (2011)"
+
+[wind]
+# The paper's wind is Sanchez-Lavega et al. (2000), taken at one level at the cloud tops and constant on
+# cylinders, the northern profile used for both hemispheres (para. 8). The tool that exists builds the same
+# curve altitude independent, with the ring gap bridged; it cannot express constancy on cylinders or the
+# mirrored north. At 1.5 to 2.1 deg both differences are of a few m/s (SPEC_24 section 4; REPORT_24_preexecution
+# section 5). The file keeps the wind's own date.
+wind_source_kind   = "curve"
+curve_format       = "table"
+uncertainty_source = "table"
+curve_source     = "../../data_static/winds/vasavada_saturn_winds.txt"
+data_properties  = "../../data_static/winds/sanchezlavega2000.toml"
+gravity_file     = "schinder2011_gravity.nc"
+rotation_file    = "schinder2011_rotation.nc"
+raw_bundle       = "raw/rev123e_raw.nc"          # for the reference geoid polar radius
+output           = "schinder2011_wind.nc"
+title            = "Sanchez-Lavega et al. (2000) cloud top zonal wind, standing for the wind of the reduction of Schinder et al. (2011)"
+
+gap_rule     = "pchip_bridge"
+polar_rule   = "pchip_to_zero"
+ring_gap_deg = [-10.7, -2.1]
+
+latitude_grid_step_deg = 0.5
+vertical_structure     = "altitude independent"
+
+pressure_grid_Pa = [
+  1, 1.25893, 1.58489, 1.99526, 2.51189, 3.16228, 3.98107, 5.01187, 6.30957, 7.94328,
+  10, 12.5893, 15.8489, 19.9526, 25.1189, 31.6228, 39.8107, 50.1187, 63.0957, 79.4328,
+  100, 125.893, 158.489, 199.526, 251.189, 316.228, 398.107, 501.187, 630.957, 794.328,
+  1000, 1258.93, 1584.89, 1995.26, 2511.89, 3162.28, 3981.07, 5011.87, 6309.57, 7943.28,
+  10000, 12589.3, 15848.9, 19952.6, 25118.9, 31622.8, 39810.7, 50118.7, 63095.7, 79432.8,
+  100000, 125893, 158489, 199526, 251189, 316228, 398107, 501187, 630957, 794328,
+  1e+06
+]
