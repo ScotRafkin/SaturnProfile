@@ -247,3 +247,4 @@ SPEC_24 accepted by the author at v0.2 on 4 December 2026, with his seven ruling
 
 | Step | Deliverable | Status | Report | Date |
 |---|---|---|---|---|
+| 0 | pre-execution report, no code changes: the 14 items of §8 | accepted (`9e8e63a`; REVIEW_24_step0, SPEC_24 v0.3; no code under `src/` changed. No dataset outside the window; two figures not readable as planned (Fletcher's Fig. 4 by month, Guerlet's map between its nine latitudes) and ten further findings, ruled in §11a. The fit's radio and stability rows omit the wind term's change with the state, 5 to 8 times the kept term at 10 to 30 mbar from Rev 123E to Rev 125I; a boundary error treated as independent by profile understates the sd by 1 K at 0.27 mbar and 4.5 K at 0.11 mbar; with `sigma_rep` the limb rows add almost nothing above 1 mbar, without it they hold contrasts to about 2 K; no fit, forward run or section was run) | `reports/REPORT_24_preexecution.md`, `reports/REVIEW_24_step0.md` | 2026-12-04 |
