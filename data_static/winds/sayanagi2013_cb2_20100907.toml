@@ -4,6 +4,11 @@
 # Sayanagi et al. (2013), Icarus 223, 460. One-dimensional correlation of Cassini ISS CB2 image pairs
 # mapped at 0.1 deg a pixel; 7 September 2010. Latitude planetocentric in the source, planetographic in
 # the table. System III, eastward positive.
+#
+# The error, u_rms_ms: the width at half depth of the dark trough of Fig. 14b through each row's speed,
+# divided by 2.355, with the caption's navigation error of 3.8 m/s in quadrature (his suggestion, his
+# note of 4 December 2026). The figure's gray scale is taken as linear in the correlation signal; the
+# figure has no scale bar.
 
 [observation_level]
 # The paper says CB2 senses the top of the tropospheric cloud deck (p. 472) and gives no pressure; its

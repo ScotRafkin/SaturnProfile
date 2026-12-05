@@ -344,7 +344,7 @@ def main():
            f"error, FWHM / 2.355 with {SAYANAGI_NAVIGATION_MS} m/s in quadrature: median {np.median(error):.1f} m/s, "
            f"{error.min():.1f} to {error.max():.1f}; from 39.5 to 42 N: " + ", ".join(f"{v:.1f}" for v in error[near])
            + " m/s (his own estimate near 40 N: 20 to 30)\n"
-           f"the widths over Fig. 14b, for the author: {FIGURES}/step24_2_sayanagi2013_fig14b_widths.png")
+           f"the widths over Fig. 14b, for the author: {FIGURES}/step24_3_sayanagi2013_fig14b_widths.png")
 
     # ---- figures: absolute profiles first, then the differences ------------------------------------
     fig, axes = plt.subplots(2, 3, figsize=(13, 10), sharey=True)

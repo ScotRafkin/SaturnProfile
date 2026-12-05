@@ -1,9 +1,9 @@
 # SPEC 24. The first Cassini epoch: the equinox before the storm
 
-Version 0.8, 4 December 2026. Author of record: S. Rafkin. **Status: accepted by the author at v0.2
+Version 0.9, 5 December 2026. Author of record: S. Rafkin. **Status: accepted by the author at v0.2
 with his rulings (§11). Step 0 accepted (REVIEW_24_step0) and ruled (§11a); Step 1 accepted
 (REVIEW_24_step1); Step 2 stopped and ruled (§11b, REVIEW_24_step2_stop), resumed, reviewed and ruled (§11e,
-REVIEW_24_step2; §11f, REVIEW_24_step2c), and accepted. §11a, §11b, §11e and §11f govern any older wording below.** §11c adds one sizing to Step 3; §11d replaces the cloud winds' table and
+REVIEW_24_step2; §11f, REVIEW_24_step2c), and accepted. §11a, §11b, §11e, §11f and §11g govern any older wording below.** §11c adds one sizing to Step 3; §11d replaces the cloud winds' table and
 error on the source's reply.
 Depends on SPEC_23 and SPEC_R2 (closed at v1.0); `docs/CASSPIAN_Cassini_Epoch_Brief_2026-12-03.md`,
 `docs/CASSPIAN_Cassini_Survey_2026-12-03.md` and `docs/CASSPIAN_Cassini_Figure_Inventory_2026-12-04.md`.
@@ -656,6 +656,23 @@ On REPORT_24_step2c and REVIEW_24_step2c. **Step 2 accepted, 8 of 8.**
    oscillation (Schinder et al. 2011). The absolute level of both epochs rests on the nominal
    helium (§11b item 2).
 
+## 11g. Sayanagi's widths read from the drawing (author, 5 December)
+
+On REPORT_24_widths, REVIEW_24_widths_stop, REPORT_24_widths_b and REVIEW_24_widths.
+
+1. **A vector map is read from its fills, never from a rendered page.** The general rule of §11f
+   item 3, applied to the rendered page, read a tick of the frame as a trough at 69.5 N (error
+   3.9 m/s, the navigation error alone). The values along a row are now the fills of the map's
+   painted cells, read by the general tool `tools/figures/vectormap.py`; strokes (frame, ticks) are
+   never read. The gray is the fill's own black, so the linear scale of §11f item 3 is the drawing's
+   number. A general rule of §3 for any source drawn the same way.
+2. **A row is read on its own line,** the exact reading of the drawing; no average across lines.
+3. **No row where the row's line is not painted across the panel** (15.0 and 70.0 N). The
+   tolerance, one page unit, is a constant in code with its basis, not a key.
+4. **Result:** 89 rows; error median 14.2 m/s, 8.0 to 39.4; both sides at half depth on 83 rows, one
+   side on 6. Near 40 N the errors stay at 34 to 39 m/s, above Sayanagi's 20 to 30, where the
+   drawing shows one wide trough; kept as the rule gives them.
+
 ## 12. Revision history
 
 - v0.1, 4 December 2026: first draft.
@@ -677,3 +694,5 @@ On REPORT_24_step2c and REVIEW_24_step2c. **Step 2 accepted, 8 of 8.**
 - v0.8, 4 December 2026: Step 2 accepted and ruled (§11f): the traced top temperature held; the
   boundary attributes on kind T; Sayanagi's widths by one general rule for every row; the
   Cassini against Voyager comparison recorded.
+- v0.9, 5 December 2026: §11g, Sayanagi's widths read from the figure's vector fills after a frame
+  tick was read as a trough; one line per row; rows only where the line is painted across.
