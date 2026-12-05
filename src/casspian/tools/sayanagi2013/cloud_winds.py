@@ -1,5 +1,8 @@
 """The cloud-tracked zonal wind of 7 September 2010: Sayanagi et al. (2013) Fig. 15a, read. SPEC_24 Step 1.
 
+**Step 1's record, not an observation.** The source's own table, read by `cloud_table.py`, replaces this tracing
+(SPEC_24 section 11d); the two agree to a median of 0.02 m/s over 15 to 70 N.
+
 **Sayanagi, K. M., et al. 2013, Icarus 223, 460**, page 14 of the PDF. Fig. 15a: zonal wind against planetocentric
 latitude, 15 N to 70 N, from Cassini ISS CB2 images of 7 September 2010 (the dotted curve), with three other
 dates and Voyager's. System III, eastward positive, latitudes on a 60268 by 54364 km ellipsoid (p. 461).
@@ -117,6 +120,8 @@ def write(reading: Reading) -> list:
     spans = textwrap.wrap("(planetocentric, deg N: " + ", ".join(
         f"{south:.1f} to {north:.1f}" for south, north in reading.bridges) + ").", 100)
     comments = [
+        "NOT AN OBSERVATION: Step 1's record only. The source's own table, sayanagi2013_cb2_20100907.csv, written",
+        "by cloud_table.py, replaces this tracing (SPEC_24 section 11d).",
         "Cloud-tracked zonal wind of 7 September 2010 (Ls 13.3), Cassini ISS CB2, Sayanagi et al. (2013),",
         "Icarus 223, 460, Fig. 15a (the dotted curve), read from the figure's drawing commands by",
         "src/casspian/tools/sayanagi2013/cloud_winds.py (SPEC_24 Step 1). System III, eastward positive.",

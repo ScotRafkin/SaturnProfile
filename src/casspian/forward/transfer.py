@@ -47,6 +47,7 @@ from casspian.forward import propagate as fprop
 from casspian.lib import geoid
 from casspian.lib.gravity import validated_degrees
 from casspian.lib import control as ctl
+from casspian.lib.constants import BOLTZMANN_CONSTANT
 from casspian.lib import io as cio
 from casspian.lib import kernel as lk
 from casspian.lib import mesh as lm
@@ -132,12 +133,39 @@ def boundary_pressure(anchors) -> float:
                      for a in anchors))
 
 
+def boundary_pressure_from_temperature(anchors, inputs) -> float:
+    """`p_b` for `p_b_rule = "source_boundary_temperature"` (SPEC_24, REVIEW_24_step2 section 3.1).
+
+    The highest anchor's source started its inversion from an assumed temperature, which its kind T
+    states. Under the run's composition that temperature and the source's pressure at the top level
+    cannot both be kept, and the temperature is what the source assumed: the anchor's temperature at
+    its top level is held, and `p_b = k_B T N / R_bar` there (Eq. B6), with `R_bar` the run's.
+    Refused for an anchor whose kind T states no temperature boundary.
+    """
+    anchor = min(anchors, key=lambda a: float(np.asarray(a.label_pressure_Pa, dtype="float64").min()))
+    thermo = anchor.tree["inputs/thermo"].to_dataset(inherit=False)
+    if "boundary_temperature_K" not in thermo.attrs:
+        raise ctl.ControlFileError(
+            f"p_b_rule = 'source_boundary_temperature': the anchor {anchor.slug} states no temperature "
+            "boundary in its kind T; its rule is 'anchor_profile_top'.")
+    labels = np.asarray(anchor.label_pressure_Pa, dtype="float64")
+    top = int(np.argmin(labels))
+    pressure = np.asarray(thermo["pressure_Pa"].values, dtype="float64")
+    temperature = float(np.asarray(thermo["temperature_K"].values, dtype="float64")[int(np.argmin(pressure))])
+    R_bar, _ = fp.mean_properties_on_labels(inputs.composition, anchor.latitude_planetocentric_deg, labels[top:top + 1])
+    return float(BOLTZMANN_CONSTANT * temperature * np.exp(float(np.asarray(anchor.ln_N)[top])) / R_bar[0])
+
+
 def place(anchor, inputs, field, p_b, label_pressure_Pa=None) -> Placement:
     """Produce one anchor at its own latitude under the run's wind along its column.
 
     `field` is the run's `lib.windfield.WindField`; the wind on the column is
     `wind_at(phi_i, p_k)` with `p_k` the labels supplied, the anchor's tabulated pressures on
     the first pass of the outer loop and its produced pressures after (Step 1 deliverable 3).
+
+    The run's composition is read onto the anchor's own labels, its tabulated pressures, by the
+    rule the target uses (SPEC_24 section 11b item 1), so a run may name a composition that is not
+    on its anchor's levels. Where the file is on those levels the read returns its values.
     """
     labels = (np.asarray(anchor.label_pressure_Pa, dtype="float64")
               if label_pressure_Pa is None else
@@ -145,7 +173,8 @@ def place(anchor, inputs, field, p_b, label_pressure_Pa=None) -> Placement:
     phi = float(np.radians(anchor.latitude_planetocentric_deg))
     u_column = np.asarray(field.wind_at(np.full(labels.shape, phi), labels), dtype="float64")
     production = fp.produce(fp.profile_from_anchor(anchor.tree), inputs,
-                            anchor.gauge_level_index, float(p_b), u_column=u_column)
+                            anchor.gauge_level_index, float(p_b), u_column=u_column,
+                            label_pressure_Pa=anchor.label_pressure_Pa)
     return Placement(
         slug=anchor.slug,
         latitude_rad=phi,
@@ -1255,7 +1284,12 @@ def run(namelist_path) -> TransferResult:
     anchors = tuple(fprop.propagate(a, namelist.solar_longitude_deg) for a in inputs.anchors)
     gauge_latitude_rad = fe.gauge_latitude(anchors)
     target_latitude_rad = math.radians(float(namelist.target_latitude_deg))
-    p_b = (boundary_pressure(anchors) if namelist.p_b_Pa is None else float(namelist.p_b_Pa))
+    if namelist.p_b_Pa is not None:
+        p_b = float(namelist.p_b_Pa)
+    elif namelist.p_b_rule == "source_boundary_temperature":
+        p_b = boundary_pressure_from_temperature(anchors, inputs)
+    else:
+        p_b = boundary_pressure(anchors)
     field = wf.WindField(inputs.wind, vertical=namelist.wind_vertical_reading)
     loop = namelist.numerics["outer_loop"]
 

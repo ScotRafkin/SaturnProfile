@@ -38,9 +38,12 @@ SECTIONS = (
     ("shear", shear.build),
 )
 
+#: A run that names the model's composition file builds none of its own (SPEC_24 section 11b item 1).
+OPTIONAL = ("composition",)
+
 
 def build(control_path) -> list[Path]:
-    """Run the five sections of a run's build file. Returns the paths written, in order."""
+    """Run the sections of a run's build file. Returns the paths written, in order."""
     path = Path(control_path).resolve()
     if not path.exists():
         raise ControlFileError(f"{path}: build control file does not exist")
@@ -54,13 +57,14 @@ def build(control_path) -> list[Path]:
             f"{names} (SPEC_03 Step 3 deliverable 1)."
         )
     unknown = sorted(set(document) - set(names))
-    missing = [name for name in names if name not in document]
+    missing = [name for name in names if name not in document and name not in OPTIONAL]
     if unknown or missing:
         raise ControlFileError(
             f"{path}: a run's build file carries exactly the sections {names}; unknown "
             f"{unknown or 'none'}, missing {missing or 'none'}."
         )
     run_directory = path.parent
+    names = [name for name in names if name in document]
     for name in names:
         table = document[name]
         output = (run_directory / str(table.get("output", ""))).resolve()
@@ -71,7 +75,7 @@ def build(control_path) -> list[Path]:
             )
 
     (run_directory / "inputs").mkdir(parents=True, exist_ok=True)
-    return [builder(path, name) for name, builder in SECTIONS]
+    return [builder(path, name) for name, builder in SECTIONS if name in names]
 
 
 def main(argv=None) -> int:

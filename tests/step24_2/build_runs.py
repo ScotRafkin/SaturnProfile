@@ -4,20 +4,25 @@ For each profile of `occul_data/schinder2011/` (Rev 123E, Rev 125I, Rev 125E):
 
 * `<profile>_closure`: closure mode at its own latitude under forward inputs that match the paper's assumptions
   (its harmonics, System III, the Sanchez-Lavega cloud wind with no shear, its mixture and refractivities).
-* `_gravity_null` and `_gravity_iess`: the same with the model's gravity, as each of the two harmonic sets.
-* `_own`: the paper's assumptions as a transfer to the profile's own latitude, the control of transfer mode.
+* `_gravity_null` and `_gravity_iess`: the same with the model's gravity (Null et al. 1981) and, for size, the
+  harmonics of Iess et al. (2019).
+* Transfers to the profile's own latitude, the form a run under the model's composition takes, since closure mode
+  keeps its composition on the anchor's levels: `_own` (the paper's assumptions, the control), `_own_gravity` (the
+  model's gravity), `_composition` (the model's composition) and `_model` (both).
 
-And the transfers from the reference, Rev 123E, to the other two latitudes under the cloud wind with no shear:
-`rev123e_to_rev125i` and `rev123e_to_rev125e` (Null et al. 1981 harmonics, as `voyager_fit_4`'s base run) and the
-same two with `_iess` (Iess et al. 2019, the set SPEC_24 section 4 names).
+The base and target runs, from the reference Rev 123E under the cloud wind with no shear, the model's composition
+and gravity: `cassini_base` to Rev 125I's latitude, the base run of the fit as `lindal_iris_v_sl_ii_110` is
+`voyager_fit_4`'s, and `cassini_base_125e` to Rev 125E's. And the transfers of the first report, under the paper's
+composition: `rev123e_to_rev125i`, `rev123e_to_rev125e` and the same with `_iess`.
 
-**Every run here carries the paper's composition.** The model's composition (94 percent hydrogen, 6 percent
-helium, the set `lindal1985`) cannot be built for these anchors with the tools as they are: the composition tool
-refuses a split that differs from the one the anchor's raw bundle transcribes, and the forward model reads the
-run's composition on the anchor's own levels, so a composition built from Lindal's bundle is refused too
-(REPORT_24_step2 section 5).
+The model's composition is one file, `data_static/composition/model_composition.nc` (SPEC_24 section 11b item 1);
+a run that uses it names it in its namelist and has no `[composition]` section in its build file.
 
 The run files carry the reference sounding's own date and solar longitude (SPEC_24 section 11a item H).
+
+A run under the model's composition holds the source's boundary temperature at the top level
+(`p_b_rule = "source_boundary_temperature"`, REVIEW_24_step2 section 3.1); the others hold the profile's top
+pressure.
 
 Run from the repository root: `python tests/step24_2/build_runs.py [workers] [run names]`. Runs that already have
 a product are left alone.
@@ -48,6 +53,8 @@ GRID = """pressure_grid_Pa = [
   1e+06
 ]"""
 H2_PAPER = 1 / 1.11
+#: The model's composition, one file for every run (SPEC_24 section 11b item 1), as a run's namelist names it.
+MODEL_COMPOSITION = "../../data_static/composition/model_composition.nc"
 
 
 def latitude(profile) -> float:
@@ -61,9 +68,13 @@ def top_and_bottom(profile):
     return float(p.min()), float(p.max())
 
 
-def build_file(run, anchor, date, gravity, purpose) -> str:
+def build_file(run, anchor, date, gravity, purpose, model_composition=False) -> str:
     source, gravity_title = gravity
-    composition = f'''# The paper's mixture and refractivities.
+    if model_composition:
+        composition = "# No [composition]: the run names the model's composition file, data_static/composition/model_composition.nc."
+    else:
+        composition = f'''[composition]
+# The paper's mixture and refractivities.
 raw_bundle     = "../../occul_data/schinder2011/raw/{anchor}_raw.nc"
 species_master = "../../data_static/species_master.toml"
 species_set    = "schinder2011"
@@ -71,7 +82,10 @@ output         = "inputs/{run}_composition.nc"
 title          = "Schinder et al. (2011) composition, He/H2 = 0.11 by number, as assumed by the {run} run"
 
 h2_fraction_of_remainder = {H2_PAPER!r}
-he_fraction_of_remainder = {1 - H2_PAPER!r}'''
+he_fraction_of_remainder = {1 - H2_PAPER!r}
+
+vertical_coordinate = "pressure_Pa"
+latitude_grid_deg   = [-90.0, 90.0, 1.0]'''
     return f'''# CASSPIAN build control file for the forward run {run} (SPEC_24 Step 2). Pointers and declared choices
 # only. {purpose}
 # Written by tests/step24_2/build_runs.py. No section states a prefix (SPEC_24 section 1 item 5).
@@ -117,15 +131,12 @@ source = "inputs/{run}_wind_source.nc"
 output = "inputs/{run}_wind.nc"
 case   = "identity"
 
-[composition]
 {composition}
-
-vertical_coordinate = "pressure_Pa"
-latitude_grid_deg   = [-90.0, 90.0, 1.0]
 '''
 
 
-def namelist(run, anchor, date, ls, description, target=None, datum=None) -> str:
+def namelist(run, anchor, date, ls, description, target=None, datum=None, model_composition=False) -> str:
+    composition = MODEL_COMPOSITION if model_composition else f"inputs/{run}_composition.nc"
     head = f'''# CASSPIAN run namelist (SPEC_00 section 7.2), written by tests/step24_2/build_runs.py (SPEC_24 Step 2).
 # Inputs built by: casspian-run-inputs forward/{run}/{run}_build.toml
 
@@ -143,13 +154,13 @@ weight = 1.0
 measurement_uncertainty_scale = 1.0
 
 [inputs]
-composition = "inputs/{run}_composition.nc"
+composition = "{composition}"
 gravity     = "inputs/{run}_gravity.nc"
 rotation    = "inputs/{run}_rotation.nc"
 wind        = "inputs/{run}_wind.nc"
 
 [hydrostatic_boundary]
-p_b_rule     = "anchor_profile_top"
+p_b_rule     = "{'source_boundary_temperature' if model_composition else 'anchor_profile_top'}"
 
 [isobars]
 gauge_isobar_Pa = 1.0e4
@@ -209,30 +220,39 @@ def plan() -> dict:
     """`{run: (build file text, namelist text)}` for every run of the step."""
     out = {}
     for profile, (date, ls) in PROFILES.items():
-        # (gravity, transfer to the profile's own latitude, words)
+        # (gravity, the model's composition, transfer to the profile's own latitude, words)
         cases = {
-            "closure": (PAPER_GRAVITY, False, "the paper's own assumptions"),
-            "gravity_null": (MODEL_GRAVITY["null"], False, "the paper's composition, the model's gravity as Null et al. (1981)"),
-            "gravity_iess": (MODEL_GRAVITY["iess"], False, "the paper's composition, the model's gravity as Iess et al. (2019)"),
-            "own": (PAPER_GRAVITY, True, "the paper's own assumptions, as a transfer to its own latitude"),
+            "closure": (PAPER_GRAVITY, False, False, "the paper's own assumptions"),
+            "gravity_null": (MODEL_GRAVITY["null"], False, False, "the paper's composition, the model's gravity (Null et al. 1981)"),
+            "gravity_iess": (MODEL_GRAVITY["iess"], False, False, "the paper's composition, the harmonics of Iess et al. (2019), for size"),
+            "own": (PAPER_GRAVITY, False, True, "the paper's own assumptions, as a transfer to its own latitude"),
+            "own_gravity": (MODEL_GRAVITY["null"], False, True, "the paper's composition, the model's gravity, as a transfer to its own latitude"),
+            "composition": (PAPER_GRAVITY, True, True, "the model's composition, the paper's gravity, as a transfer to its own latitude"),
+            "model": (MODEL_GRAVITY["null"], True, True, "the model's composition and gravity, as a transfer to its own latitude"),
         }
         _, bottom = top_and_bottom(profile)
-        for case, (gravity, transfer, words) in cases.items():
+        for case, (gravity, model, transfer, words) in cases.items():
             run = f"{profile}_{case}"
             extra = dict(target=latitude(profile), datum=1.0e5 if bottom >= 1.0e5 else 1.0e4) if transfer else {}
-            out[run] = (build_file(run, profile, date, gravity,
-                                   f"The {profile} anchor at its own latitude under {words}."),
-                        namelist(run, profile, date, ls, f"The {profile} anchor at its own latitude under {words}", **extra))
+            out[run] = (build_file(run, profile, date, gravity, f"The {profile} anchor at its own latitude under {words}.", model),
+                        namelist(run, profile, date, ls, f"The {profile} anchor at its own latitude under {words}",
+                                 model_composition=model, **extra))
     date, ls = PROFILES[REFERENCE]
     _, bottom = top_and_bottom(REFERENCE)
+    for target, run in (("rev125i", "cassini_base"), ("rev125e", "cassini_base_125e")):
+        words = (f"The {REFERENCE} refractivity transferred to the latitude of {target} under the Sanchez-Lavega cloud "
+                 f"wind with no shear, the model's composition and gravity")
+        out[run] = (build_file(run, REFERENCE, date, MODEL_GRAVITY["null"],
+                               words + ". The run files carry the reference sounding's own date and solar "
+                               "longitude; the fit's epoch is the window (SPEC_24 section 11a item H).", True),
+                    namelist(run, REFERENCE, date, ls, words, target=latitude(target),
+                             datum=1.0e5 if bottom >= 1.0e5 else 1.0e4, model_composition=True))
     for key, tag in (("null", ""), ("iess", "_iess")):
         for target in ("rev125i", "rev125e"):
             run = f"{REFERENCE}_to_{target}{tag}"
             words = (f"The {REFERENCE} refractivity transferred to the latitude of {target} under the Sanchez-Lavega cloud "
                      f"wind with no shear, the paper's composition and {MODEL_GRAVITY[key][1]}")
-            out[run] = (build_file(run, REFERENCE, date, MODEL_GRAVITY[key],
-                                   words + ". The run files carry the reference sounding's own date and solar "
-                                   "longitude; the fit's epoch is the window (SPEC_24 section 11a item H)."),
+            out[run] = (build_file(run, REFERENCE, date, MODEL_GRAVITY[key], words + "."),
                         namelist(run, REFERENCE, date, ls, words, target=latitude(target),
                                  datum=1.0e5 if bottom >= 1.0e5 else 1.0e4))
     return out

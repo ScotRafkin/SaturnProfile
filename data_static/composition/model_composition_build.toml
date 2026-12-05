@@ -1,0 +1,26 @@
+# CASSPIAN build control file for the model's composition (SPEC_24 section 11b item 1). Pointers and declared
+# choices only.
+# The one composition of the model, independent of any source's: voyager_fit_4's (its base run's [composition]
+# section, unchanged), as a file any run can name whatever its anchor. Built from Lindal's bundle, so it holds
+# his 66 levels and his ammonia as his own files do, with one level added at each end to span 0.01 mbar to 2 bar.
+# Above his highest level the split is the same and ammonia is zero, as his rule assigns; below his deepest,
+# ammonia follows his rule's linear extrapolation in pressure, as his own deepest level does.
+# The nominal helium fraction is for the specification that brings the Monte Carlo (SPEC_24 section 11b item 2).
+# Built by: casspian-composition-lindal data_static/composition/model_composition_build.toml
+
+[composition]
+raw_bundle     = "../../occul_data/lindal/raw/lindal_raw.nc"
+species_master = "../species_master.toml"
+species_set    = "lindal1985"
+output         = "model_composition.nc"
+title          = "The model's composition: Lindal et al. (1985), 94 percent H2 with He and NH3, from 0.01 mbar to 2 bar"
+
+h2_fraction_of_remainder = 0.94
+he_fraction_of_remainder = 0.06
+
+nh3_fill_rule = "linear in pressure through the tabulated Table I values, extrapolated beyond them by scipy.interpolate.interp1d(fill_value='extrapolate'), then clamped at zero; ammonia is assigned first and the remainder is split by the two shares above"
+vertical_coordinate = "pressure_Pa"
+latitude_grid_deg   = [-90.0, 90.0, 1.0]
+
+# Added to the bundle's own levels: the two ends of the span.
+added_levels_Pa = [1.0, 2.0e5]

@@ -48,6 +48,10 @@ SECTION_KEYS = {
     "h2_fraction_of_remainder": True,
     "he_fraction_of_remainder": True,
     "nh3_fill_rule": False,     # required when the raw table carries an ammonia column
+    # SPEC_24 section 11b item 1: pressures added to the raw bundle's own levels, so that one file
+    # spans every anchor. The file's levels are the union; values at the added levels come from the
+    # same rules (the split uniform, an ammonia column filled by the declared rule).
+    "added_levels_Pa": False,
     "vertical_coordinate": True,
     # SPEC_04 Step 0 deliverable 2, decision O: `[south, north, step]` in planetocentric
     # degrees, required. Kind C is one structure, a field on (level, latitude), and the
@@ -130,6 +134,15 @@ def build(control_path, section: str = "composition") -> Path:
         raw_hash = cio.input_hash_entry(Path(control["raw_bundle"]), output)
     finally:
         raw.close()
+
+    added = np.asarray(control.get("added_levels_Pa", []), dtype="float64")
+    if added.size:
+        levels = np.union1d(pressure, added)
+        if nh3_raw is not None:
+            carried = np.full(levels.shape, np.nan)
+            carried[np.searchsorted(levels, pressure)] = nh3_raw
+            nh3_raw = carried
+        pressure = levels
 
     if abs(h2_share - source_h2) > 1e-12:
         raise ControlFileError(

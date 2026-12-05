@@ -1,5 +1,5 @@
 # CASSPIAN build control file for the forward run rev123e_to_rev125e_iess (SPEC_24 Step 2). Pointers and declared choices
-# only. The rev123e refractivity transferred to the latitude of rev125e under the Sanchez-Lavega cloud wind with no shear, the paper's composition and Iess et al. (2019) harmonic set. The run files carry the reference sounding's own date and solar longitude; the fit's epoch is the window (SPEC_24 section 11a item H).
+# only. The rev123e refractivity transferred to the latitude of rev125e under the Sanchez-Lavega cloud wind with no shear, the paper's composition and Iess et al. (2019) harmonic set.
 # Written by tests/step24_2/build_runs.py. No section states a prefix (SPEC_24 section 1 item 5).
 # Built by: casspian-run-inputs forward/rev123e_to_rev125e_iess/rev123e_to_rev125e_iess_build.toml
 

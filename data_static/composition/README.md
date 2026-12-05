@@ -1,0 +1,1 @@
+`model_composition.nc` is built, not transcribed: `casspian-composition-lindal data_static/composition/model_composition_build.toml` makes it from Lindal's raw bundle (SPEC_24 section 11b); do not edit it by hand.

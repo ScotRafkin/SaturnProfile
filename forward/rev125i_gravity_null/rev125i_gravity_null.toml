@@ -3,7 +3,7 @@
 
 [run]
 name        = "rev125i_gravity_null"
-description = "The rev125i anchor at its own latitude under the paper's composition, the model's gravity as Null et al. (1981)"
+description = "The rev125i anchor at its own latitude under the paper's composition, the model's gravity (Null et al. 1981)"
 mode        = "closure"
 solar_longitude_deg = 5.8
 date        = "2010-01-27"

@@ -1,0 +1,71 @@
+# CASSPIAN run namelist (SPEC_00 section 7.2), written by tests/step24_2/build_runs.py (SPEC_24 Step 2).
+# Inputs built by: casspian-run-inputs forward/rev125i_model/rev125i_model_build.toml
+
+[run]
+name        = "rev125i_model"
+description = "The rev125i anchor at its own latitude under the model's composition and gravity, as a transfer to its own latitude"
+mode        = "transfer"
+solar_longitude_deg = 5.8
+date        = "2010-01-27"
+
+[[anchors]]
+slug   = "rev125i"
+path   = "../../occul_data/schinder2011/rev125i_refractivity.nc"
+weight = 1.0
+measurement_uncertainty_scale = 1.0
+
+[inputs]
+composition = "../../data_static/composition/model_composition.nc"
+gravity     = "inputs/rev125i_model_gravity.nc"
+rotation    = "inputs/rev125i_model_rotation.nc"
+wind        = "inputs/rev125i_model_wind.nc"
+
+[hydrostatic_boundary]
+p_b_rule     = "source_boundary_temperature"
+
+[isobars]
+gauge_isobar_Pa = 1.0e4
+datum_isobar_Pa = 1.0e+04
+
+[wind]
+vertical_reading = "spline"
+
+[target]
+latitude_planetocentric_deg = -1.5000000694068198
+
+[grid]
+geopotential_spacing_m2s2 = 5.0e4
+latitude_spacing_deg      = 0.05
+
+[numerics.reference_surface]
+scheme = "rk4"
+
+[numerics.shear_integral]
+scheme = "trapezoid"
+
+[numerics.isobar_tracing]
+scheme = "rk4"
+
+[numerics.transfer]
+scheme = "trapezoid"
+
+[numerics.altitude]
+scheme = "trapezoid"
+
+[numerics.outer_loop]
+relative_tolerance_ln_p = 1.0e-8
+max_iterations          = 50
+
+[estimation]
+gauge_latitude_rule                = "weighted_centroid"
+kernel_uncertainty_per_rad         = 0.02
+model_error_correlation_length_deg = 0.0
+
+[output]
+directory = "output"
+product   = "rev125i_model_profile.nc"
+
+[diagnostics]
+figures = true
+format  = "png"
+dpi     = 150

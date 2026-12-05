@@ -1,9 +1,10 @@
 # SPEC 24. The first Cassini epoch: the equinox before the storm
 
-Version 0.5, 4 December 2026. Author of record: S. Rafkin. **Status: accepted by the author at v0.2
+Version 0.8, 4 December 2026. Author of record: S. Rafkin. **Status: accepted by the author at v0.2
 with his rulings (§11). Step 0 accepted (REVIEW_24_step0) and ruled (§11a); Step 1 accepted
-(REVIEW_24_step1); Step 2 stopped and ruled (§11b, REVIEW_24_step2_stop). §11a and §11b govern any
-older wording below.** §11c adds one sizing to Step 3.
+(REVIEW_24_step1); Step 2 stopped and ruled (§11b, REVIEW_24_step2_stop), resumed, reviewed and ruled (§11e,
+REVIEW_24_step2; §11f, REVIEW_24_step2c), and accepted. §11a, §11b, §11e and §11f govern any older wording below.** §11c adds one sizing to Step 3; §11d replaces the cloud winds' table and
+error on the source's reply.
 Depends on SPEC_23 and SPEC_R2 (closed at v1.0); `docs/CASSPIAN_Cassini_Epoch_Brief_2026-12-03.md`,
 `docs/CASSPIAN_Cassini_Survey_2026-12-03.md` and `docs/CASSPIAN_Cassini_Figure_Inventory_2026-12-04.md`.
 
@@ -33,7 +34,7 @@ These are properties of the published data, not of the method. Each goes beside 
    equator is carried there by the temperature gradients, through the latitudes where balance is
    weakest. Nine unpublished soundings in the window would remove this limit (the letter to Flasar
    and Schinder).
-2. **There is no cloud wind south of 20 N or at the equator in the window.** The equatorial and
+2. **There is no cloud wind south of 15 N or north of 70 N in the window,** the equator included. The equatorial and
    southern winds rest on the temperatures and the prior. SPEC_23 note 5 applies in full: the
    equatorial wind aloft is weakly determined.
 3. **The southern stratosphere above 2 mbar has no data in the window.**
@@ -90,7 +91,7 @@ confirms each against the paper.
 | T at 110 and 330 mbar, monthly | Fletcher et al. 2016, Fig. 4, the window's months by color | temperature rows | September 2009 to November 2010 | vector | stated, 0.5 to 1.0 K | planetographic |
 | equatorial stratosphere, 20 to 0.01 hPa, 20 S to 20 N | Guerlet et al. 2018, Fig. 3, the February 2010 map | temperature rows on isobars, from the contours | 13 Feb 2010 (6.3) | vector contours | from the text | Step 0 |
 | northern stratosphere at 10, 1, 0.1, 0.01 hPa, 25 N to 80 N | Sylvestre et al. 2015, Fig. 7 | temperature rows | 23 Sep 2010 (13.8) | raster, traced | Table 2, text | Step 0 |
-| CB2 cloud wind, 20 N to 70 N | Sayanagi et al. 2013, Fig. 15a, the dotted curve | wind at a level | 7 Sep 2010 (13.3) | vector | 2 to 4 m/s, in the text at one latitude | planetocentric |
+| CB2 cloud wind, 15 N to 70 N | Sayanagi et al. 2013: his own table (§11d), the profile of Fig. 15a | wind at a level | 7 Sep 2010 (13.3) | vector | per row from the width of his Fig. 14b signal, with 3.8 m/s navigation (§11d) | planetocentric |
 
 **No observation twice.**
 - Sinclair et al. (2013) Fig. 3 is the same 2.1 mbar data as Sinclair et al. (2014) Fig. 8. The later
@@ -558,6 +559,103 @@ helium sensitivities quantified in Fletcher et al. (2007), and the author notes 
 building as the more accurate comparison even where small, since its size depends on the data and
 the composition in use.
 
+## 11d. Sayanagi's own table (author, 4 December)
+
+K. M. Sayanagi replied (4 December; his note and file in `docs/Cassini Epoch/Kunio Response/`). His
+file `u_maxcorr_prof-vs-lat_1662cb2cl2.dat.pac` is the 7 September 2010 CB2 profile: two columns,
+planetocentric latitude and eastward wind, every 0.1 deg from 81.7 S to 86.9 N, 1237 rows. Over
+15 to 70 N it equals the traced curve to a median of 0.02 m/s (largest 0.38 m/s); its 91 gaps are
+where the drawn curve bridged. From his note: no smoothing, but the lat-lon maps are oversampled, so
+neighboring rows are not independent and the effective resolution is not known; System III
+(Omega = 1.638e-4 s-1, Seidelmann et al. 2007), planetocentric; no pressure of his own for CB2;
+the equator was not measured (the tracking was not tuned for winds above 400 m/s) and the southern
+hemisphere was poorly viewed in 2010. Replaces §11 item 4 and the Sayanagi lines of §11a.
+
+1. **The table replaces the traced curve.** His values, read every 0.5 deg as before (the
+   oversampling he describes is the reason), with no row where his file has a gap. No observation
+   twice: the tracing is kept only as Step 1's record.
+2. **Latitudes 15 to 70 N,** the range he published (Fig. 15a). The rest of the file is not used:
+   the equatorial and southern values are not measurements by his account, and north of 70 N he
+   confirmed in a second note (4 December, same folder) that the data are not usable, and he points
+   to Antuñano et al. (2015) for that region, outside this window.
+3. **The error per row: the width of the correlation signal in his Fig. 14b** (7 September 2010), as
+   he suggests. The figure is drawn as vector gray cells. At each row's latitude: the correlation
+   against shift speed, the row's median taken as background; one sigma is the full width at half
+   depth of the trough through the table's speed, divided by 2.355; his stated navigation error,
+   3.8 m/s for this date (Fig. 14 caption, which also says the correlation spread is the larger), is
+   added in quadrature. Where no half-depth width can be found inside the panel, no row. The rule is
+   in the source's ingest with its basis; the widths are reported by latitude.
+   - His own estimate of a point's error, 20 to 30 m/s near 40 N, is the check on the widths read
+     there.
+   - The 4 m/s of §11 item 4 is withdrawn on the source's word: the caption's 3.8 m/s is the
+     navigation error only.
+4. **Level and frame unchanged:** 350 to 500 mbar (Garcia-Melendo et al. 2011); System III,
+   planetocentric.
+5. **When:** a Step 1 addendum, made before Step 3 and reported with it. It does not hold Step 2.
+   Acceptance: the table's rows against the source file, equal in value; the widths drawn over
+   Fig. 14b for the author; the count of rows, of rows dropped for no width, and the error's
+   median and range.
+
+## 11e. Ruled by the author on the resumed Step 2, 4 December
+
+On REPORT_24_step2b and REVIEW_24_step2. Checks 1, 2, 4, 6 and 7 accepted as reported.
+
+1. **Check 3 restated,** as the coding agent declared: the change from the paper's composition to
+   the model's is compared **at the same level** (the same refractivity), not at the same pressure.
+   Pass: at 100 mbar and deeper, within 0.05 of the molar-mass arithmetic, -3.511 percent. §0b's
+   statement is at the same level; at the same pressure the 6.5 percent shift of the levels mixes in
+   the profile's own lapse rate. Replaces the wording of Step 2 check 3.
+2. **The upper boundary keeps the source's assumption.** The source assumed a temperature, T_b at
+   p_b (§4). Under the model's composition the redo holds **T_b at the top level,** and the pressure
+   there follows from the model's density. Holding the source's pressure instead would replace the
+   source's 150 K by about 155 K, which no one assumed, a bias near 1.8 K at 0.27 mbar. A new value
+   of `p_b_rule` for this, used only where the scalars file states a temperature boundary;
+   profiles that state none (Lindal's, Kliore's) keep their rule and stay equal. Checks 1, 3, 5 and
+   6 are made again. §4's boundary error is unchanged.
+3. **`[composition]` is optional in a run's build file;** absent, the run reads the shared model
+   composition file. Documented in `docs/CONTROL_FILES.md` at the spec's close, with
+   `added_levels_Pa` and `layer_thickness_ln_p`.
+4. **The model composition file stays in `data_static/composition/`** with its build file, and one
+   line in the folder's README saying it is built, not transcribed, and how.
+5. **Report only, before Step 2 is committed:**
+   - the pressure identity (6.3e-3 K under the model's composition against 1e-8 K under the paper's):
+     one run with ammonia held constant, or the composition read at the run's own pressures, to show
+     whether reading at the anchor's tabulated pressures is the cause. No code change unless it is
+     not;
+   - the stability margin near 1 bar (-0.038, Rev 123E's own): which heat capacity defines `kappa`,
+     and Rev 123E's traced points and bars from 0.9 to 1.38 bar against the normal hydrogen adiabat.
+6. **Noted:** under the model's composition the base runs end at 1290 mbar, not 1380; between
+   Lindal's deepest level and 2 bar the composition is read across one interval (a comment unless a
+   deeper anchor arrives); `cassini_base` is also Rev 125I's target run, two runs in all.
+
+## 11f. Ruled by the author on Step 2c, 4 December
+
+On REPORT_24_step2c and REVIEW_24_step2c. **Step 2 accepted, 8 of 8.**
+
+1. **The temperature held at the top is the traced top level's** (146.45, 150.13 and 149.13 K at
+   0.10233 mbar), not the literal 150 K, so the redo changes the composition and nothing else. The
+   tops agree with Step 1's reading at 0.1 mbar once the boundary's own transient is followed.
+   Check 3 keeps the added condition that the top's change is within 0.001 percent.
+2. **Kind T carries `boundary_temperature_K` and `boundary_pressure_Pa`** as attributes where the
+   scalars file states a temperature boundary: the source's stated boundary, with the temperature
+   the gate for `source_boundary_temperature`. Not variables; §7's "no new variable in any kind"
+   stands. For `docs/CONTROL_FILES.md` at the close.
+3. **Sayanagi's widths: one rule for every row and every source of the same kind** (author: no
+   special treatment for particular data). It is a general function, the width at half depth of a
+   trough in a one-dimensional signal, in a general module that the source's ingest calls. It names
+   no row or latitude. On each side of the minimum of the trough through the table's speed it stops
+   at half depth or at the first local maximum, whichever comes first; if one side stops before half
+   depth, twice the other side's half-width; if both do, no row. Then as §11d item 3. The figure's
+   gray scale is taken as linear in the signal, stated in the property file. This replaces the
+   wording of §11d item 3 where they differ. It is part of the Step 1 addendum, reported with
+   Step 3.
+4. **Recorded, not a change:** under the model's composition the three Cassini profiles lie 0 to
+   3 K warmer than Voyager 1 egress (3.0 S) from 150 mbar to 1 bar, inside Lindal's bars, and
+   undoing the composition brings them closer to Voyager (+4.6 K to +2.8 K at 1 bar). The
+   stratospheric differences, up to 22 K and of opposite sign at 10 and 2 mbar, are the equatorial
+   oscillation (Schinder et al. 2011). The absolute level of both epochs rests on the nominal
+   helium (§11b item 2).
+
 ## 12. Revision history
 
 - v0.1, 4 December 2026: first draft.
@@ -570,3 +668,12 @@ the composition in use.
   `voyager_fit_4`'s nominal kept; `null1981.toml` the model's gravity, §4 corrected.
 - v0.5, 4 December 2026: §11c, the composition correction for retrieved temperatures, belonging in
   the model's comparison; sized at Step 3 before it is built.
+- v0.6, 4 December 2026: §11d, Sayanagi's own table in place of the traced curve, 15 to 70 N, with
+  the error read from the width of his Fig. 14b correlation signal; the 4 m/s withdrawn.
+- v0.7, 4 December 2026: resumed Step 2 reviewed and ruled (§11e): check 3 at the same level; the
+  upper boundary holds the source's temperature; `[composition]` optional; the composition file's
+  place. §0a item 2 and §2's Sayanagi row brought to §11d; Sayanagi's second note (nothing north of
+  70 N) cited.
+- v0.8, 4 December 2026: Step 2 accepted and ruled (§11f): the traced top temperature held; the
+  boundary attributes on kind T; Sayanagi's widths by one general rule for every row; the
+  Cassini against Voyager comparison recorded.

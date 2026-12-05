@@ -629,6 +629,11 @@ def build_traced_inputs(control_path, section: str, words: Words):
         "height_datum": datum_note,
         **provenance(raw_path, control_path, thermo_output),
     })
+    if boundary:
+        # The source's assumed start, for a run that redoes the profile under another composition and holds the
+        # temperature the source assumed (SPEC_24, REVIEW_24_step2 section 3.1).
+        thermo.attrs["boundary_temperature_K"] = float(boundary["temperature_K"])
+        thermo.attrs["boundary_pressure_Pa"] = float(boundary["pressure_Pa"])
     cio.history_append(thermo, f"{words.tool}: pressure and temperature from the raw bundle table1 group; "
                                f"{method}; uncertainties present and NaN; no composition and no geodesy in this file")
     thermo_path = write_unless_unchanged(thermo_output, thermo, "thermo", words.tool)

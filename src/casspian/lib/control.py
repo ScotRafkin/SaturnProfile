@@ -499,7 +499,10 @@ RUN_INPUT_KINDS = MappingProxyType({
 
 #: The modes of SPEC_00 section 7.2: closure by SPEC_03 Step 3, transfer by SPEC_04 Step 0.
 _RUN_MODES = ("closure", "transfer")
-_P_B_RULES = ("anchor_profile_top",)
+#: `source_boundary_temperature` (SPEC_24, REVIEW_24_step2 section 3.1): for an anchor whose source started its
+#: inversion from an assumed temperature, the run holds the anchor's temperature at its top level and the boundary
+#: pressure follows from the run's own density there. Transfer mode only.
+_P_B_RULES = ("anchor_profile_top", "source_boundary_temperature")
 
 #: SPEC_00 section 7.2 sections and keys that belong to a later specification in closure mode,
 #: refused as not implemented rather than as unknown, so that a namelist written for one mode
@@ -846,7 +849,7 @@ def read_run_namelist(path) -> RunNamelist:
             f"{path}: [hydrostatic_boundary] declares {'both' if has_rule else 'neither of'} "
             "p_b_rule and p_b_Pa; SPEC_00 section 7.2 v0.16 requires exactly one."
         )
-    if mode == "closure" and not has_rule:
+    if mode == "closure" and (not has_rule or boundary["p_b_rule"] != "anchor_profile_top"):
         raise ControlFileError(
             f"{path}: closure mode takes the boundary pressure by p_b_rule = "
             "'anchor_profile_top', the only form accepted in closure mode (SPEC_00 section 7.2 "

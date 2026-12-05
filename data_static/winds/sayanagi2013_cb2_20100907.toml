@@ -1,0 +1,13 @@
+# CASSPIAN: properties of the winds in sayanagi2013_cb2_20100907.csv that are the data's own, written by
+# src/casspian/tools/sayanagi2013/cloud_table.py (SPEC_24 section 11d). Each value with its source.
+#
+# Sayanagi et al. (2013), Icarus 223, 460. One-dimensional correlation of Cassini ISS CB2 image pairs
+# mapped at 0.1 deg a pixel; 7 September 2010. Latitude planetocentric in the source, planetographic in
+# the table. System III, eastward positive.
+
+[observation_level]
+# The paper says CB2 senses the top of the tropospheric cloud deck (p. 472) and gives no pressure; its
+# author has none of his own (his note of 4 December 2026). Garcia-Melendo et al. (2011), Icarus 215, 62,
+# abstract: the upper troposphere, from about 350 mbar to about 500 mbar, for the continuum-band filters
+# of the same camera. Read as uniform.
+range_Pa = [3.5e+04, 5.0e+04]
