@@ -438,18 +438,23 @@ def tilt(control, geodesy_path, latitude_deg: float) -> float:
     return float(g_eff_vector(setup.u_of_phi(at), radius, at, *setup.constants)[3][0])
 
 
-def hydrostatic_height(pressure, temperature, composition, anchor, constants, datum_Pa=ANCHOR_ISOBAR_Pa) -> np.ndarray:
+def hydrostatic_height(pressure, temperature, composition, anchor, constants, datum_Pa=ANCHOR_ISOBAR_Pa, *,
+                       wind_ms) -> np.ndarray:
     """Height along the local vertical above the anchor isobar `datum_Pa`, 100 mbar unless given,
-    `dh = -R T / (m_bar g) d ln p`."""
+    `dh = -R T / (m_bar g) d ln p`. `wind_ms` is the zonal wind at each of `pressure`, at the anchor's latitude,
+    under which `g` is taken. The caller states it: a source's reduction the wind its source assumed, the model's
+    derived reference the fitted wind at each pressure (SPEC_24 section 11n). Nothing here chooses."""
     x = np.log(pressure)
     datum = int(np.flatnonzero(pressure == datum_Pa)[0])
     phi_deg = float(np.degrees(anchor.phi_c_rad))
     m = mean_molar_mass(composition, pressure, np.array([phi_deg]))[:, 0]
+    wind_ms = np.asarray(wind_ms, dtype="float64")
+    if wind_ms.shape != pressure.shape:
+        raise ValueError(f"the wind has shape {wind_ms.shape}; one value at each of the {pressure.size} pressures")
     h = np.zeros_like(pressure)
     for _ in range(2):
         radius = anchor.r0_m + h * math.cos(anchor.psi_rad)
-        g = np.asarray(g_eff_vector(np.full(h.shape, anchor.u_at_phi_c_ms), radius,
-                                    np.full(h.shape, anchor.phi_c_rad), *constants)[2])
+        g = np.asarray(g_eff_vector(wind_ms, radius, np.full(h.shape, anchor.phi_c_rad), *constants)[2])
         rate = -MOLAR_GAS_CONSTANT * temperature / (m * g)
         h = np.concatenate([[0.0], np.cumsum(0.5 * (rate[1:] + rate[:-1]) * np.diff(x))])
         h = h - h[datum]
@@ -582,7 +587,10 @@ def build_traced_inputs(control_path, section: str, words: Words):
                      np.asarray(g["degree"].values), float(g["normalization_radius_m"]))
         composition = cio.read(control["composition_file"], "composition")
         try:
-            height = hydrostatic_height(pressure, temperature, composition, anchor, constants)
+            # The wind the source's reduction assumed: this set's kind W at its reference level, one value at
+            # every height (SPEC_24 section 11n).
+            source_wind = np.full(pressure.shape, anchor.u_at_phi_c_ms)
+            height = hydrostatic_height(pressure, temperature, composition, anchor, constants, wind_ms=source_wind)
         finally:
             composition.close()
         height_source = (f"hydrostatic from 100 mbar on the traced temperature, m_bar of this profile's kind C, "

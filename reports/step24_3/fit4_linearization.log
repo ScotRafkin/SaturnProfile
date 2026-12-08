@@ -1,0 +1,72 @@
+voyager_fit_4's linearization at its final state and its solve (SPEC_24 Step 3, acceptance 1)
+  before: C:\Users\srafkin\SaturnProfile\reports\step24_3\code_before\src\casspian\__init__.py
+  now:    C:\Users\srafkin\SaturnProfile\src\casspian\__init__.py
+  seconds, linearization and solve: before 1002 and 3; now without the wind term's change 1006 and 3; with it 1706 and 3
+
+1. Every part other than the wind term's change, the code now against the code before:
+  prior            (1714, 1714)   equal in every value
+  u_total          (361, 141)     equal in every value
+  u_reference      (361,)         equal in every value
+  y                (590,)         equal in every value
+  h                (590,)         equal in every value
+  H                (590, 1714)    equal in every value
+  R                (590, 590)     equal in every value
+  group_pattern    (590,)         equal in every value
+  radio_rows       ()             equal in every value
+  z                (5775,)        equal in every value
+  D                (5775, 1714)   equal in every value
+  excess           (74, 120)      equal in every value
+  rows             (74, 120)      equal in every value
+  reference_margin (75,)          equal in every value
+  settled_y        (870,)         equal in every value
+  settled_h        (870,)         equal in every value
+  settled_H        (870, 1714)    equal in every value
+  settled_R        (870, 870)     equal in every value
+  state            (1714,)        equal in every value
+  weights          (870,)         equal in every value
+  weighted_R       (870, 870)     equal in every value
+  start            (1714,)        equal in every value
+  every array equal: yes
+
+2. What the wind term's change adds:
+  y                equal in every value
+  h                equal in every value
+  R                equal in every value
+  z                equal in every value
+  excess           equal in every value
+  u_total          equal in every value
+  prior            equal in every value
+  radio rows (216): |change of H| / |H| = 0.013 (on the shear's columns 0.010, on the reference wind's 0.008)
+  the other observation rows: largest |change of H| 0.000e+00
+  one-sided rows (5775): |change of D| / |D| = 0.002
+  the solve step from the final state, largest |step| in prior sd: before, shear 0.000, reference wind 0.001; now, shear 0.098, reference wind 0.012
+  the two solves differ by at most 0.098 prior sd in the shear and 0.012 in the reference wind
+
+3. The forward runs' own change against the rows' prediction (finite difference, section 11a item G):
+  the state moved by 0.3 of a draw from the prior; rms over rows; the radio rows are layer means of ln T
+  case, rows, change by the runs, left by the rows without the wind term's change, left with it
+  moved_reference, radio, 1.495e-03, 1.495e-03, 2.636e-03
+  moved_reference, one-sided at the targets, 1.261e-03, 1.261e-03, 1.260e-03
+  moved_reference, one-sided at every latitude, 1.034e-03, 1.034e-03, 1.034e-03
+  moved_shear, radio, 2.695e-02, 3.328e-03, 2.699e-03
+  moved_shear, one-sided at the targets, 5.696e-02, 5.404e-03, 5.056e-03
+  moved_shear, one-sided at every latitude, 5.059e-02, 4.891e-03, 4.725e-03
+
+4. The same by central differences at small steps (the two ways' difference halved):
+  case, rows, largest |wind change| (m/s), change by the runs, left without the wind term's change, left with it, the part the rows leave regressed on the wind term's part (slope, correlation)
+  reference 0.03, radio, 16.1, 1.504e-04, 1.504e-04, 2.628e-04, 0.26, 0.89
+  reference 0.03, one-sided at the targets, 16.1, 1.298e-04, 1.298e-04, 1.298e-04, 20.35, 0.06
+  reference 0.03, one-sided at every latitude, 16.1, 1.042e-04, 1.042e-04, 1.042e-04, 9.33, 0.04
+    radio target 1: 5.946e-05, 5.946e-05, 2.459e-04, 0.11, 0.18
+    radio target 2: 1.937e-04, 1.937e-04, 2.641e-04, 0.42, 0.31
+    radio target 3: 1.664e-04, 1.664e-04, 2.791e-04, -1.20, -0.46
+    radio, the second order (the two ways' mean less the middle): 1.439e-07
+  shear 0.003, radio, 19.3, 2.676e-04, 2.881e-05, 2.309e-05, 0.83, 0.69
+  shear 0.003, one-sided at the targets, 19.3, 5.607e-04, 4.947e-05, 4.576e-05, 1.18, 0.39
+  shear 0.003, one-sided at every latitude, 19.3, 5.031e-04, 4.317e-05, 4.137e-05, 1.32, 0.28
+    radio target 1: 2.849e-04, 1.995e-05, 2.105e-05, 0.45, 0.30
+    radio target 2: 2.472e-04, 1.872e-05, 2.551e-05, -0.64, -0.09
+    radio target 3: 2.690e-04, 4.268e-05, 2.249e-05, 1.28, 0.56
+    radio, the second order (the two ways' mean less the middle): 1.044e-07
+
+acceptance 1 (every other part equal in every value): PASS

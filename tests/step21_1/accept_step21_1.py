@@ -119,8 +119,9 @@ def synthetic_fit(problem, truth, rng, pool, label):
     try:
         first = driver.iterate(problem, problem.prior.mean, work, pool, data)
         sizes = driver.size_systematic(problem, first)
-        problem.gradients.systematic = {k: Systematic(v, problem.systematic_length_deg, problem.systematic_form)
-                                        for k, v in sizes.items() if np.isfinite(v) and v > 0}
+        # The sizes by the levels' order: each dataset has its own length and form, and a group's label is its data
+        # file's stem (SPEC_24 section 5; restated at SPEC_24 Step 3, values unchanged).
+        problem.gradients.size(dict(zip([v.name for v in problem.gradients.levels], sizes.values())))
         fit = driver.iterate(problem, first.state, work, pool, data) if problem.gradients.systematic else first
     except (RuntimeError, ValueError) as error:
         # Not converged, or a march refused: recorded as the result, not a crash of the whole acceptance.
@@ -581,7 +582,7 @@ def rest(context, pool):
     lines = ["misfit over expected, before IRIS's systematic parts: " + ratios(rec["before"]),
              "and after: " + ratios(rec["after"]),
              "the parts, per radian, latitude correlation "
-             f"{problem.systematic_length_deg:g} deg {problem.systematic_form}: " + ", ".join(f"{k} {v:.4g}" for k, v in rec["sizes"].items())]
+             f"{problem.gradients.levels[0].systematic_length_deg:g} deg {problem.gradients.levels[0].systematic_form}: " + ", ".join(f"{k} {v:.4g}" for k, v in rec["sizes"].items())]
     innovation = solution.innovation
     summary["loo"] = {}
     lines.append("leave-one-out, weighted error over rows (1 if the stated errors and prior are right):")
@@ -660,7 +661,7 @@ def resume():
         rec = context["rec"]
         driver.write_wind(problem, context["fit"], {
             "iris_systematic_per_rad": ", ".join(f"{k} {v:.6g}" for k, v in rec["sizes"].items()),
-            "iris_systematic_latitude_correlation": f"{problem.systematic_length_deg:g} deg, {problem.systematic_form}",
+            "iris_systematic_latitude_correlation": f"{problem.gradients.levels[0].systematic_length_deg:g} deg, {problem.gradients.levels[0].systematic_form}",
             "passes": f"first fit {context['first'].passes}, second fit {context['fit'].passes}"})
     with ProcessPoolExecutor(max_workers=driver.WORKERS) as pool:
         return rest(context, pool)

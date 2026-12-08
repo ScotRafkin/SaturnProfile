@@ -33,8 +33,9 @@ the conditioning on zero gradient at the equator and the poles is made on every 
 The first form, an amplitude times Gaussian correlations in shear (SPEC_19), is kept for SPEC_19's control files.
 
 **The reference wind's prior (SPEC_23 section 1 item 5).** Where the reference wind is part of the state it has a
-prior of its own, stated in wind, since balance says nothing about the wind at one level. The mean is zero in the
-run's rotating frame: the prior carries no observation. The covariance is a sum of stationary parts in latitude,
+prior of its own, stated in wind, since balance says nothing about the wind at one level. The mean is the base
+run's reference wind, the cloud-level profile placed at the reference level as that run places it: a stand-in, one
+rule for every fit, until a seasonal climatology replaces it (SPEC_24 section 11k). The covariance is a sum of stationary parts in latitude,
 each an amplitude and a length: a broad one, which the data on either side of a gap determine, and a short one for
 the jets about it, so that the estimate in a gap relaxes to the local large-scale wind and not to zero. It is
 conditioned on zero at both poles and carried onto the reference wind's basis by the basis's least-squares
@@ -234,10 +235,12 @@ class JointPrior:
 
     shear: DensePrior
     B_ref: np.ndarray
+    mean_ref: np.ndarray = None   #: the reference wind's prior mean on its basis; zero where none is given
 
     @property
     def mean(self):
-        return np.concatenate([self.shear.mean, np.zeros(self.B_ref.shape[0])])
+        ref = np.zeros(self.B_ref.shape[0]) if self.mean_ref is None else self.mean_ref
+        return np.concatenate([self.shear.mean, ref])
 
     def apply(self, matrix):
         matrix = np.asarray(matrix)

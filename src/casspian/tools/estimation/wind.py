@@ -27,6 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
+from casspian.lib.io import read_csv
 from casspian.tools.estimation.solver import Blocks
 
 
@@ -48,7 +49,7 @@ def read_wind(data_path, properties_path, lat_c, lat_g) -> WindData:
     and planetographic, by which the table's latitudes are converted."""
     with open(properties_path, "rb") as handle:
         low, high = sorted(float(v) for v in tomllib.load(handle)["observation_level"]["range_Pa"])
-    table = np.genfromtxt(data_path, delimiter=",", names=True)
+    table = read_csv(data_path)
     latitude = np.interp(table["latitude_planetographic_deg"], lat_g, lat_c)
     return WindData(Path(data_path).stem, latitude, np.asarray(table["u_ms"], dtype="float64"),
                     np.asarray(table["u_rms_ms"], dtype="float64"), (low, high))

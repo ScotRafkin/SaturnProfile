@@ -1,0 +1,115 @@
+SPEC_24 Step 3 acceptance: the fit cassini_fit_1 and its product
+the fit: passes, first fit 3, second fit 1, 5.17 h; the wind made 2026-12-08T14:54:27Z; systematic parts fletcher2016_fig4 110 mbar 0, fletcher2016_fig4 330 mbar 0, sinclair2014_fig8 145.1 mbar 0.0462138, sinclair2014_fig8 2.1 mbar 0.00948944, sylvestre2015_fig7 10 mbar 0, sylvestre2015_fig7 1 mbar 0; 8 points per layer; the reading spline; the state 1533 shear coefficients and 181 of the reference wind; 89 wind rows (sayanagi2013_cb2_20100907) at 418 mbar, range 350 to 500 mbar; the start base
+the stability outcome at every linearization of the passes:
+     0: over    0 at  0 latitudes; least stable -0.01763 at 35.0 deg, 794 to 1000 mbar; followed    0, farthest past 0.00000; outcome holds
+     1: over    0 at  0 latitudes; least stable -0.01424 at 35.0 deg, 631 to 794 mbar; followed    0, farthest past 0.00000; outcome holds
+     2: over    0 at  0 latitudes; least stable -0.01519 at 35.0 deg, 631 to 794 mbar; followed    0, farthest past 0.00000; outcome holds
+     3: over    0 at  0 latitudes; least stable -0.01539 at 35.0 deg, 631 to 794 mbar; followed    0, farthest past 0.00000; outcome holds
+     4: over    0 at  0 latitudes; least stable -0.01539 at 35.0 deg, 631 to 794 mbar; followed    0, farthest past 0.00000; outcome holds
+     5: over    0 at  0 latitudes; least stable -0.01556 at 35.0 deg, 631 to 794 mbar; followed    0, farthest past 0.00000; outcome holds
+the largest change in delivered T at each pass, K: first fit 2.754; 0.424; 0.096; second fit 0.033
+
+[PASS] 2. synthetic, before real data (section 11l): coverage over many truths drawn from the prior about one linearization, pooled over truths, overall and in each gap of section 0a; the real winds through the full model reported
+        [PASS] the wind at the reference level: RMS of (recovered - truth) / sd 0.998 (standard error 0.008; without tolerance within 1), beyond two sd 4.47% (standard error 0.18%; without tolerance within 5 percent); posterior sd median 78, largest 96 m/s
+        [PASS] the wind at 1000 mbar: RMS of (recovered - truth) / sd 0.998 (standard error 0.008; without tolerance within 1), beyond two sd 4.47% (standard error 0.18%; without tolerance within 5 percent); posterior sd median 78, largest 96 m/s
+        [PASS] the wind at 100 mbar: RMS of (recovered - truth) / sd 1.000 (standard error 0.008; without tolerance within 1), beyond two sd 4.51% (standard error 0.18%; without tolerance within 5 percent); posterior sd median 82, largest 337 m/s
+        [PASS] the wind at 10 mbar: RMS of (recovered - truth) / sd 1.004 (standard error 0.006; without tolerance over 1), beyond two sd 4.61% (standard error 0.13%; without tolerance within 5 percent); posterior sd median 108, largest 802 m/s
+        [PASS] the wind at 1 mbar: RMS of (recovered - truth) / sd 0.996 (standard error 0.005; without tolerance within 1), beyond two sd 4.45% (standard error 0.13%; without tolerance within 5 percent); posterior sd median 141, largest 1166 m/s
+        [PASS] the wind at the reference level: RMS of (recovered - truth) / sd 1.000 (standard error 0.013; without tolerance within 1), beyond two sd 4.53% (standard error 0.29%; without tolerance within 5 percent); posterior sd median 91, largest 96 m/s
+        [PASS] the wind at 1000 mbar: RMS of (recovered - truth) / sd 1.000 (standard error 0.013; without tolerance within 1), beyond two sd 4.53% (standard error 0.29%; without tolerance within 5 percent); posterior sd median 91, largest 96 m/s
+        [PASS] the wind at 100 mbar: RMS of (recovered - truth) / sd 0.999 (standard error 0.012; without tolerance within 1), beyond two sd 4.49% (standard error 0.27%; without tolerance within 5 percent); posterior sd median 95, largest 337 m/s
+        [PASS] the wind at 10 mbar: RMS of (recovered - truth) / sd 1.003 (standard error 0.008; without tolerance over 1), beyond two sd 4.48% (standard error 0.19%; without tolerance within 5 percent); posterior sd median 121, largest 802 m/s
+        [PASS] the wind at 1 mbar: RMS of (recovered - truth) / sd 0.995 (standard error 0.007; without tolerance within 1), beyond two sd 4.40% (standard error 0.17%; without tolerance within 5 percent); posterior sd median 157, largest 1166 m/s
+        [PASS] the wind at the reference level: RMS of (recovered - truth) / sd 0.995 (standard error 0.020; without tolerance within 1), beyond two sd 4.42% (standard error 0.43%; without tolerance within 5 percent); posterior sd median 70, largest 71 m/s
+        [PASS] the wind at 1000 mbar: RMS of (recovered - truth) / sd 0.995 (standard error 0.020; without tolerance within 1), beyond two sd 4.42% (standard error 0.43%; without tolerance within 5 percent); posterior sd median 70, largest 71 m/s
+        [PASS] the wind at 100 mbar: RMS of (recovered - truth) / sd 0.998 (standard error 0.019; without tolerance within 1), beyond two sd 4.36% (standard error 0.42%; without tolerance within 5 percent); posterior sd median 73, largest 74 m/s
+        [PASS] the wind at 10 mbar: RMS of (recovered - truth) / sd 0.986 (standard error 0.014; without tolerance within 1), beyond two sd 4.39% (standard error 0.38%; without tolerance within 5 percent); posterior sd median 98, largest 101 m/s
+        [PASS] the wind at 1 mbar: RMS of (recovered - truth) / sd 0.982 (standard error 0.015; without tolerance within 1), beyond two sd 4.18% (standard error 0.38%; without tolerance within 5 percent); posterior sd median 130, largest 135 m/s
+        [PASS] the wind at 1 mbar: RMS of (recovered - truth) / sd 0.998 (standard error 0.008; without tolerance within 1), beyond two sd 4.48% (standard error 0.19%; without tolerance within 5 percent); posterior sd median 153, largest 1127 m/s
+        the whole of it, with part (b): reports/step24_3/synthetic.log
+[PASS] 3. the fit converges under the existing stopping rule, with n found by the tabulation rule
+        converged: first fit 3 passes, second fit 1; the last change in delivered T 0.033 K against 0.1 K
+        each tabulated profile with the n it finds (section 11n): the fit's anchor, the reference as it is, 2 points per layer; the product's reference, smoothed, 8, the level file's own
+        the product's reference, every test: the first pass, 2 against 1: 1.988 K; the first pass, 4 against 2: 0.518 K; the first pass, 8 against 4: 0.131 K; the final state, 8 against 4: 0.085 K
+        the fit's anchors made: 1 per layer 456 levels, 2 per layer 497 levels
+        the last test, after pass 1, 2 against 1: Rev 125I 0.0004 K, Rev 125E 0.0004 K; tolerance 0.2 K
+        the reference wind, largest change anywhere pass by pass, m/s: first fit 39.73, 0.23, 0.00; second fit 0.99
+[PASS] 4a. no layer of the wind grid over the normal adiabat in the product's section or runs, read with the spline
+        the product's section, 71 latitudes, on the layers of the wind grid: 0 of 23359 superadiabatic; the least stable margin +0.01555 at 35.0 deg, 649 mbar
+        the product's three runs, on the layers of the wind grid: Rev 123E 0 superadiabatic, smallest margin +0.01906 at 708 mbar; Rev 125I 0 superadiabatic, smallest margin +0.01766 at 708 mbar; Rev 125E 0 superadiabatic, smallest margin +0.02078 at 708 mbar
+        the least stable layer of the delivered field: margin +0.01555; tolerance 0.002; the reference's own least stable layer as the fit holds it, margin +0.01906
+        the fit's own test of the product: over 0, least stable excess -0.01555
+[PASS] 4b. no layer of the wind grid more than 0.002 over the adiabat (section 11m's reading)
+        the least stable layer's margin +0.01555 against -0.002. The reference itself stands +0.01906 from the adiabat in its least stable layer.
+        between delivered levels, reported: level pairs over the adiabat: none
+[PASS] 5. closure at the two targets, on layer means to 1 mbar, the fit and the product on one reading, within the tabulation tolerance 0.2 K (section 11n)
+        1.9 N (1.5 N), Rev 123 egress, 26 Dec 2009 (the reference, reported): 41 layers; the product's run minus the fit's prediction, largest 0.029 K to 1 mbar, 0.029 K over all; at 730, 290, 110, 30, 10, 1, 0.3 mbar   -0.000  +0.001  +0.001  +0.002  +0.015  -0.008  -0.010
+        1.9 S (1.5 S), Rev 125 ingress, 27 Jan 2010: 31 layers; the product's run minus the fit's prediction, largest 0.026 K to 1 mbar, 0.026 K over all; at 730, 290, 110, 30, 10, 1, 0.3 mbar     +nan    +nan  +0.001  +0.002  +0.015  +0.000  -0.002
+        2.7 N (2.1 N), Rev 125 egress, 27 Jan 2010: 40 layers; the product's run minus the fit's prediction, largest 0.025 K to 1 mbar, 0.025 K over all; at 730, 290, 110, 30, 10, 1, 0.3 mbar   +0.000  +0.001  +0.001  +0.002  +0.014  +0.000  -0.002
+[    ] 6. two starts
+        cassini_start_voyager (the start at voyager_fit_4's wind) has not been run: reports/step24_3/cassini_start_voyager.pkl is absent
+[    ] 7. the reference swap: each of the other two profiles as reference; the delivered change against about 1 K
+        cassini_ref_125i (Rev 125I the reference) has not been run: reports/step24_3/cassini_ref_125i.pkl is absent
+        cassini_ref_125e (Rev 125E the reference) has not been run: reports/step24_3/cassini_ref_125e.pkl is absent
+[    ] 8. reported, not bounded
+        each group's misfit over expected at the final state: Rev 125I 0.28, Rev 125E 0.43, fletcher2016_fig4 110 mbar 0.28, fletcher2016_fig4 330 mbar 0.17, sinclair2014_fig8 145.1 mbar 1.11, sinclair2014_fig8 2.1 mbar 1.51, sylvestre2015_fig7 10 mbar 0.04, sylvestre2015_fig7 1 mbar 0.01, sayanagi2013_cb2_20100907 0.07, all 0.15
+            misfit and expected value by group: Rev 125I 7.38 of 25.97 (26 rows), Rev 125E 15.06 of 34.78 (35 rows), fletcher2016_fig4 110 mbar 0.92 of 3.26 (33 rows), fletcher2016_fig4 330 mbar 0.81 of 4.68 (33 rows), sinclair2014_fig8 145.1 mbar 2.00 of 1.80 (11 rows), sinclair2014_fig8 2.1 mbar 1.54 of 1.02 (11 rows), sylvestre2015_fig7 10 mbar 0.04 of 1.15 (16 rows), sylvestre2015_fig7 1 mbar 0.01 of 1.05 (16 rows), sayanagi2013_cb2_20100907 3.72 of 51.26 (89 rows), all 39.25 of 270.00 (270 rows)
+            before the systematic parts: Rev 125I 0.28, Rev 125E 0.43, fletcher2016_fig4 110 mbar 0.28, fletcher2016_fig4 330 mbar 0.17, sinclair2014_fig8 145.1 mbar 3.39, sinclair2014_fig8 2.1 mbar 1.28, sylvestre2015_fig7 10 mbar 0.03, sylvestre2015_fig7 1 mbar 0.03, sayanagi2013_cb2_20100907 0.07, all 0.16
+            the cloud rows at the final state: observed minus the model's wind, RMS 3.49 m/s, largest 17.6 m/s at +66.2 (+61.8); over the rows' error RMS 0.20, largest 1.14
+            Huber's rule on the last linearization: 0 of 275 rows downweighted, the smallest weight 1.000
+        the within-window check (section 11 item 1): every temperature row dated before 27 April 2010 removed, the radio kept:
+            cassini_window (the rows dated from 27 April 2010 only) has not been run: reports/step24_3/cassini_window.pkl is absent
+        Sinclair's equatorial 2.1 mbar inside the window: 2009-11-04 140.15 +- 0.88 K, 2010-10-18 138.68 +- 0.66 K; the later minus the earlier -1.47 +- 1.10 K (-1.3 of its error); his Table 2 gives 2009 minus 1980 7.1 +- 1.2 K and 2010 minus 1980 5.9 +- 0.7 K, a difference of -1.2 K
+        the posterior sd of the wind, m/s (median, largest) by planetocentric latitude band:
+            1000 mbar: south of 60 S 83.4, 91.9; 60 S to 20 S 95.3, 96.1; 20 S to 5 S 90.8, 93.7; within 5 deg of the equator 82.1, 86.1; 5 N to 15 N 72.3, 76.9; at the cloud rows, 15 to 70 N 11.8, 23.9; north of 70 N 69.2, 71.3
+            100 mbar: south of 60 S 85.7, 92.3; 60 S to 20 S 96.1, 97.5; 20 S to 5 S 94.5, 122.9; within 5 deg of the equator 167.9, 337.1; 5 N to 15 N 78.9, 116.0; at the cloud rows, 15 to 70 N 14.2, 30.9; north of 70 N 72.3, 74.2
+            10 mbar: south of 60 S 106.7, 111.9; 60 S to 20 S 119.2, 148.4; 20 S to 5 S 156.7, 261.6; within 5 deg of the equator 462.9, 802.7; 5 N to 15 N 156.8, 256.5; at the cloud rows, 15 to 70 N 58.1, 119.8; north of 70 N 97.9, 101.0
+            the reference wind's posterior sd at the cloud rows: median 11.8 m/s, largest 23.9; the prior's sd there 97; at the equator 82 against the prior's 98
+            the fitted reference wind against the start (the prior mean), m/s: south of 60 S largest 0.6; 60 S to 20 S largest 4.4; 20 S to 5 S largest 7.4; within 5 deg of the equator largest 9.3; 5 N to 15 N largest 9.5; at the cloud rows, 15 to 70 N largest 38.6; north of 70 N largest 1.4
+        the temperature rows' residuals at the final state as temperature, K per degree of planetocentric latitude (observed minus the model's gradient, times the row's temperature); and across the dataset's own row spacing, K:
+            fletcher2016_fig4 110 mbar (33 rows, 4 deg apart): RMS 0.028 K/deg, largest -0.064 at +9.9 (+8.0); across the spacing RMS 0.11 K, largest 0.25 K
+            fletcher2016_fig4 330 mbar (33 rows, 4 deg apart): RMS 0.027 K/deg, largest -0.084 at -9.9 (-8.0); across the spacing RMS 0.11 K, largest 0.33 K
+            sinclair2014_fig8 145.1 mbar (11 rows, 10 deg apart): RMS 0.053 K/deg, largest -0.119 at +0.0 (+0.0); across the spacing RMS 0.53 K, largest 1.19 K
+            sinclair2014_fig8 2.1 mbar (11 rows, 10 deg apart): RMS 0.020 K/deg, largest -0.061 at +0.0 (+0.0); across the spacing RMS 0.20 K, largest 0.61 K
+            sylvestre2015_fig7 10 mbar (16 rows, 4.8 deg apart): RMS 0.014 K/deg, largest -0.036 at +0.0 (+0.0); across the spacing RMS 0.07 K, largest 0.17 K
+            sylvestre2015_fig7 1 mbar (16 rows, 4.8 deg apart): RMS 0.011 K/deg, largest -0.027 at -11.7 (-9.5); across the spacing RMS 0.05 K, largest 0.13 K
+            beside them: Guerlet et al. (2018) give waves of 2.5 K peak to peak at 0.5 hPa at 15 N and 15 S (0.9 K rms), 1.5 to 3 K in the window's other rows of their Table 2. The limb rows are at 10 and 1 hPa (section 11a item J); none stands at 0.5 hPa
+        the margin between delivered levels: the section, 0 of 23927 level pairs over the adiabat at 0 latitudes, the smallest margin +0.01227; the three runs: Rev 123E 0 over, smallest margin +0.01636; Rev 125I 0 over, smallest margin +0.01495; Rev 125E 0 over, smallest margin +0.01823
+        the profiles as the fit reduced them, the last reduction (under the fitted wind) minus the first (under the base run's wind), on their own levels and as layer means, K:
+            Rev 123E: largest +3.2434 K at 7.96 mbar; layer means largest 2.1410 K at 5.6 mbar; at 730, 290, 110, 30, 10, 1, 0.3 mbar  +0.3306 +0.4848 +0.6847 +0.7567 +1.6746 +1.8713 +1.5339; the wind at its latitude at the reference level 449.7 to 458.5 m/s
+            Rev 125I: largest +3.4784 K at 5.38 mbar; layer means largest 2.1314 K at 5.6 mbar; at 730, 290, 110, 30, 10, 1, 0.3 mbar     +nan    +nan +0.6386 +0.7586 +1.5452 +1.8482 +1.5021; the wind at its latitude at the reference level 436.8 to 445.1 m/s
+            Rev 125E: largest +3.5261 K at 5.50 mbar; layer means largest 2.2645 K at 5.6 mbar; at 730, 290, 110, 30, 10, 1, 0.3 mbar  +0.3229 +0.5066 +0.6711 +0.7920 +1.5401 +2.0670 +1.6150; the wind at its latitude at the reference level 459.3 to 468.1 m/s
+            its effect on the delivered field: the reference's change is carried to every latitude as it stands, layer by layer (the product is the reference with the offset, transferred); the targets' changes move their rows' observed values by the same amounts, against row errors of 0.3 K and more
+        the product's truncation, 8 against 4 point(s) per layer, layer means: Rev 125I 0.0850 K, Rev 125E 0.0850 K
+        the pressure identity of the product's runs, largest |p produced / p label - 1|: Rev 123E 5.5e-09, Rev 125I 9.1e-08, Rev 125E 1.3e-07
+        delivered minus observed at the profiles' own levels (the last reduction), RMS to 1 mbar, K: Rev 123E 0.93; Rev 125I 1.16; Rev 125E 1.42
+        the level offset Lambda at 730, 290, 110, 30, 10, 1, 0.3 mbar, K:    +0.41   +0.49   -0.61   -0.03   +1.22   +0.21   -1.78; its posterior sd    +0.44   +0.66   +0.88   +1.76   +3.02   +9.07  +11.53
+        Cassini minus Voyager (cassini_fit_1 minus voyager_fit_4), an upper bound on interannual variance: it also holds what is left of the bias between missions. The wind at 38 common pressures, 0.2 mbar to 1.3 bar; the two posterior sds combined in quadrature; m/s (median |difference|, largest, RMS; RMS over the combined sd):
+            1000 mbar: south of 60 S 7, +11, 7; nan | 60 S to 20 S 2, +6, 3; 0.03 | 20 S to 5 S 6, +15, 7; 0.07 | within 5 deg of the equator 14, +17, 13; 0.15 | 5 N to 15 N 6, +14, 9; 0.12 | at the cloud rows, 15 to 70 N 5, +33, 11; 0.77 | north of 70 N 1, -10, 4; 0.05
+            100 mbar: south of 60 S 4, +12, 7; nan | 60 S to 20 S 8, +14, 9; 0.09 | 20 S to 5 S 20, -52, 27; 0.24 | within 5 deg of the equator 107, -149, 108; 0.54 | 5 N to 15 N 17, -45, 24; 0.32 | at the cloud rows, 15 to 70 N 10, +48, 18; 0.89 | north of 70 N 2, +11, 4; 0.06
+            10 mbar: south of 60 S 5, +27, 12; nan | 60 S to 20 S 15, +52, 20; 0.13 | 20 S to 5 S 68, -103, 70; 0.28 | within 5 deg of the equator 54, -72, 54; 0.08 | 5 N to 15 N 37, -118, 69; 0.30 | at the cloud rows, 15 to 70 N 12, +82, 28; 0.23 | north of 70 N 6, -21, 10; 0.09
+            1 mbar: south of 60 S 12, +27, 14; nan | 60 S to 20 S 17, +57, 24; 0.09 | 20 S to 5 S 53, -96, 62; 0.14 | within 5 deg of the equator 89, -101, 84; 0.08 | 5 N to 15 N 47, -94, 55; 0.13 | at the cloud rows, 15 to 70 N 19, +88, 37; 0.18 | north of 70 N 5, -33, 14; 0.08
+            the temperature, the two products' sections on isobars to 1 mbar, K; the sd is the two level offsets' posterior sds combined, which leaves out the wind's part away from each reference (largest, RMS; RMS over that sd):
+            south of 60 S, 1.25 bar to 100 mbar: largest +4.7 at -79.6 (-77.5), 774 mbar; RMS 2.9; over the sd RMS 1.4
+            south of 60 S, 100 to 1 mbar: largest -18.1 at -75.4 (-72.5), 13 mbar; RMS 9.3; over the sd RMS 1.4
+            60 S to 20 S, 1.25 bar to 100 mbar: largest +8.4 at -27.1 (-22.5), 128 mbar; RMS 3.9; over the sd RMS 1.9
+            60 S to 20 S, 100 to 1 mbar: largest +17.5 at -27.1 (-22.5), 4 mbar; RMS 9.6; over the sd RMS 1.4
+            within 20 deg of the equator, 1.25 bar to 100 mbar: largest +8.7 at -24.2 (-20.0), 101 mbar; RMS 3.5; over the sd RMS 1.8
+            within 20 deg of the equator, 100 to 1 mbar: largest +22.0 at +9.3 (+7.5), 4 mbar; RMS 11.7; over the sd RMS 1.6
+            20 N to 60 N, 1.25 bar to 100 mbar: largest +5.6 at +62.3 (+57.5), 729 mbar; RMS 2.9; over the sd RMS 1.5
+            20 N to 60 N, 100 to 1 mbar: largest -22.4 at +50.7 (+45.0), 12 mbar; RMS 9.6; over the sd RMS 1.5
+            north of 60 N, 1.25 bar to 100 mbar: largest +8.0 at +77.5 (+75.0), 128 mbar; RMS 4.3; over the sd RMS 2.1
+            north of 60 N, 100 to 1 mbar: largest -18.4 at +73.3 (+70.0), 12 mbar; RMS 9.3; over the sd RMS 1.5
+        the equatorial 2.1 mbar difference: the delivered temperature at the equator averaged over Sinclair's row width (2.29 in ln p), cassini_fit_1 140.2 K, voyager_fit_4 125.2 K, Cassini minus Voyager +14.9 K (at the level itself 142.4 and 124.6, +17.8 K); Sinclair's Table 2: 2009 minus 1980 7.1 +- 1.2 K, 2010 minus 1980 5.9 +- 0.7 K
+        the Voyager 3.0 S (2.4 S) inversion near 10 to 20 mbar: d T / d ln p between 30 and 5 mbar (negative where temperature rises upward, positive where it falls upward, an inversion's lower side), its range, and T at 30, 20, 15, 10, 5 mbar:
+            voyager_fit_4's product at 3.0 S (2.4 S): -41.4 to -7.1 K per unit ln p; rises upward throughout; T     83.8    93.8   105.2   115.2   121.3
+            cassini_fit_1's product at Rev 123E: -101.3 to +1.8 K per unit ln p; falls upward somewhere in the band; T     85.6    86.1    86.6    97.1   137.0
+            cassini_fit_1's product at Rev 125I: -101.2 to +1.8 K per unit ln p; falls upward somewhere in the band; T     85.7    86.1    86.6    97.1   137.0
+            cassini_fit_1's product at Rev 125E: -101.2 to +1.7 K per unit ln p; falls upward somewhere in the band; T     85.6    86.1    86.7    97.1   137.1
+            Rev 123E as reduced (observed): -158.0 to +13.6 K per unit ln p; falls upward somewhere in the band; T     85.8    86.2    85.5    95.5   138.7
+            Rev 125I as reduced (observed): -126.9 to +8.5 K per unit ln p; falls upward somewhere in the band; T     85.3    86.9    86.4    96.3   140.0
+            Rev 125E as reduced (observed): -104.5 to +15.8 K per unit ln p; falls upward somewhere in the band; T     86.1    86.5    87.2    95.8   138.1
+[    ] 9. figures, absolute first: step24_3_profiles.png, step24_3_section.png, step24_3_reference_wind.png, step24_3_cassini_minus_voyager.png, step24_3_cassini_minus_voyager_wind.png, step24_3_equator.png, and the synthetic test's step24_3_synthetic_*.png
+        written to reports/figures/
+
+5 of 5 bounded checks pass; left open, the fit not run: 6, 7

@@ -1,0 +1,17 @@
+SPEC_24 section 11m item 2: the tabulation rule applied to the reference the product uses; layer means to 1 mbar, K
+   2 against  1 points per layer (86 levels), Rev 125E: largest 1.3914 K at 8.9 mbar, RMS 0.4104; at 730, 290, 110, 30, 10, 1, 0.3 mbar   -0.003  -0.043  -0.052  -0.142  -0.843  -0.012  +0.131; tolerance 0.2 K: over
+   4 against  2 points per layer (168 levels), Rev 125E: largest 0.3576 K at 8.9 mbar, RMS 0.1039; at 730, 290, 110, 30, 10, 1, 0.3 mbar   -0.001  -0.011  -0.013  -0.036  -0.217  -0.003  +0.032; tolerance 0.2 K: over
+   8 against  4 points per layer (332 levels), Rev 125E: largest 0.0892 K at 8.9 mbar, RMS 0.0259; at 730, 290, 110, 30, 10, 1, 0.3 mbar   -0.000  -0.003  -0.003  -0.009  -0.055  -0.001  +0.008; tolerance 0.2 K: within
+  16 against  8 points per layer (660 levels), Rev 125E: largest 0.0218 K at 8.9 mbar, RMS 0.0063; at 730, 290, 110, 30, 10, 1, 0.3 mbar   -0.000  -0.001  -0.001  -0.002  -0.014  -0.000  +0.002; tolerance 0.2 K: within
+  the n the rule finds for the product's reference: 8
+closure at Rev 125E, the product's run minus the fit's prediction (its final run's layer mean plus the offset):
+   1 points per layer: largest 1.7150 K at 8.9 mbar, RMS 0.5208; at 730, 290, 110, 30, 10, 1, 0.3 mbar   +0.004  +0.068  +0.066  +0.216  +1.055  +0.087  -0.263
+   2 points per layer: largest 0.3236 K at 8.9 mbar, RMS 0.1111; at 730, 290, 110, 30, 10, 1, 0.3 mbar   +0.001  +0.024  +0.014  +0.074  +0.212  +0.075  -0.133
+   4 points per layer: largest 0.1297 K at 1.4 mbar, RMS 0.0447; at 730, 290, 110, 30, 10, 1, 0.3 mbar   -0.000  +0.013  +0.001  +0.038  -0.005  +0.072  -0.100
+   8 points per layer: largest 0.1320 K at 1.4 mbar, RMS 0.0537; at 730, 290, 110, 30, 10, 1, 0.3 mbar   -0.001  +0.010  -0.003  +0.029  -0.060  +0.071  -0.092
+  16 points per layer: largest 0.1450 K at 8.9 mbar, RMS 0.0576; at 730, 290, 110, 30, 10, 1, 0.3 mbar   -0.001  +0.009  -0.003  +0.027  -0.073  +0.071  -0.091
+the product at its reference's own latitude minus its derived reference, on the derived levels from 0.2 mbar:
+   2 points per layer: RMS 1.178 K, largest 2.020; near 730, 290, 110, 30, 10, 1, 0.3 mbar   +0.300  +0.448  +0.604  +0.700  +1.479  +1.728  +1.252
+   4 points per layer: RMS 1.179 K, largest 2.076; near 730, 290, 110, 30, 10, 1, 0.3 mbar   +0.304  +0.447  +0.600  +0.671  +1.307  +1.717  +1.262
+   8 points per layer: RMS 1.182 K, largest 2.118; near 730, 290, 110, 30, 10, 1, 0.3 mbar   +0.305  +0.446  +0.597  +0.662  +1.242  +1.711  +1.267
+  16 points per layer: RMS 1.184 K, largest 2.142; near 730, 290, 110, 30, 10, 1, 0.3 mbar   +0.305  +0.446  +0.596  +0.659  +1.215  +1.707  +1.269

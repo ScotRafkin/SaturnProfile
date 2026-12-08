@@ -73,6 +73,7 @@ from casspian.lib.constants import MOLAR_GAS_CONSTANT
 from casspian.lib.control import ControlFileError
 from casspian.lib.gravity import g_eff_radial, omega_abs
 from casspian.tools.iris import iris_temperatures as iris
+from casspian.tools.estimation.local_fit import derivative_of_value  # noqa: F401
 
 REFERENCE_PRESSURE_Pa = 39810.7
 #: The printed levels of the IRIS file (mbar) and the pressures they are placed at (Pa); the top
@@ -179,23 +180,6 @@ def shape_in_latitude(computed, latitude_deg) -> np.ndarray:
     s[:first] = s[first] * (lat[:first] + 90.0) / (lat[first] + 90.0)
     s[last + 1:] = s[last] * (90.0 - lat[last + 1:]) / (90.0 - lat[last])
     return s
-
-
-def derivative_of_value(value_K, latitude_g_deg) -> np.ndarray:
-    """`dT/dphi_g` (K per degree) of a fit's values on its grid, NaN where the value is NaN.
-
-    The fit is defined on one contiguous span of the grid (between the data's ends); the
-    derivative is central inside it and one-sided at its two ends."""
-    value_K = np.asarray(value_K, dtype="float64")
-    latitude_g_deg = np.asarray(latitude_g_deg, dtype="float64")
-    out = np.full(value_K.shape, np.nan)
-    inside = np.flatnonzero(np.isfinite(value_K))
-    if inside.size < 2:
-        return out
-    if inside[-1] - inside[0] + 1 != inside.size:
-        raise ValueError("the fit's values are not one contiguous span of the grid")
-    out[inside] = np.gradient(value_K[inside], latitude_g_deg[inside])
-    return out
 
 
 def construct(cloud, table, composition, gravity, rotation, top_level_Pa, above,

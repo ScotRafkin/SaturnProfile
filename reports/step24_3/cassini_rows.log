@@ -1,0 +1,15 @@
+fletcher2016_fig4: 238 table rows; sample 4 deg, gap 2 deg
+  fletcher2016_fig4 110 mbar: 119 points at 36 latitudes, -72.0 to 68.0 deg planetographic; stated error median 1.00 K; thickness 1.31 in ln p (15 points); range None
+    median spacing of its latitudes 4 deg; rows 33 against 36 distinct latitudes, -71.6 to 64.6 deg; gradient error per rad, median: stated 0.1171, scatter 0.0544; |gradient| median 0.0634
+  fletcher2016_fig4 330 mbar: 119 points at 36 latitudes, -72.0 to 68.0 deg planetographic; stated error median 1.00 K; thickness 1.3 in ln p (15 points); range None
+    median spacing of its latitudes 4 deg; rows 33 against 36 distinct latitudes, -71.6 to 64.6 deg; gradient error per rad, median: stated 0.1032, scatter 0.0398; |gradient| median 0.0528
+sinclair2014_fig8: 40 table rows; sample 10 deg, gap 5 deg
+  sinclair2014_fig8 145.1 mbar: 20 points at 13 latitudes, -50.0 to 70.0 deg planetographic; stated error median 0.92 K; thickness 1.35 in ln p (15 points); range None
+    median spacing of its latitudes 10 deg; rows 11 against 13 distinct latitudes, -45.8 to 64.6 deg; gradient error per rad, median: stated 0.0406, scatter 0.0463; |gradient| median 0.0929
+  sinclair2014_fig8 2.1 mbar: 20 points at 13 latitudes, -50.0 to 70.0 deg planetographic; stated error median 0.69 K; thickness 2.29 in ln p (25 points); range None
+    median spacing of its latitudes 10 deg; rows 11 against 13 distinct latitudes, -45.8 to 64.6 deg; gradient error per rad, median: stated 0.0280, scatter 0.0314; |gradient| median 0.0250
+sylvestre2015_fig7: 36 table rows; sample 4.8 deg, gap 2.4 deg
+  sylvestre2015_fig7 10 mbar: 18 points at 18 latitudes, -20.0 to 78.8 deg planetographic; stated error median 2.05 K; thickness 1.5 in ln p (15 points); range (840.2, 1190.1)
+    median spacing of its latitudes 5 deg; rows 16 against 18 distinct latitudes, -17.8 to 70.7 deg; gradient error per rad, median: stated 0.1065, scatter 0.0860; |gradient| median 0.1832
+  sylvestre2015_fig7 1 mbar: 18 points at 18 latitudes, -20.0 to 78.8 deg planetographic; stated error median 1.09 K; thickness 1.5 in ln p (15 points); range (87.4, 114.4)
+    median spacing of its latitudes 5 deg; rows 16 against 18 distinct latitudes, -17.8 to 70.7 deg; gradient error per rad, median: stated 0.0447, scatter 0.0734; |gradient| median 0.1233

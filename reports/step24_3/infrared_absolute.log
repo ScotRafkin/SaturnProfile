@@ -1,0 +1,87 @@
+SPEC_24 Step 3, report only: the composition correction (section 11c) and the infrared's absolute temperatures (section 11h)
+the model's composition (model_composition.nc): H2 0.9400, He 0.0600 by mole; no methane in it
+the level shift of a continuum level read under the model's composition, delta ln p, by the H2-He pair strength over the H2-H2 one (rho; no sourced value is held, the module's note):
+    fletcher2016_fig4: retrieval H2 0.8603, He 0.1350, CH4 0.0047 (stated): rho 0.5: -0.1145; rho 1: -0.0946; rho 2: -0.0601
+    sinclair2014_fig8: retrieval H2 0.8603, He 0.1350, CH4 0.0047 (not stated; taken as Fletcher et al. (2016)): rho 0.5: -0.1145; rho 1: -0.0946; rho 2: -0.0601
+    sylvestre2015_fig7: retrieval H2 0.8772, He 0.1189, CH4 0.0045 (stated): rho 0.5: -0.0928; rho 1: -0.0773; rho 2: -0.0500
+    a check against Fletcher et al. (2007), Fig. 6 (He/H2 from 0.135 to 0.05 and to 0.20; the largest change in T between 100 and 1000 mbar 6 K): the same formula for those two changes, with the delivered lapse rate at the equator, K:
+        He/H2 0.05: rho 0.5: delta ln p -0.090, +0.1 at 110 mbar, +1.9 at 330 mbar, +3.2 at 600 mbar; rho 1: delta ln p -0.071, +0.1 at 110 mbar, +1.5 at 330 mbar, +2.5 at 600 mbar; rho 2: delta ln p -0.038, +0.0 at 110 mbar, +0.8 at 330 mbar, +1.4 at 600 mbar
+        He/H2 0.2: rho 0.5: delta ln p +0.061, -0.1 at 110 mbar, -1.3 at 330 mbar, -2.2 at 600 mbar; rho 1: delta ln p +0.048, -0.0 at 110 mbar, -1.0 at 330 mbar, -1.7 at 600 mbar; rho 2: delta ln p +0.028, -0.0 at 110 mbar, -0.6 at 330 mbar, -1.0 at 600 mbar
+
+1 to 3. delivered minus retrieved, K, every row of every dataset at its own latitude and level; the mean offset with its standard error, the RMS about it beside the rows' stated errors (median); within 5 deg of the equator and poleward of it; by 20 deg bands of planetographic latitude:
+  fletcher2016_fig4 110 mbar (the collision-induced continuum; 119 rows of 119; the row's width 1.31 in ln p; dates 2009-08-25/2009-09-30 to 2010-09-01/2010-10-08):
+      all: +1.45 +- 0.11 (RMS about it 1.24; 119 rows); the rows' stated errors, median 1.00 K
+      within 5 deg of the equator: +0.27 +- 0.26 (RMS about it 0.79; 9 rows); poleward of 5 deg: +1.55 +- 0.12 (RMS about it 1.22; 110 rows)
+      by latitude: -80 to -60: -0.00 +- 0.07 (RMS about it 0.11; 3 rows); -60 to -40: +0.38 +- 0.14 (RMS about it 0.57; 16 rows); -40 to -20: +0.74 +- 0.08 (RMS about it 0.33; 16 rows); -20 to +0: +0.28 +- 0.10 (RMS about it 0.39; 17 rows); +0 to +20: +0.81 +- 0.21 (RMS about it 0.81; 15 rows); +20 to +40: +2.20 +- 0.10 (RMS about it 0.50; 24 rows); +40 to +60: +2.87 +- 0.10 (RMS about it 0.47; 21 rows); +60 to +80: +3.60 +- 0.29 (RMS about it 0.77; 7 rows)
+      with the correction, rho 0.5 (delta ln p -0.1145; the retrieved T moves by +0.39 K on average, +0.12 to +0.60): all +1.07 +- 0.11 (RMS about it 1.17; 119 rows); within 5 deg +0.12 +- 0.26 (RMS about it 0.78; 9 rows)
+      with the correction, rho 1 (delta ln p -0.0946; the retrieved T moves by +0.32 K on average, +0.10 to +0.49): all +1.14 +- 0.11 (RMS about it 1.18; 119 rows); within 5 deg +0.15 +- 0.26 (RMS about it 0.78; 9 rows)
+      with the correction, rho 2 (delta ln p -0.0601; the retrieved T moves by +0.20 K on average, +0.06 to +0.31): all +1.25 +- 0.11 (RMS about it 1.20; 119 rows); within 5 deg +0.19 +- 0.26 (RMS about it 0.79; 9 rows)
+  fletcher2016_fig4 330 mbar (the collision-induced continuum; 119 rows of 119; the row's width 1.3 in ln p; dates 2009-08-25/2009-09-30 to 2010-09-01/2010-10-08):
+      all: +2.17 +- 0.08 (RMS about it 0.87; 119 rows); the rows' stated errors, median 1.00 K
+      within 5 deg of the equator: +1.96 +- 0.17 (RMS about it 0.51; 9 rows); poleward of 5 deg: +2.19 +- 0.09 (RMS about it 0.90; 110 rows)
+      by latitude: -80 to -60: +1.39 +- 0.18 (RMS about it 0.31; 3 rows); -60 to -40: +1.33 +- 0.09 (RMS about it 0.35; 16 rows); -40 to -20: +1.38 +- 0.10 (RMS about it 0.38; 16 rows); -20 to +0: +1.34 +- 0.12 (RMS about it 0.48; 17 rows); +0 to +20: +2.20 +- 0.11 (RMS about it 0.43; 15 rows); +20 to +40: +2.89 +- 0.05 (RMS about it 0.25; 24 rows); +40 to +60: +3.01 +- 0.09 (RMS about it 0.43; 21 rows); +60 to +80: +3.26 +- 0.32 (RMS about it 0.84; 7 rows)
+      with the correction, rho 0.5 (delta ln p -0.1145; the retrieved T moves by +2.42 K on average, +2.20 to +2.69): all -0.25 +- 0.07 (RMS about it 0.79; 119 rows); within 5 deg -0.43 +- 0.17 (RMS about it 0.52; 9 rows)
+      with the correction, rho 1 (delta ln p -0.0946; the retrieved T moves by +2.00 K on average, +1.82 to +2.22): all +0.17 +- 0.07 (RMS about it 0.81; 119 rows); within 5 deg -0.02 +- 0.17 (RMS about it 0.52; 9 rows)
+      with the correction, rho 2 (delta ln p -0.0601; the retrieved T moves by +1.27 K on average, +1.16 to +1.41): all +0.90 +- 0.08 (RMS about it 0.83; 119 rows); within 5 deg +0.70 +- 0.17 (RMS about it 0.51; 9 rows)
+  sinclair2014_fig8 145.1 mbar (the collision-induced continuum; 20 rows of 20; the row's width 1.35 in ln p; dates 2009-11-04 to 2010-10-18):
+      all: +0.01 +- 0.26 (RMS about it 1.16; 20 rows); the rows' stated errors, median 0.92 K
+      within 5 deg of the equator: -1.22 +- 0.19 (RMS about it 0.26; 2 rows); poleward of 5 deg: +0.14 +- 0.27 (RMS about it 1.14; 18 rows)
+      by latitude: -60 to -40: -0.29 +- 0.39 (RMS about it 0.56; 2 rows); -40 to -20: -0.94 +- 0.17 (RMS about it 0.33; 4 rows); -20 to +0: -0.14 +- 0.54 (RMS about it 1.08; 4 rows); +0 to +20: -0.01 +- 0.74 (RMS about it 1.48; 4 rows); +20 to +40: -0.10 +- 0.77 (RMS about it 1.08; 2 rows); +40 to +60: +1.32 +- 1.17 (RMS about it 1.66; 2 rows); +60 to +80: +1.31 +- 0.21 (RMS about it 0.30; 2 rows)
+      with the correction, rho 0.5 (delta ln p -0.1145; the retrieved T moves by +0.66 K on average, +0.42 to +0.91): all -0.65 +- 0.24 (RMS about it 1.09; 20 rows); within 5 deg -1.64 +- 0.19 (RMS about it 0.26; 2 rows)
+      with the correction, rho 1 (delta ln p -0.0946; the retrieved T moves by +0.55 K on average, +0.35 to +0.75): all -0.54 +- 0.25 (RMS about it 1.10; 20 rows); within 5 deg -1.57 +- 0.19 (RMS about it 0.26; 2 rows)
+      with the correction, rho 2 (delta ln p -0.0601; the retrieved T moves by +0.35 K on average, +0.22 to +0.48): all -0.34 +- 0.25 (RMS about it 1.12; 20 rows); within 5 deg -1.44 +- 0.19 (RMS about it 0.26; 2 rows)
+  sinclair2014_fig8 2.1 mbar (methane emission, no correction applied; 20 rows of 20; the row's width 2.29 in ln p; dates 2009-11-04 to 2010-10-18):
+      all: +6.48 +- 0.90 (RMS about it 4.01; 20 rows); the rows' stated errors, median 0.69 K
+      within 5 deg of the equator: +0.78 +- 0.73 (RMS about it 1.04; 2 rows); poleward of 5 deg: +7.11 +- 0.87 (RMS about it 3.69; 18 rows)
+      by latitude: -60 to -40: +3.25 +- 0.36 (RMS about it 0.52; 2 rows); -40 to -20: +4.40 +- 0.55 (RMS about it 1.11; 4 rows); -20 to +0: +6.50 +- 0.44 (RMS about it 0.88; 4 rows); +0 to +20: +4.22 +- 2.03 (RMS about it 4.06; 4 rows); +20 to +40: +7.41 +- 0.16 (RMS about it 0.22; 2 rows); +40 to +60: +7.87 +- 0.66 (RMS about it 0.94; 2 rows); +60 to +80: +15.98 +- 1.37 (RMS about it 1.94; 2 rows)
+      to first order a methane abundance error shifts the level by delta ln p = -delta ln q_CH4; with the delivered lapse rate (mean -6.7 K per unit ln p) a 20 percent error is 1.3 K here; the retrieval's methane 4.7e-03 (not stated in the paper; Fletcher value shown); not applied
+  sylvestre2015_fig7 10 mbar (methane emission, no correction applied; 18 rows of 18; the row's width 1.5 in ln p; dates 2010-02-13 to 2010-09-23):
+      all: -1.13 +- 0.82 (RMS about it 3.50; 18 rows); the rows' stated errors, median 2.05 K
+      within 5 deg of the equator: -2.60 +- 0.72 (RMS about it 1.25; 3 rows); poleward of 5 deg: -0.83 +- 0.97 (RMS about it 3.75; 15 rows)
+      by latitude: -20 to +0: -2.78 +- 0.42 (RMS about it 0.94; 5 rows); +0 to +20: -2.69 +- 0.80 (RMS about it 1.59; 4 rows); +20 to +40: -2.47 +- 0.33 (RMS about it 0.57; 3 rows); +40 to +60: -1.69 +- 1.30 (RMS about it 2.26; 3 rows); +60 to +80: +5.62 +- 1.81 (RMS about it 3.14; 3 rows)
+      to first order a methane abundance error shifts the level by delta ln p = -delta ln q_CH4; with the delivered lapse rate (mean -35.3 K per unit ln p) a 20 percent error is 7.1 K here; the retrieval's methane 4.5e-03 (stated); not applied
+  sylvestre2015_fig7 1 mbar (methane emission, no correction applied; 18 rows of 18; the row's width 1.5 in ln p; dates 2010-02-13 to 2010-09-23):
+      all: +4.47 +- 1.04 (RMS about it 4.43; 18 rows); the rows' stated errors, median 1.09 K
+      within 5 deg of the equator: +3.73 +- 3.12 (RMS about it 4.42; 2 rows); poleward of 5 deg: +4.57 +- 1.14 (RMS about it 4.56; 16 rows)
+      by latitude: -20 to +0: +2.69 +- 1.15 (RMS about it 2.57; 5 rows); +0 to +20: +2.60 +- 0.48 (RMS about it 0.96; 4 rows); +20 to +40: +2.99 +- 0.65 (RMS about it 1.13; 3 rows); +40 to +60: +3.10 +- 0.39 (RMS about it 0.68; 3 rows); +60 to +80: +12.81 +- 2.88 (RMS about it 4.99; 3 rows)
+      to first order a methane abundance error shifts the level by delta ln p = -delta ln q_CH4; with the delivered lapse rate (mean +2.5 K per unit ln p) a 20 percent error is 0.5 K here; the retrieval's methane 4.5e-03 (stated); not applied
+  by pressure, the mean offsets in order of level: 330 mbar (fletcher2016) +2.17; 145.1 mbar (sinclair2014) +0.01; 110 mbar (fletcher2016) +1.45; 10 mbar (sylvestre2015) -1.13; 2.1 mbar (sinclair2014) +6.48; 1 mbar (sylvestre2015) +4.47
+
+section 11c: the correction on the gradient rows, the latitude variation of (lapse rate times level shift), K per degree of planetocentric latitude, beside the rows' own gradient errors:
+  fletcher2016_fig4 110 mbar (33 rows; the rows' gradient errors median 0.1741 K/deg): rho 0.5: the correction +0.12 to +0.60 K; its gradient RMS 0.0136, largest -0.0352 at -24.2 (-20.0); over the rows' errors RMS 0.10, largest 0.36; rho 1: the correction +0.10 to +0.50 K; its gradient RMS 0.0113, largest -0.0291 at -24.2 (-20.0); over the rows' errors RMS 0.08, largest 0.30; rho 2: the correction +0.06 to +0.32 K; its gradient RMS 0.0072, largest -0.0185 at -24.2 (-20.0); over the rows' errors RMS 0.05, largest 0.19
+  fletcher2016_fig4 330 mbar (33 rows; the rows' gradient errors median 0.1741 K/deg): rho 0.5: the correction +2.20 to +2.68 K; its gradient RMS 0.0095, largest +0.0213 at -9.9 (-8.0); over the rows' errors RMS 0.06, largest 0.19; rho 1: the correction +1.82 to +2.22 K; its gradient RMS 0.0079, largest +0.0176 at -9.9 (-8.0); over the rows' errors RMS 0.05, largest 0.16; rho 2: the correction +1.15 to +1.41 K; its gradient RMS 0.0050, largest +0.0112 at -9.9 (-8.0); over the rows' errors RMS 0.03, largest 0.10
+  sinclair2014_fig8 145.1 mbar (11 rows; the rows' gradient errors median 0.0636 K/deg): rho 0.5: the correction +0.42 to +0.98 K; its gradient RMS 0.0079, largest +0.0117 at +35.4 (+30.0); over the rows' errors RMS 0.13, largest 0.21; rho 1: the correction +0.35 to +0.81 K; its gradient RMS 0.0065, largest +0.0097 at +35.4 (+30.0); over the rows' errors RMS 0.10, largest 0.17; rho 2: the correction +0.22 to +0.52 K; its gradient RMS 0.0041, largest +0.0061 at +35.4 (+30.0); over the rows' errors RMS 0.07, largest 0.11
+
+4. the vertical correlation of the residuals (each about its level's mean offset), for the rows of a dataset at one latitude and date at both of its levels:
+  fletcher2016_fig4, 110 mbar and 330 mbar (1.10 apart in ln p; 119 pairs): correlation +0.83; if it falls off exponentially, to 1/e at a lag of 6.0 in ln p; the row widths 1.31 and 1.3
+  sinclair2014_fig8, 145.1 mbar and 2.1 mbar (4.24 apart in ln p; 20 pairs): correlation +0.64; if it falls off exponentially, to 1/e at a lag of 9.5 in ln p; the row widths 1.35 and 2.29
+  sylvestre2015_fig7, 10 mbar and 1 mbar (2.30 apart in ln p; 8 pairs): correlation +0.93; if it falls off exponentially, to 1/e at a lag of 33.7 in ln p; the row widths 1.5 and 1.5
+
+5. radio against infrared where they meet: each Cassini radio profile as the fit reduced it (the model's composition, the fitted wind), averaged over the row's layer, minus the mean of the infrared rows within 3 deg of its latitude, K:
+  Rev 123E, +1.9 (+1.5), 0.10 to 1293 mbar:
+      fletcher2016_fig4 330 mbar: radio 95.75, infrared 94.41 +- 0.45 (5 rows, 2010-01-20/2010-02-26, 2010-04-04/2010-05-11, 2010-06-18/2010-07-25, 2010-07-25/2010-09-01, 2010-09-01/2010-10-08), radio minus infrared +1.34; with the correction rho 0.5: -1.05, rho 1: -0.63, rho 2: +0.09
+      sinclair2014_fig8 145.1 mbar: radio 88.05, infrared 89.23 +- 0.62 (2 rows, 2009-11-04, 2010-10-18), radio minus infrared -1.18; with the correction rho 0.5: -1.61, rho 1: -1.53, rho 2: -1.41
+      fletcher2016_fig4 110 mbar: radio 87.45, infrared 87.45 +- 0.45 (5 rows, 2010-01-20/2010-02-26, 2010-04-04/2010-05-11, 2010-06-18/2010-07-25, 2010-07-25/2010-09-01, 2010-09-01/2010-10-08), radio minus infrared +0.00; with the correction rho 0.5: -0.15, rho 1: -0.12, rho 2: -0.08
+      sylvestre2015_fig7 10 mbar: radio 104.40, infrared 106.12 +- 2.01 (1 rows, 2010-02-13), radio minus infrared -1.72; methane emission, no correction
+      sinclair2014_fig8 2.1 mbar: radio 140.11, infrared 139.42 +- 0.55 (2 rows, 2009-11-04, 2010-10-18), radio minus infrared +0.69; methane emission, no correction
+      sylvestre2015_fig7 1 mbar: radio 139.67, infrared 133.04 +- 0.99 (1 rows, 2010-02-13), radio minus infrared +6.63; methane emission, no correction
+  Rev 125I, -1.9 (-1.5), 0.10 to 149 mbar:
+      fletcher2016_fig4 330 mbar: the profile does not span the row's layer (172.28 to 632 mbar); 6 rows near
+      sinclair2014_fig8 145.1 mbar: the profile does not span the row's layer (73.88 to 285 mbar); 2 rows near
+      fletcher2016_fig4 110 mbar: the profile does not span the row's layer (57.14 to 212 mbar); 6 rows near
+      sylvestre2015_fig7 10 mbar: radio 105.11, infrared 106.12 +- 2.01 (1 rows, 2010-02-13), radio minus infrared -1.01; methane emission, no correction
+      sinclair2014_fig8 2.1 mbar: radio 141.27, infrared 139.42 +- 0.55 (2 rows, 2009-11-04, 2010-10-18), radio minus infrared +1.85; methane emission, no correction
+      sylvestre2015_fig7 1 mbar: radio 141.85, infrared 133.04 +- 0.99 (1 rows, 2010-02-13), radio minus infrared +8.81; methane emission, no correction
+  Rev 125E, +2.6 (+2.1), 0.10 to 1126 mbar:
+      fletcher2016_fig4 330 mbar: radio 96.89, infrared 94.41 +- 0.45 (5 rows, 2010-01-20/2010-02-26, 2010-04-04/2010-05-11, 2010-06-18/2010-07-25, 2010-07-25/2010-09-01, 2010-09-01/2010-10-08), radio minus infrared +2.48; with the correction rho 0.5: +0.09, rho 1: +0.50, rho 2: +1.22
+      sinclair2014_fig8 145.1 mbar: radio 88.32, infrared 89.23 +- 0.62 (2 rows, 2009-11-04, 2010-10-18), radio minus infrared -0.92; with the correction rho 0.5: -1.34, rho 1: -1.27, rho 2: -1.14
+      fletcher2016_fig4 110 mbar: radio 87.65, infrared 87.45 +- 0.45 (5 rows, 2010-01-20/2010-02-26, 2010-04-04/2010-05-11, 2010-06-18/2010-07-25, 2010-07-25/2010-09-01, 2010-09-01/2010-10-08), radio minus infrared +0.20; with the correction rho 0.5: +0.05, rho 1: +0.08, rho 2: +0.12
+      sylvestre2015_fig7 10 mbar: radio 103.86, infrared 107.96 +- 2.09 (1 rows, 2010-02-13), radio minus infrared -4.10; methane emission, no correction
+      sinclair2014_fig8 2.1 mbar: radio 138.90, infrared 139.42 +- 0.55 (2 rows, 2009-11-04, 2010-10-18), radio minus infrared -0.52; methane emission, no correction
+      sylvestre2015_fig7 1 mbar: radio 137.80, infrared 137.89 +- 1.09 (1 rows, 2010-02-13), radio minus infrared -0.09; methane emission, no correction
+
+Guerlet et al. (2018) Fig. 3, the 2010 map, a check in the same form: the delivered temperature over Sylvestre's row width at the four contour crossings read at Step 1, minus the contour's value, K:
+    110 K at 10 hPa, -12.6 (-10.2): delivered 107.6, minus the contour -2.4
+    110 K at 10 hPa, -10.6 (-8.6): delivered 107.0, minus the contour -3.0
+    140 K at 1 hPa, -4.8 (-3.9): delivered 140.9, minus the contour +0.9
+    140 K at 1 hPa, +7.7 (+6.2): delivered 142.7, minus the contour +2.7

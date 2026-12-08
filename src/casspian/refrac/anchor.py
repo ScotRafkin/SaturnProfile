@@ -24,11 +24,13 @@ from dataclasses import dataclass
 from typing import Callable
 
 import numpy as np
+from scipy.interpolate import CubicSpline
 
 from casspian.lib import geoid as gd
 from casspian.lib import latitude as lat
 from casspian.lib.control import ReductionInputs, ReductionManifest
 from casspian.lib.gravity import g_eff_vector, validated_degrees
+from casspian.lib.windfield import VERTICAL_READINGS
 
 __all__ = [
     "AnchorConvergenceError",
@@ -36,6 +38,7 @@ __all__ = [
     "GeoidSetup",
     "freeze_anchor",
     "geoid_setup",
+    "wind_column",
     "wind_of_latitude",
 ]
 
@@ -122,6 +125,32 @@ def wind_of_latitude(wind):
         return np.reshape(np.interp(phi, latitude, u), phi.shape)
 
     return u_of_phi
+
+
+def wind_column(wind, phi_rad, pressure_Pa, vertical="linear"):
+    """`u_total` of a kind W dataset at the planetocentric latitude `phi_rad` and at each of `pressure_Pa`: the wind
+    above and below an anchor (SPEC_24 section 11n).
+
+    Linear in latitude on the file's own grid at each of its pressure nodes, as `wind_of_latitude` reads the
+    reference level, then read in `ln p` between the nodes by `vertical`, one of `lib.windfield.VERTICAL_READINGS`:
+    the same field `lib.windfield.WindField` returns. Under the linear reading a file whose wind does not change
+    with pressure returns `wind_of_latitude`'s value at every pressure exactly. A pressure outside the file's grid
+    is refused."""
+    if vertical not in VERTICAL_READINGS:
+        raise ValueError(f"the wind's vertical reading {vertical!r} is not one of {VERTICAL_READINGS}")
+    latitude = np.radians(np.asarray(wind["latitude_planetocentric_deg"].values, dtype="float64"))
+    nodes = np.asarray(wind["pressure_Pa"].values, dtype="float64")
+    u = np.asarray(wind["u_total_ms"].values, dtype="float64")
+    in_latitude, in_pressure = np.argsort(latitude), np.argsort(nodes)
+    nodes = nodes[in_pressure]
+    at = np.asarray(pressure_Pa, dtype="float64")
+    if at.min() < nodes[0] or at.max() > nodes[-1]:
+        raise ValueError(f"the wind is asked for between {at.min():g} and {at.max():g} Pa, outside the file's grid "
+                         f"[{nodes[0]:g}, {nodes[-1]:g}] Pa; the field is not extended")
+    column = np.array([np.interp(float(phi_rad), latitude[in_latitude], u[in_latitude, k]) for k in in_pressure])
+    if vertical == "spline":
+        return CubicSpline(np.log(nodes), column, bc_type="not-a-knot")(np.log(at))
+    return np.interp(np.log(at), np.log(nodes), column)
 
 
 def geoid_setup(inputs: ReductionInputs, manifest: ReductionManifest) -> GeoidSetup:

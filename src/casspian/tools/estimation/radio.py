@@ -1,6 +1,7 @@
 """Observation type: radio targets of one anchor. SPEC_19 section 2 item 2, section 3 deliverable 2.
 
-**Data.** Each profile's kind T, the reduction's own input, read at the target's delivered pressures; with
+**Data.** Each profile's kind T, the reduction's own input, or the profile as the fit reduced it from its kind N
+under its own assumptions (`driver.reduce_profiles`), read at the target's delivered pressures; with
 its temperature uncertainty from kind T, or from a file named beside it where its registered kind T carries none
 (Lindal's, REVIEW_21_step0). The fit holds none of a source's errors (SPEC_21 section 1 item 5).
 **Operator.** `ln T_delivered` from a transfer run to the target; linearized as `int w Delta s dphi` along
@@ -27,6 +28,7 @@ reads the offset and its covariance after the solve.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -80,6 +82,14 @@ def read_profile(profile: Profile):
         raise ValueError(f"{profile.name}: its kind T carries no uncertainty at some levels and no file names one")
     order = np.argsort(p)
     return p[order], T[order], s[order]
+
+
+def stated_limit(thermo) -> float:
+    """The lowest pressure at which a profile gives rows. A profile whose source states an assumed upper boundary
+    gives none at pressures below `e p_b`, where it is still the assumption (SPEC_24 section 11a item J); zero where
+    its kind T states no boundary."""
+    with xr.open_dataset(thermo) as th:
+        return math.e * float(th.attrs["boundary_pressure_Pa"]) if "boundary_temperature_K" in th.attrs else 0.0
 
 
 def correlation(a, b, length, form="matern32"):
@@ -194,7 +204,7 @@ class RadioTargets:
 
     def __init__(self, reference: Profile, targets, correlation_x, floor_K, representativeness: Representativeness,
                  correlation_form="matern32", floor_correlation_x=0.0, floor_correlation_form="exponential",
-                 average_layers=False):
+                 average_layers=False, reduced=None, limits=None):
         self.reference = reference
         self.targets = tuple(targets)
         self.anchor_latitude_deg = float(reference.latitude_deg)
@@ -207,7 +217,13 @@ class RadioTargets:
         self.shared = None   #: the shared anchor term of the last block, its rows the block's
         self.reference_term = None   #: the last layer block's `ReferenceTerm`; None without `average_layers`
         self.rep = representativeness
-        self.profiles = {p.name: read_profile(p) for p in (reference, *self.targets)}
+        # `reduced`: profiles the fit holds under its own assumptions, `(pressure, temperature, uncertainty)` by
+        # name, in place of their kind T (SPEC_24 section 11i item 1).
+        reduced = reduced or {}
+        self.profiles = {p.name: reduced[p.name] if p.name in reduced else read_profile(p)
+                         for p in (reference, *self.targets)}
+        # `limits`: the lowest pressure of a reduced profile's rows, where its boundary pressure is the fit's own.
+        self.limit_Pa = {p.name: (limits or {}).get(p.name, stated_limit(p.thermo)) for p in (reference, *self.targets)}
         self.observed = {name: {"pressure_mbar": v[0] / 100.0, "temperature_K": v[1], "temperature_uncertainty_K": v[2]}
                          for name, v in self.profiles.items()}
 
@@ -216,11 +232,14 @@ class RadioTargets:
         pp, _, s = self.profiles[name]
         return np.interp(np.log(p), np.log(pp), s)
 
-    def delivered(self, basis, products, unit_weight, lat_wind, nodes_Pa=None) -> dict:
+    def delivered(self, basis, products, unit_weight, lat_wind, nodes_Pa=None, wind_change=None) -> dict:
         """Each target's delivered profile at one linearization, every level: `{name: (p, ln T, H, labels,
         H_forward)}`, with `H` the rows of `ln T` against the state, `int w Delta s dphi` along the path (SPEC_17).
         Increasing pressure. With the wind grid's pressure nodes, `H_forward` is the same rows with the shear as the
-        forward run sees it, linear wind in `ln p` between the nodes (SPEC_21 v0.5 section 1 item 1b); else None."""
+        forward run sees it, linear wind in `ln p` between the nodes (SPEC_21 v0.5 section 1 item 1b); else None.
+        With `wind_change` (`gradient.WindTermChange` on the run's labels), both carry the wind term's change with the
+        whole state as well, `int delta a dphi` along the path (SPEC_24 section 11a item G), and are rows of the
+        whole state."""
         out = {}
         for target in self.targets:
             product = products[target.name]
@@ -232,8 +251,13 @@ class RadioTargets:
             lat_part = path_integral(lat_wind, weight, basis, self.anchor_latitude_deg, target.latitude_deg)
             H = basis.row(lat_part, basis.x_matrix(labels))
             order = np.argsort(p)
-            H_forward = None if nodes_Pa is None else basis.row(lat_part, basis.x_matrix_forward(labels, nodes_Pa))[order]
-            out[target.name] = (p[order], np.log(T[order]), H[order], labels[order], H_forward)
+            H_forward = None if nodes_Pa is None else basis.row(lat_part, basis.x_matrix_forward(labels, nodes_Pa))
+            if wind_change is not None:
+                added = wind_change.rows(basis, self.anchor_latitude_deg, target.latitude_deg)
+                H = basis.pad(H) + added
+                H_forward = None if H_forward is None else basis.pad(H_forward) + added
+            out[target.name] = (p[order], np.log(T[order]), H[order], labels[order],
+                                None if H_forward is None else H_forward[order])
         return out
 
     def block(self, basis, products, unit_weight, lat_wind, delivered=None, nodes_Pa=None) -> Blocks:
@@ -250,7 +274,7 @@ class RadioTargets:
             p, lnT, H, labels = delivered[target.name][:4]
             pp, TT, _ = self.profiles[target.name]
             T_obs = interp_ln_p(pp, TT, p)
-            keep = np.isfinite(T_obs)
+            keep = np.isfinite(T_obs) & (p >= max(self.limit_Pa[target.name], self.limit_Pa[self.reference.name]))
             ap, aT, _ = self.profiles[self.reference.name]
             T_a = interp_ln_p(ap, aT, labels)
             pk, lk = p[keep], labels[keep]
@@ -309,7 +333,8 @@ class RadioTargets:
             pp, TT, _ = self.profiles[target.name]
             W_obs, cov_obs = layer_mean(np.log(pp), edges)
             W, cov_del = layer_mean(np.log(p), edges)
-            keep = cov_obs & cov_del
+            keep = cov_obs & cov_del & (np.exp(edges[:-1]) >= max(self.limit_Pa[target.name],
+                                                                    self.limit_Pa[self.reference.name]))
             W_obs, W = W_obs[keep], W[keep]
             y = W_obs @ np.log(TT)
             T_rows, T_a = held(pp, TT, p), held(ap, aT, labels)

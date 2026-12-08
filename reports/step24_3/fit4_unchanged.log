@@ -1,0 +1,28 @@
+voyager_fit_4's linearization at its final state and its solve, the code now by its defaults against the code before Step 3 (SPEC_24 section 11i item 1)
+  before: C:\Users\srafkin\SaturnProfile\reports\step24_3\code_before\src\casspian\__init__.py
+  now:    C:\Users\srafkin\SaturnProfile\src\casspian\__init__.py
+  seconds, linearization and solve: before 1002 and 3; now 1139 and 2
+
+  prior            (1714, 1714)   equal in every value
+  u_total          (361, 141)     equal in every value
+  u_reference      (361,)         equal in every value
+  y                (590,)         equal in every value
+  h                (590,)         DIFFERS, largest |difference| 5.424e-04
+  H                (590, 1714)    DIFFERS, largest |difference| 7.004e-07
+  R                (590, 590)     DIFFERS, largest |difference| 2.147e-06
+  group_pattern    (590,)         equal in every value
+  radio_rows       ()             equal in every value
+  z                (5775,)        DIFFERS, largest |difference| 1.089e-02
+  D                (5775, 1714)   DIFFERS, largest |difference| 1.527e-05
+  excess           (74, 120)      DIFFERS, largest |difference| 1.089e-02
+  rows             (74, 120)      equal in every value
+  reference_margin (75,)          DIFFERS, largest |difference| 1.118e-02
+  settled_y        (870,)         DIFFERS
+  settled_h        (870,)         DIFFERS
+  settled_H        (870, 1714)    DIFFERS
+  settled_R        (870, 870)     DIFFERS
+  state            (1714,)        DIFFERS, largest |difference| 3.054e+01
+  weights          (870,)         DIFFERS
+  weighted_R       (870, 870)     DIFFERS
+  start            (1714,)        equal in every value
+  every array equal: NO

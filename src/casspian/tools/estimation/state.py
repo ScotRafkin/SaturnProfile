@@ -92,8 +92,9 @@ class Basis:
         return self.ref_matrix(latitude_deg) @ np.asarray(state, dtype="float64")[self.size:]
 
     def pad(self, matrix):
-        """Rows written on the shear's coefficients, `(m, size)`, as rows of the whole state, `(m, total)`."""
-        if self.n_ref == 0:
+        """Rows written on the shear's coefficients, `(m, size)`, as rows of the whole state, `(m, total)`. Rows
+        already of the whole state pass."""
+        if self.n_ref == 0 or matrix.shape[1] == self.total:
             return matrix
         return np.hstack([matrix, np.zeros((matrix.shape[0], self.n_ref))])
 

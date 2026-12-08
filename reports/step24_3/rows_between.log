@@ -1,0 +1,48 @@
+Between adjacent rows of a group: the retrieved temperature's change, the fit's model's, and their difference.
+Gaps of the row spacing the control file names, and wider ones. Latitudes planetocentric.
+
+cassini, fletcher2016_fig4 110 mbar: 33 rows from -68.0 to +60.0, median spacing 4.0 deg, 0 wider gaps
+  the model's change minus the retrieved one, per gap: RMS 0.33 K, largest +0.72 K between +0.0 and +4.0
+  the model's gradient on its own grid minus the observed: at the rows RMS 0.030 K/deg; at every grid latitude between them, against the observed read linearly between rows, RMS 0.077, largest +0.230 K/deg at -10.5
+  the sum over the gaps from the first row to the last: retrieved -6.13 K, the model -2.54 K
+
+cassini, fletcher2016_fig4 330 mbar: 33 rows from -68.0 to +60.0, median spacing 4.0 deg, 0 wider gaps
+  the model's change minus the retrieved one, per gap: RMS 0.20 K, largest +0.50 K between -4.0 and +0.0
+  the model's gradient on its own grid minus the observed: at the rows RMS 0.028 K/deg; at every grid latitude between them, against the observed read linearly between rows, RMS 0.053, largest +0.180 K/deg at -10.5
+  the sum over the gaps from the first row to the last: retrieved -2.00 K, the model -0.05 K
+
+cassini, sinclair2014_fig8 145.1 mbar: 11 rows from -40.0 to +60.0, median spacing 10.0 deg, 0 wider gaps
+  the model's change minus the retrieved one, per gap: RMS 1.29 K, largest +2.54 K between +0.0 and +10.0
+  the model's gradient on its own grid minus the observed: at the rows RMS 0.050 K/deg; at every grid latitude between them, against the observed read linearly between rows, RMS 0.167, largest -0.421 K/deg at -7.5
+  the sum over the gaps from the first row to the last: retrieved -5.38 K, the model -2.92 K
+
+cassini, sinclair2014_fig8 2.1 mbar: 11 rows from -40.0 to +60.0, median spacing 10.0 deg, 0 wider gaps
+  the model's change minus the retrieved one, per gap: RMS 3.27 K, largest +6.54 K between +0.0 and +10.0
+  the model's gradient on its own grid minus the observed: at the rows RMS 0.021 K/deg; at every grid latitude between them, against the observed read linearly between rows, RMS 0.329, largest +1.299 K/deg at +46.5
+  the sum over the gaps from the first row to the last: retrieved -15.03 K, the model -3.67 K
+
+cassini, sylvestre2015_fig7 1 mbar: 16 rows from -14.5 to +67.0, median spacing 5.0 deg, 2 wider gaps
+  the model's change minus the retrieved one, per gap: RMS 1.70 K, largest +5.00 K between +43.0 and +53.0; over the wider gaps alone RMS 4.42 K
+  the model's gradient on its own grid minus the observed: at the rows RMS 0.018 K/deg; at every grid latitude between them, against the observed read linearly between rows, RMS 0.344, largest +1.322 K/deg at +46.5
+  the sum over the gaps from the first row to the last: retrieved -12.67 K, the model -2.53 K
+
+cassini, sylvestre2015_fig7 10 mbar: 16 rows from -14.5 to +67.0, median spacing 5.0 deg, 2 wider gaps
+  the model's change minus the retrieved one, per gap: RMS 1.62 K, largest +6.03 K between +43.0 and +53.0; over the wider gaps alone RMS 4.33 K
+  the model's gradient on its own grid minus the observed: at the rows RMS 0.015 K/deg; at every grid latitude between them, against the observed read linearly between rows, RMS 0.259, largest +1.102 K/deg at +48.0
+  the sum over the gaps from the first row to the last: retrieved -14.00 K, the model -6.16 K
+
+voyager, iris_temperatures 110 mbar: 38 rows from -88.0 to +72.0, median spacing 4.0 deg, 3 wider gaps
+  the model's change minus the retrieved one, per gap: RMS 0.65 K, largest -1.61 K between -56.0 and -48.0; over the wider gaps alone RMS 1.11 K
+  the model's gradient on its own grid minus the observed: at the rows RMS 0.033 K/deg; at every grid latitude between them, against the observed read linearly between rows, RMS 0.180, largest -0.794 K/deg at -52.0
+  the sum over the gaps from the first row to the last: retrieved -11.20 K, the model -6.86 K
+
+voyager, iris_temperatures 290 mbar: 38 rows from -88.0 to +72.0, median spacing 4.0 deg, 3 wider gaps
+  the model's change minus the retrieved one, per gap: RMS 0.44 K, largest -1.10 K between -32.0 and -24.0; over the wider gaps alone RMS 0.97 K
+  the model's gradient on its own grid minus the observed: at the rows RMS 0.016 K/deg; at every grid latitude between them, against the observed read linearly between rows, RMS 0.124, largest -0.506 K/deg at -52.0
+  the sum over the gaps from the first row to the last: retrieved -3.60 K, the model -3.05 K
+
+voyager, iris_temperatures 730 mbar: 38 rows from -88.0 to +72.0, median spacing 4.0 deg, 3 wider gaps
+  the model's change minus the retrieved one, per gap: RMS 0.35 K, largest -0.68 K between +4.0 and +8.0; over the wider gaps alone RMS 0.48 K
+  the model's gradient on its own grid minus the observed: at the rows RMS 0.031 K/deg; at every grid latitude between them, against the observed read linearly between rows, RMS 0.063, largest -0.323 K/deg at -28.0
+  the sum over the gaps from the first row to the last: retrieved -1.76 K, the model -1.14 K
+

@@ -83,8 +83,9 @@ def main():
     problem = driver.read_control(CONTROL)
     say(f"SPEC_22 Step 1b item 4: the stability rows at every latitude, sized from voyager_fit_2's final linearization")
     say(f"reading the control file and building the prior: {time.time() - start:.0f} s")
-    problem.gradients.systematic = {k: Systematic(v, problem.systematic_length_deg, problem.systematic_form)
-                                    for k, v in kept["sizes"].items() if v > 0.0}
+    # The sizes by the levels' order: each dataset has its own length and form, and a group's label is its data
+    # file's stem (SPEC_24 section 5; restated at SPEC_24 Step 3, values unchanged).
+    problem.gradients.size(dict(zip([v.name for v in problem.gradients.levels], kept["sizes"].values())))
     problem.radio.layer_block(kept["delivered"], problem.pressure)
     fit = SimpleNamespace(state=kept["state"], final=SimpleNamespace(blocks=kept["blocks"], shared=kept["shared"],
                                                                      reference_term=problem.radio.reference_term))

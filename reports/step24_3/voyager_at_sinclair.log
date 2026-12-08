@@ -1,0 +1,7 @@
+Sinclair et al. (2014), the equator, 2.1 mbar: 140.15 K (stated error 0.88 K) in the Cassini epoch; his Table 2 gives it 7.1 +/- 1.2 K warmer than IRIS, so 1980 is 133.05 K by his retrieval
+the row's width 2.29 in ln p about 2.1 mbar: 0.683 to 6.46 mbar sampled, a uniform mean in ln p
+
+voyager_fit_4's product over that width: at the equator 125.25 K; the mean of its latitudes within 5 deg (-5.0, -2.5, +0.0, +2.5, +5.0; his bins are 10 deg wide) 125.81 K; at 2.1 mbar itself, at the equator, 124.59 K
+  against the 1980 value implied: -7.80 K (-6.5 of the table's 1.2 K)
+cassini_fit_1's product over that width: at the equator 140.20 K; the mean of its latitudes within 5 deg (-5.0, -2.5, +0.0, +2.5, +5.0; his bins are 10 deg wide) 140.85 K; at 2.1 mbar itself, at the equator, 142.37 K
+  against his Cassini value: +0.05 K

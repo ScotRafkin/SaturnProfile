@@ -1,0 +1,31 @@
+cassini_fit_1 read, its radio profiles reduced inside the fit: 191 s
+
+1. Reduced inside the fit against Step 2's run under the model's composition, every level:
+  Rev 123E (rev123e): 414 levels, 0.09910 to 1289.8 mbar; pressure and temperature equal in every value; the source's uncertainty at the same level equal in every value
+      against its kind T at the same level: temperature -3.523 to +0.000 percent, top level 146.450 K against 146.450 K
+  Rev 125I (rev125i): 320 levels, 0.09910 to 148.1 mbar; pressure and temperature equal in every value; the source's uncertainty at the same level equal in every value
+      against its kind T at the same level: temperature -3.519 to +0.000 percent, top level 150.130 K against 150.130 K
+  Rev 125E (rev125e): 408 levels, 0.09910 to 1123.4 mbar; pressure and temperature equal in every value; the source's uncertainty at the same level equal in every value
+      against its kind T at the same level: temperature -3.522 to +0.000 percent, top level 149.130 K against 149.130 K
+
+2. The rows each profile gives:
+  Rev 123E: no row below 26.938 Pa (e p_b); layers it spans 41, of them below the limit of it and the reference 36, 0.3162 to 1258.9 mbar
+  Rev 125I: no row below 26.938 Pa (e p_b); layers it spans 31, of them below the limit of it and the reference 26, 0.3162 to 125.89 mbar
+  Rev 125E: no row below 26.938 Pa (e p_b); layers it spans 40, of them below the limit of it and the reference 35, 0.3162 to 1000 mbar
+
+3. The fit's anchor, derived under the same run, carried back to the reference's own latitude under the base wind:
+  1 point(s) per layer (456 levels), the base run's wind: delivered minus reduced on 41 layer means, RMS 0.0046 K, largest 0.0092 K at 0.3548 mbar; top level 146.450 K at 9.9100 Pa (reduced 146.450 K at 9.9100 Pa)
+  1 point(s) per layer (456 levels), the wind of the start, on the basis: delivered minus reduced on 41 layer means, RMS 0.0136 K, largest 0.0285 K at 8.913 mbar; top level 146.450 K at 9.9100 Pa (reduced 146.450 K at 9.9100 Pa)
+  2 point(s) per layer (497 levels), the base run's wind: delivered minus reduced on 41 layer means, RMS 0.0046 K, largest 0.0092 K at 0.3548 mbar; top level 146.450 K at 9.9100 Pa (reduced 146.450 K at 9.9100 Pa)
+  2 point(s) per layer (497 levels), the wind of the start, on the basis: delivered minus reduced on 41 layer means, RMS 0.0136 K, largest 0.0284 K at 8.913 mbar; top level 146.450 K at 9.9100 Pa (reduced 146.450 K at 9.9100 Pa)
+  4 point(s) per layer (579 levels), the base run's wind: delivered minus reduced on 41 layer means, RMS 0.0046 K, largest 0.0092 K at 0.3548 mbar; top level 146.450 K at 9.9100 Pa (reduced 146.450 K at 9.9100 Pa)
+  4 point(s) per layer (579 levels), the wind of the start, on the basis: delivered minus reduced on 41 layer means, RMS 0.0134 K, largest 0.0272 K at 8.913 mbar; top level 146.450 K at 9.9100 Pa (reduced 146.450 K at 9.9100 Pa)
+  the anchors' own smallest stability margin: 1 point(s) +0.0186, 2 point(s) +0.0186, 4 point(s) +0.0186
+
+4. The composition every run names:
+  rev123e_reduced.toml: ../../../../data_static/composition/model_composition.nc (the model composition file)
+  rev125e_reduced.toml: ../../../../data_static/composition/model_composition.nc (the model composition file)
+  rev125i_reduced.toml: ../../../../data_static/composition/model_composition.nc (the model composition file)
+  the runs of part 3: the model composition file, every one
+
+all checks: PASS; 887 s in all

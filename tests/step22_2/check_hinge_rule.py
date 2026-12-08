@@ -65,8 +65,9 @@ def main():
     HERE.mkdir(parents=True, exist_ok=True)
     kept = pickle.load(open("reports/step22_1/final.pkl", "rb"))
     problem = driver.read_control(CONTROL)
-    problem.gradients.systematic = {k: Systematic(v, problem.systematic_length_deg, problem.systematic_form)
-                                    for k, v in kept["sizes"].items() if v > 0.0}
+    # The sizes by the levels' order: each dataset has its own length and form, and a group's label is its data
+    # file's stem (SPEC_24 section 5; restated at SPEC_24 Step 3, values unchanged).
+    problem.gradients.size(dict(zip([v.name for v in problem.gradients.levels], kept["sizes"].values())))
     state = np.asarray(kept["state"], dtype="float64")
     blocks = kept["blocks"]
     data = blocks.groups != STABILITY

@@ -1,9 +1,9 @@
 # SPEC 24. The first Cassini epoch: the equinox before the storm
 
-Version 0.9, 5 December 2026. Author of record: S. Rafkin. **Status: accepted by the author at v0.2
+Version 0.16, 8 December 2026. Author of record: S. Rafkin. **Status: accepted by the author at v0.2
 with his rulings (§11). Step 0 accepted (REVIEW_24_step0) and ruled (§11a); Step 1 accepted
 (REVIEW_24_step1); Step 2 stopped and ruled (§11b, REVIEW_24_step2_stop), resumed, reviewed and ruled (§11e,
-REVIEW_24_step2; §11f, REVIEW_24_step2c), and accepted. §11a, §11b, §11e, §11f and §11g govern any older wording below.** §11c adds one sizing to Step 3; §11d replaces the cloud winds' table and
+REVIEW_24_step2; §11f, REVIEW_24_step2c), and accepted. §11a, §11b, §11e, §11f, §11g, §11h, §11i, §11j, §11k, §11l, §11m and §11n govern any older wording below.** §11c adds one sizing to Step 3; §11d replaces the cloud winds' table and
 error on the source's reply.
 Depends on SPEC_23 and SPEC_R2 (closed at v1.0); `docs/CASSPIAN_Cassini_Epoch_Brief_2026-12-03.md`,
 `docs/CASSPIAN_Cassini_Survey_2026-12-03.md` and `docs/CASSPIAN_Cassini_Figure_Inventory_2026-12-04.md`.
@@ -391,7 +391,7 @@ it.
 3. **Convergence** under the existing stopping rule, `n` by the tabulation rule.
 4. **Stability:** no layer of the wind grid over the normal adiabat in the product's section or
    runs, read with the spline, and the least stable within 0.002 of it.
-5. **Closure** at the two targets within 0.1 K on layer means.
+5. **Closure** at the two targets within the tabulation tolerance, 0.2 K, on layer means (§11n item 4).
 6. **Two starts:** from the prior mean and from `voyager_fit_4`'s wind, the delivered temperature and
    wind agree within 0.2 posterior sd everywhere.
 7. **The reference swap:** each of the other two profiles as reference; the delivered change against
@@ -403,7 +403,8 @@ it.
    - the posterior sd of the wind at 1 bar, 100 mbar and 10 mbar against latitude;
    - the limb rows' residuals near 0.5 hPa beside Guerlet's 2.5 K waves;
    - the margin between delivered levels;
-   - the composition correction of §11c, sized on every temperature-row dataset.
+   - the composition correction of §11c, sized on every temperature-row dataset;
+   - the infrared datasets' absolute temperatures against the delivered field (§11h).
 9. **For the author, absolute first.**
    - The three profiles with both hydrogen adiabats, then delivered minus observed.
    - The section, zonal wind shaded under temperature contours, and its posterior sd.
@@ -673,6 +674,248 @@ On REPORT_24_widths, REVIEW_24_widths_stop, REPORT_24_widths_b and REVIEW_24_wid
    side on 6. Near 40 N the errors stay at 34 to 39 m/s, above Sayanagi's 20 to 30, where the
    drawing shows one wide trough; kept as the rule gives them.
 
+## 11h. The infrared's absolute temperatures, measured at Step 3 (author, 5 December)
+
+The fit uses every thermal infrared dataset as gradients along isobars (§5), so a dataset's absolute
+level never enters. The author is weighing whether the absolute values should enter, as rows or as
+profiles in the manner of the radio, with an offset per dataset and the composition corrected to
+first order. A specification after SPEC_24 decides. **Step 3 measures what it would build on.
+Report only: the fit, its rows and its acceptance are unchanged.**
+
+1. **Delivered minus retrieved,** for every temperature-row dataset (Sinclair, Fletcher, Sylvestre),
+   at each row's latitude and level, the delivered temperature smoothed by the dataset's row width
+   as the gradient operator smooths it. Guerlet's contours as a check, in the same form.
+2. **By spectral region,** since the composition enters differently:
+   - levels set by the collision-induced continuum (Sinclair's 145.1 mbar, Fletcher's 110 and
+     330 mbar): with the first-order correction of §11c applied, and without it;
+   - levels set by methane emission (Sinclair's 2.1 mbar, Sylvestre's 10 and 1 hPa): without
+     correction, so labeled. To first order a methane abundance error shifts the level by
+     `delta ln p = -delta ln q_CH4` (one power, not one half), at fixed gravity and molar mass; each
+     dataset's assumed methane abundance and profile reported from its paper, not applied.
+3. **Reported per dataset and region:** the mean offset and its standard error; the RMS about the
+   offset, against the rows' stated errors; the offset against latitude and against pressure; and
+   separately within 5 deg of the equator, where the radio sets the level, and poleward of 5 deg,
+   where only the gradients carry it.
+4. **The vertical correlation of the residuals,** for each dataset with more than one level at a
+   latitude: the lag in `ln p` at which it falls to 1/e, against the dataset's row width. This tells
+   whether absolute values would need a vertical error correlation, as a profile does, or can stand
+   as independent rows.
+5. **Radio against infrared where they meet:** each Cassini radio profile under the model's
+   composition against the infrared rows nearest it in latitude (within 3 deg), by level, with the
+   same corrections. This is the comparison that bears on helium (§11b item 2); reported, not
+   interpreted as a helium value here.
+
+## 11i. Ruled by the author on the Step 3a stop, 7 December
+
+On REPORT_24_step3a and REVIEW_24_step3a_stop. Acceptance 1 (every part of `voyager_fit_4`'s
+linearization equal without the new derivative) and the algebra check of the wind term's change are
+accepted.
+
+1. **Data stay independent of the model's assumptions; the fit applies them at run time** (author).
+   The fit had taken the reference's own reduction as the model's world: right for Lindal, but for
+   Rev 123E every pass would have run under Schinder's composition and gravity and compared with
+   profiles 3.5 percent too warm, against §6 item 2 and §11b.
+   - Ingest and general tools produce data that do not depend on the model's choices: for radio the
+     refractivity (kind N) with the source's error and its stated upper boundary, which are
+     properties of the data; for the infrared the published temperatures with the retrieval's
+     assumed composition beside them.
+   - The fit reduces each profile's refractivity under the run's own composition and gravity when it
+     starts (the shared reduction; the source's sigma at the same level; the upper boundary held as
+     §11f item 1), and builds from that its reference and the radio rows' observed values. Every run
+     of the fit names the model composition file. Nothing upstream is rebuilt when the model's
+     assumptions change. No new key.
+   - The infrared is corrected in the fit in one step, from the retrieval's composition to the
+     model's (the author's suggestion of a nominal normalization at ingest, simplified so a
+     first-order correction is applied once). For the observation-forms specification; SPEC_24's
+     gradient rows are unchanged.
+   - Acceptance: `voyager_fit_4` unchanged in every value; each Cassini profile reduced inside the
+     fit equal to Step 2's model-composition run at every level.
+2. **The wind term's change is off by default.** Its finite-difference check failed for a move of the
+   reference wind: right in pattern (correlation 0.89) and about four times too large (slope 0.26),
+   pointing at a missing companion part, most likely the balance weight's own change with the wind.
+   The forward model keeps the wind term in full in every run; only the fit's slopes leave out its
+   change, as `voyager_fit_4`'s did. The effect is 0.015 K for 16 m/s of reference wind, under the
+   0.3 K floor by a factor of 20. The companion part is diagnosed as a report only, not holding the
+   fit. §11a item G and Step 3's deliverable of the derivative are amended to this.
+3. **Rows no denser than the data:** per entry, `sample_deg` the larger of 4 deg and the dataset's
+   median latitude spacing, `gap_deg` half of it, the rule in a comment; rows against distinct
+   latitudes reported per dataset and level. Fletcher's stated errors (a gradient error twice the
+   scatter's) stand by §11a item E, a comment.
+4. **Housekeeping:** the acceptance scripts of Steps 21 to 23 restated to the per-dataset size, their
+   values unchanged, run at Step 3's commit; the wind file's attributes named for IRIS renamed in the
+   observation-forms specification.
+
+## 11j. Ruled by the author on Step 3b, 7 December
+
+On REPORT_24_step3b and REVIEW_24_step3b. Both acceptances of §11i item 1 are accepted:
+`voyager_fit_4` equal in every value; each Cassini profile reduced inside the fit equal to Step 2's
+model-composition run at every level.
+
+1. **Where a target's data are: `manifest` in `[[radio.target]]`.** An entry naming `thermo` is used
+   as that kind T states it; an entry naming `manifest` and no `thermo` is reduced in the fit from the
+   kind N its manifest names. The targets are input data to every fit, the production fit included;
+   the key stays in the control file a user edits to add a radio profile. An existing key in one more
+   table, with the meaning it has for the reference. For later: once a model choice differs from
+   Lindal's, his and Kliore's profiles go through `manifest` too, so one path serves every profile.
+2. **Wind and effective gravity consistent in the end result** (author). The reduction forms pressure
+   from refractivity with the effective gravity under the wind at the profile's latitude (about 1.5
+   percent of gravity at the equator for 400 m/s). The profiles are reduced again at every pass under
+   the current state's wind, before that pass's linearization, so at convergence they are reduced
+   under the fitted wind. The derivative of the observed values with the wind is left out, as the
+   wind term's change is (§11i item 2); it affects the path, not the end point. The change of the
+   reduced profiles from the first pass to the last is reported, with its effect on the delivered
+   field. The product run is consistent by construction.
+3. **Built without being named, accepted:** §11a item J in the code (no radio row above `e p_b`; for a
+   reduced profile `p_b` is the run's own, since the boundary holds the temperature); `[prior]
+   temperature_profile` optional, the prior then linearized at the reference as the fit holds it.
+4. **`sample_deg` is the median spacing as computed,** not rounded (Sylvestre 4.8 deg, `gap_deg`
+   2.4).
+5. **Action list for Step 3's commit:** the acceptance scripts of Steps 21 to 23 and `tests/step19_1`
+   restated to the per-dataset sizes and thickness, values unchanged, and run.
+
+## 11k. The reference wind's prior: a stand-in until the time coupling (author, 7 December)
+
+On REPORT_24_step3c and REVIEW_24_step3c_stop. The `read_levels` change (rows at the grid latitude
+nearest each multiple of `sample_deg`) is accepted.
+
+The synthetic test failed between the equator and 12 N: with no cloud wind there the reference wind
+is the prior's, and SPEC_23's prior (mean zero, 200 m/s over 30 deg, 60 m/s over 2 deg) pulled a
+jet of Saturn's strength to zero with a posterior sd too small by about 2.5. The temperatures give
+the shear, not the reference wind, so they cannot help there.
+
+1. **The end state (author):** the prior mean at any season is Saturn's climatology for that season
+   from all the information held, and the spread is the range Saturn shows, derived from the data the
+   same way for every epoch by the time coupling. It replaces item 2 when built, and makes it moot.
+2. **Until then, one rule for every fit, set a priori:**
+   - the reference wind's prior mean is the cloud-level profile the base runs already use
+     (Sanchez-Lavega et al. 2000), placed at the reference level as the base run places it; the
+     prior mean is not the start, which is unchanged;
+   - its broad part is 77 m/s over 30 deg: the largest equatorial change between epochs at a common
+     level in the literature held (467 m/s at Voyager against 390 m/s below 500 mbar for Cassini 2004
+     to 2009, Garcia-Melendo et al. 2010; up to 75 m/s, Flix-Bellmunt et al. 2026); the narrow part
+     unchanged;
+   - where cloud winds exist the prior carries a few percent of the data's weight, so using that
+     profile as the mean is not material double counting; `voyager_fit_4` is not refit for it.
+   - §6 item 6 is amended accordingly.
+3. **The test stays a real test.** The stand-in is not chosen to pass. The synthetic truth departs from
+   the prior mean as Saturn departs between epochs: the prior mean plus one draw of the prior's
+   deviation (seed recorded), and a stress case with the equatorial jet two spreads weaker. Step 3
+   acceptance 2's pass conditions are unchanged.
+4. **Before the fits:** one linearization of the Cassini problem under a profiler (2305 s against
+   1040 s for `voyager_fit_4`), report only.
+
+## 11l. Acceptance 2 restated (author, 7 December)
+
+On REPORT_24_step3d and REVIEW_24_step3d_stop. The prior of §11k is built as ruled: its mean the base
+run's reference wind on the basis, for every fit, with no new key; the broad part 77 m/s over 30 deg.
+Where rows reach, and now in the equatorial band, the synthetic test passes. The remaining failures
+lie in bands no row reaches, where the error is one truth's departure from the prior mean, shared
+across a correlation length and across all noise draws: one truth cannot give a coverage statistic
+there. Step 3 acceptance 2 is replaced by:
+
+1. **(a) Coverage over many truths.** Truths drawn from the prior (mean plus deviation, shear and
+   reference wind), each with its own draw of the rows' errors, solved about one linearization with
+   the rows linear in the state; several hundred truths, seed recorded. Pass: RMS of (recovered minus
+   truth) over posterior sd no more than 1, and no more than 5 percent beyond two sd, pooled over
+   truths, overall and in each gap of §0a, with the sampling tolerance of the share stated. A failure
+   here is in the machinery or the prior's statistics, and stops Step 3.
+2. **(b) Real winds through the full model, reported:** `voyager_fit_4`'s wind (the Step 3c truth),
+   the prior draw and the stress case, each through its own linearization, against the linear solves
+   of (a) where both exist. Part (a)'s pass conditions apply where rows reach (15 to 70 N); in the
+   gaps the error and sd are reported beside the truth's departure from the prior mean.
+3. **The stress case shows:** where rows reach, recovery within the pass conditions; where none reach,
+   an error close to its departure from the prior mean and the prior's sd, with no artifact from the
+   edges. Reported, not pass or fail in the gaps.
+4. **Order:** part (a) first; if it passes, `cassini_fit_1` and the plan's variants.
+5. **`voyager_fit_4.toml` keeps 200 m/s,** the record of how the delivered product was made. At
+   Step 3's commit acceptance 1 is checked with the prior mean set to zero, equal in every value, and
+   the mean's effect on `voyager_fit_4` reported from one solve.
+6. **Report only:** in 15 to 70 N the mean error against the scatter by latitude, and whether a bias
+   (+20 m/s near 40 N, 3.6 sd at 55 N) comes from truth structure finer than the basis or the rows, or
+   from nonlinearity; why the Cassini hemisphere runs take 11 to 16 outer passes against 5 or 6 (the
+   last passes near 1e-8 in `d ln p`, just above the stop). No change to the stopping rule unless
+   ruled.
+
+## 11m. Ruled by the author on the Step 3e stop, 7 December
+
+On REPORT_24_step3e and REVIEW_24_step3e_stop. Acceptance 2 as restated passes (400 truths: RMS 0.98 to
+1.00, 4.2 to 4.6 percent beyond two sd, in every band); `cassini_fit_1` converges. The bias near 40 to
+55 N is the estimator's smoothing of the truth's structure, a comment.
+
+1. **The tolerance of acceptance 2 part (a):** two standard errors from the truth-to-truth spread on
+   both bounds; truths drawn from the solve's own prior have an expected RMS of exactly 1.
+2. **The product, diagnosed before any change, in this order:**
+   - first, why the product at its reference's latitude does not return its reference (0.2 to 1.9 K,
+     smooth, of one sign, where `voyager_fit_4`'s returns it within 0.06 K): whether every stage of the
+     product uses the reference reduced under the fitted wind, as §11j item 2 requires of the end
+     result;
+   - then the product's tabulation: the tabulation rule applied to the reference the product uses, not
+     only the fit's anchors (1.39 K truncation at 2 points per layer); and whether the level offset's
+     step of 3 K between adjacent layers near 5 mbar is structure the radio carries or a weakly
+     constrained offset alternating;
+   - closure (acceptance 5) measured again after both.
+3. **Acceptance 4's second clause** reads as a bound on violation: no layer more than 0.002 over the
+   adiabat. Where in pressure the level pairs between delivered levels stand over it (0.019 to 0.022)
+   is reported, with §4.2 if they lie where the tabulation is coarse.
+4. **§11c's pair strength** from the HITRAN collision-induced absorption files for H2-H2 and H2-He,
+   which the author places in `docs/`; computed at each dataset's wavenumbers. It holds nothing else.
+5. **The variant fits run on;** rerun only if the diagnosis shows the fit's own rows were reduced
+   inconsistently. Their sections wait for the product's fix.
+
+## 11n. Ruled by the author on Step 3f, 8 December
+
+On REPORT_24_step3f and REVIEW_24_step3f. The diagnosis is accepted: the derived reference's heights
+and the fit's anchors were built with the wind at the reference level for the whole column, which
+puts 0.2 to 1.9 K into the model side of the fit's own radio rows. The product's tabulation needs 8
+points per layer by the rule. The level offset's step near 5 mbar is structure the radio carries.
+
+1. **The wind is the caller's.** `hydrostatic_height` takes a wind at each pressure, and every
+   caller passes the wind it means, by name: a reduction undone for a source passes the wind the
+   source assumed; the model's derived reference and the fit's anchors pass the fitted wind at each
+   pressure at the anchor's latitude. Nothing inside the tool chooses. The tilt of the local vertical
+   in `refrac/reduce.py` takes the wind at each level in the same change, its size reported at
+   1.5 N and 40 N. Checks: Lindal's and Kliore's files rebuilt equal in every value; the product at
+   its reference's latitude returns its reference within the tabulation tolerance.
+2. **Refit.** The variant fits stop now. After the fix `cassini_fit_1` is fitted again and every
+   acceptance of Step 3 is measured on the refit; acceptance 1 gives `voyager_fit_4`'s change, a
+   refit only past materiality. The variants then restart.
+3. **Tabulation:** the rule applies to every profile that is tabulated, each with the n it finds.
+   The n is a result, not a key.
+4. **Acceptance 5 restated:** closure at the two targets within the tabulation tolerance, 0.2 K, on
+   layer means. A closure cannot be held tighter than the discretization it rests on. What remains
+   below it is the smoothing of the reference and is not examined further.
+5. **One treatment over the derived reference:** the part layer below the reference's last node is
+   smoothed with the rest, so no pair of delivered levels stands over the adiabat where two
+   treatments meet. The margin between delivered levels reported again.
+
+## 11o. Ruled by the author on Step 3g, 8 December
+
+On REPORT_24_step3g and REVIEW_24_step3g. The fix of §11n and the refit of `cassini_fit_1` are
+accepted; acceptances 2 to 5 pass. The agent's reading for Voyager (only the heights under the fitted
+wind; the anchor's radius, latitude and tilt the source's) is accepted.
+
+1. **`voyager_fit_4` fitted again as a new fit, `voyager_fit_5`,** under the code now; it becomes the
+   delivered Voyager answer and the Step 22 and 23 products are made from it. `voyager_fit_4` stays
+   as the record. Its change is reported against `voyager_fit_4` in temperature and wind beside the
+   posterior sd.
+2. **The composition check accepts the declared partner** where the share's partner is declared and
+   fits; it refuses only when the declared partner does not fit, or none is declared and more than
+   one fits. The registered files rebuilt equal in every value; then `cassini_ref_125i`.
+3. **The part layer above the first node** is smoothed with the rest, as the one below (§11n item 5).
+   The product is remade; no refit.
+4. **A key keeps one meaning in every file.** `points_per_layer` in a level file is the product's
+   reference's n; every registered level file is made again under that meaning, and the meaning is
+   written into SPEC_00 at this specification's closure.
+
+5. **Held for a diagnosis** (REVIEW_24_step3g_results_stop): the product's stratosphere off the
+   equator disagrees with the infrared rows by 3 to 17 K while the fit reports them fitted.
+   `voyager_fit_5` and the variant fits wait; the composition check's fix and the upper part layer go
+   ahead. Reported, changing nothing else: closure off the equator at every temperature row; which of
+   the review's three cases holds, with each stratospheric row's weight against the prior's;
+   `voyager_fit_4`'s equatorial 2.1 mbar against the 1980 value of Sinclair's Table 2; the same
+   measure for `voyager_fit_4`'s IRIS rows. The equatorial comparison is read against Sinclair's
+   measured 7.1 K, not against an assumed phase lock of the oscillation.
+
 ## 12. Revision history
 
 - v0.1, 4 December 2026: first draft.
@@ -696,3 +939,30 @@ On REPORT_24_widths, REVIEW_24_widths_stop, REPORT_24_widths_b and REVIEW_24_wid
   Cassini against Voyager comparison recorded.
 - v0.9, 5 December 2026: §11g, Sayanagi's widths read from the figure's vector fills after a frame
   tick was read as a trough; one line per row; rows only where the line is painted across.
+- v0.10, 5 December 2026: §11h, the infrared's absolute temperatures measured against the delivered
+  field at Step 3, report only, by dataset and spectral region, with their vertical correlation and
+  the radio against the infrared where they meet.
+- v0.11, 7 December 2026: §11i, the Step 3a stop ruled: data independent of the model's assumptions,
+  which the fit applies at run time; the wind term's change off by default and diagnosed apart; rows
+  no denser than the data.
+- v0.12, 7 December 2026: §11j, Step 3b ruled: `manifest` for a target's data; the profiles reduced
+  again at every pass so wind and effective gravity are consistent at convergence; `sample_deg` as
+  computed; the action list for Step 3's commit.
+- v0.13, 7 December 2026: §11k, the reference wind's prior: a seasonal climatology derived by the time
+  coupling as the end state; until then one a priori rule for every fit (the Sanchez-Lavega profile as
+  mean, 77 m/s broad spread); the synthetic truth departs from the prior mean.
+- v0.14, 7 December 2026: §11l, Step 3 acceptance 2 restated: coverage over many truths drawn from the
+  prior, about one linearization; real winds through the full model reported; the fit after part (a)
+  passes.
+- v0.15, 7 December 2026: §11m, the Step 3e stop ruled: acceptance 2's tolerance; the product's
+  mismatch with its reference diagnosed first, then its tabulation; acceptance 4's second clause as a
+  bound on violation; the pair strength from HITRAN; the variant fits run on.
+- v0.16, 8 December 2026: §11n, Step 3f ruled: the wind in a profile's heights passed by each
+  caller, the source's for a source, the fitted wind at each pressure for the model; the tilt the
+  same; `cassini_fit_1` fitted again and the variants restarted after the fix; the tabulation rule on
+  every tabulated profile; acceptance 5 within the tabulation tolerance; one treatment over the
+  derived reference.
+- v0.17, 8 December 2026: §11o, Step 3g ruled: `voyager_fit_4` fitted again as `voyager_fit_5`, the
+  old fit kept as the record; the composition check accepts a declared partner that fits; the part
+  layer above the first node smoothed; one meaning of `points_per_layer` in every level file. The
+  fits held for a diagnosis of the stratosphere off the equator (REVIEW_24_step3g_results_stop).

@@ -1,0 +1,11 @@
+cassini_fit_1: the fitted wind fits\cassini_fit_1\cassini_fit_1_wind.nc, read spline in ln p; levels and heights of cassini_fit_1_reference_thermo.nc, 338 levels, 0.0991 to 1293 mbar
+
+1.50 deg planetocentric: the wind at the reference level 458.5 m/s, at the levels -31.1 to 476.5 m/s; the anchor's tilt 0.39769 deg
+  the tilt at the levels under one wind 0.39599 to 0.40307 deg, under the wind at each level 0.36819 to 0.39729 deg; the largest difference -3.49e-02 deg at 0.0991 mbar
+  the projection's largest departure in radius: 0.1167 m under one wind, 0.9263 m under the wind at each level
+  the drift in latitude at the top and the bottom: +2.369e-03, -7.582e-04 deg under one wind; +2.223e-03, -7.457e-04 deg under the wind at each level
+
+40.00 deg planetocentric: the wind at the reference level 92.0 m/s, at the levels 82.4 to 104.4 m/s; the anchor's tilt 5.93046 deg
+  the tilt at the levels under one wind 5.90902 to 5.99821 deg, under the wind at each level 5.90979 to 6.01468 deg; the largest difference +1.65e-02 deg at 0.0991 mbar
+  the projection's largest departure in radius: 21.8753 m under one wind, 23.2143 m under the wind at each level
+  the drift in latitude at the top and the bottom: +3.692e-02, -1.184e-02 deg under one wind; +3.693e-02, -1.183e-02 deg under the wind at each level

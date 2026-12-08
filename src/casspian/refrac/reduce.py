@@ -40,7 +40,7 @@ from casspian.lib.constants import CODATA_RELEASE
 from casspian.lib.control import ReductionInputs, ReductionManifest
 from casspian.lib.gravity import G_phi_eff, g_eff_radial, g_eff_vector
 from casspian.lib.schema import uncertainty_companion
-from casspian.refrac.anchor import FrozenAnchor, geoid_setup
+from casspian.refrac.anchor import FrozenAnchor, geoid_setup, wind_column
 
 __all__ = ["Companion", "Reduction", "ReductionError", "anchor_partials", "composition_closure",
            "reduce_profile"]
@@ -151,9 +151,10 @@ def composition_closure(composition, tolerance=1e-9):
     SPEC_00 section 6.2 v0.13: `closure_rule` and `closure_species` are declared by the tool
     that wrote the file. This step propagates through `share_of_remainder` only, with the share
     species named first and its partner second, every other species assigned first. The
-    declaration is then checked against the values by the inference of the v0.5 build: the
-    share species must carry a stated mole fraction uncertainty and its ratio to exactly the
-    declared partner must be constant at every level. Any disagreement is refused.
+    declaration is then checked against the values: the share species must carry a stated mole
+    fraction uncertainty and its ratio to the declared partner must be constant at every level.
+    A disagreement is refused. Another species that fits as well does not refuse a declared
+    partner that fits (SPEC_24 section 11o).
     """
     root = composition.dataset
     rule = str(root.attrs.get("closure_rule", ""))
@@ -177,23 +178,20 @@ def composition_closure(composition, tolerance=1e-9):
     x = np.stack([np.asarray(root[f"x_{n}"].values, dtype="float64") for n in names])
     stated = [i for i, n in enumerate(names) if uncertainty_companion(f"x_{n}") in root.variables]
 
-    found = []
-    for i in stated:
-        partners = []
-        for j in range(len(names)):
-            if j == i:
-                continue
-            remainder = x[i] + x[j]
-            if np.any(remainder <= 0.0):
-                continue
-            s = x[i] / remainder
-            if float(s.max() - s.min()) <= tolerance:
-                partners.append(j)
-        if len(partners) == 1:
-            found.append((i, partners[0]))
+    def fits(i, j):
+        """Whether species `i` holds a constant ratio to its sum with `j` at every level."""
+        remainder = x[i] + x[j]
+        if np.any(remainder <= 0.0):
+            return False
+        s = x[i] / remainder
+        return float(s.max() - s.min()) <= tolerance
+
+    # The declaration settles which partner where it fits the values, also where another species fits them too, as
+    # on a profile that ends above a cloud whose gas is absent at every level (SPEC_24 section 11o). It is refused
+    # where the share species states no uncertainty or the declared partner does not fit.
     share, partner = names.index(declared[0]), names.index(declared[1])
-    if found != [(share, partner)]:
-        shown = [(names[i], names[j]) for i, j in found]
+    if share not in stated or not fits(share, partner):
+        shown = [(names[i], names[j]) for i in stated for j in range(len(names)) if j != i and fits(i, j)]
         raise ReductionError(
             f"the composition file declares a share of remainder of {declared[0]} with "
             f"{declared[1]}, but its values show {shown} among the species with a stated mole "
@@ -334,7 +332,9 @@ def reduce_profile(inputs: ReductionInputs, manifest: ReductionManifest,
     # B1 with the tilt, and what the projection by the anchor tilt neglects.
     radius = red.absolute_radius(h, h_ref, anchor.r0_m, anchor.psi_rad)
     constants = geoid_setup(inputs, manifest).constants
-    psi_levels = g_eff_vector(np.full(p.shape, anchor.u_at_phi_c_ms), radius,
+    # The local vertical at each level under the wind at that level (SPEC_24 section 11n), kind W read linearly in
+    # ln p between its nodes (decision L); a reduction manifest names no other reading.
+    psi_levels = g_eff_vector(wind_column(inputs.wind, anchor.phi_c_rad, p), radius,
                               np.full(p.shape, anchor.phi_c_rad), *constants)[3]
     _, projection_residual, drift = field_line_projection(h, level, radius, psi_levels)
     projection = {

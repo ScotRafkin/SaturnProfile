@@ -1,0 +1,92 @@
+[PASS] 1. Lindal's and Kliore's answers unchanged: no registered file differs, and the changed shared tools rebuild their files equal in value
+        31 files rebuilt in a copy (raw bundles, kinds G, R, W, C, T, D and manifests of Lindal, Kliore and the three Voyager profiles): 219 variables, 0 differences in value, 1 in an attribute written
+        occul_data/lindal/lindal_wind.nc: ['/ reference_level_pressure_Pa: attributes']
+        git status of the registered files (occul_data/lindal, occul_data/kliore1980, their forward runs, voyager_fit_4's control, wind and level files): clean
+        rebuild and comparison: 271 s
+        (read from reports\step24_2\unchanged.json, not rebuilt in this run)
+[PASS] 2. the round trip: each kind N reduced again under Schinder's own assumptions returns the traced profile within the reading error
+        delivered minus traced on the profile's own levels, under the paper's own composition, gravity, rotation and wind; bound 0.1 K, the reading error
+          Rev 123E, 1.9 N (1.5 N): 414 levels, largest |dT| 0.0093 K, RMS 0.0048 K, largest |p / p_traced - 1| 6.62e-05
+          Rev 125I, 1.9 S (1.5 S): 320 levels, largest |dT| 0.0098 K, RMS 0.0056 K, largest |p / p_traced - 1| 6.79e-05
+          Rev 125E, 2.7 N (2.1 N): 408 levels, largest |dT| 0.0089 K, RMS 0.0046 K, largest |p / p_traced - 1| 6.40e-05
+[PASS] 3. the change from their assumptions to the model's, per profile against pressure: composition, gravity and the two together, from runs (composition expected near -3.5 percent, at the same level)
+        delivered under the changed assumption minus delivered under the paper's (the closure run), at the same pressure, as a percentage of temperature, median (smallest to largest) over the profile's levels; the change of pressure at the same radius, median; and for a transfer the smallest stability margin
+          Rev 123E:
+            none (the transfer's control)  dT/T +0.000 (-0.000 to +0.000) percent; at 1 mbar +0.000, at 100 mbar +0.000; dp/p at the same radius +0.009 percent; margin -0.0394
+                                           at the same level: top +0.000, 1 mbar +0.000, 10 mbar +0.000, 100 mbar and deeper -0.000 to +0.000 percent
+            gravity                        dT/T -0.010 (-0.028 to +0.000) percent; at 1 mbar -0.009, at 100 mbar -0.011; dp/p at the same radius -0.002 percent; margin -0.0394
+                                           at the same level: top +0.000, 1 mbar -0.010, 10 mbar -0.011, 100 mbar and deeper -0.011 to -0.011 percent
+            composition                    dT/T -2.966 (-12.123 to -0.600) percent; at 1 mbar -2.319, at 100 mbar -3.782; dp/p at the same radius -6.518 percent; margin -0.0381
+                                           at the same level: top +0.000, 1 mbar -3.151, 10 mbar -3.475, 100 mbar and deeper -3.511 to -3.507 percent
+            composition and gravity        dT/T -2.977 (-12.143 to -0.603) percent; at 1 mbar -2.327, at 100 mbar -3.793; dp/p at the same radius -6.528 percent; margin -0.0380
+                                           at the same level: top +0.000, 1 mbar -3.161, 10 mbar -3.485, 100 mbar and deeper -3.522 to -3.518 percent
+            gravity, in closure mode       dT/T -0.010 (-0.028 to +0.000) percent; at 1 mbar -0.009, at 100 mbar -0.011; dp/p at the same radius -0.011 percent
+                                           at the same level: top +0.000, 1 mbar -0.010, 10 mbar -0.011, 100 mbar and deeper -0.011 to -0.011 percent
+            Iess et al. (2019), for size   dT/T +0.004 (+0.000 to +0.013) percent; at 1 mbar +0.004, at 100 mbar +0.005; dp/p at the same radius +0.005 percent
+                                           at the same level: top +0.000, 1 mbar +0.004, 10 mbar +0.005, 100 mbar and deeper +0.005 to +0.005 percent
+          Rev 125I:
+            none (the transfer's control)  dT/T +0.000 (-0.000 to +0.000) percent; at 1 mbar +0.000, at 100 mbar +0.000; dp/p at the same radius +0.010 percent; margin +0.1209
+                                           at the same level: top -0.000, 1 mbar +0.000, 10 mbar +0.000, 100 mbar and deeper -0.000 to +0.000 percent
+            gravity                        dT/T -0.010 (-0.025 to -0.000) percent; at 1 mbar -0.010, at 100 mbar -0.010; dp/p at the same radius -0.000 percent; margin +0.1209
+                                           at the same level: top -0.000, 1 mbar -0.010, 10 mbar -0.011, 100 mbar and deeper -0.011 to -0.011 percent
+            composition                    dT/T -3.160 (-9.684 to +0.254) percent; at 1 mbar -3.020, at 100 mbar -3.193; dp/p at the same radius -6.460 percent; margin +0.1226
+                                           at the same level: top -0.000, 1 mbar -3.151, 10 mbar -3.475, 100 mbar and deeper -3.508 to -3.507 percent
+            composition and gravity        dT/T -3.169 (-9.703 to +0.253) percent; at 1 mbar -3.029, at 100 mbar -3.204; dp/p at the same radius -6.470 percent; margin +0.1226
+                                           at the same level: top -0.000, 1 mbar -3.161, 10 mbar -3.485, 100 mbar and deeper -3.519 to -3.518 percent
+            gravity, in closure mode       dT/T -0.010 (-0.025 to +0.000) percent; at 1 mbar -0.010, at 100 mbar -0.010; dp/p at the same radius -0.011 percent
+                                           at the same level: top +0.000, 1 mbar -0.010, 10 mbar -0.011, 100 mbar and deeper -0.011 to -0.011 percent
+            Iess et al. (2019), for size   dT/T +0.005 (+0.000 to +0.012) percent; at 1 mbar +0.005, at 100 mbar +0.005; dp/p at the same radius +0.005 percent
+                                           at the same level: top +0.000, 1 mbar +0.004, 10 mbar +0.005, 100 mbar and deeper +0.005 to +0.005 percent
+          Rev 125E:
+            none (the transfer's control)  dT/T +0.000 (-0.000 to +0.000) percent; at 1 mbar +0.000, at 100 mbar -0.000; dp/p at the same radius +0.019 percent; margin -0.0091
+                                           at the same level: top +0.000, 1 mbar +0.000, 10 mbar -0.000, 100 mbar and deeper -0.000 to +0.000 percent
+            gravity                        dT/T -0.010 (-0.025 to +0.000) percent; at 1 mbar -0.010, at 100 mbar -0.012; dp/p at the same radius +0.008 percent; margin -0.0091
+                                           at the same level: top +0.000, 1 mbar -0.010, 10 mbar -0.011, 100 mbar and deeper -0.011 to -0.011 percent
+            composition                    dT/T -2.984 (-9.302 to -0.243) percent; at 1 mbar -3.094, at 100 mbar -3.492; dp/p at the same radius -6.507 percent; margin -0.0073
+                                           at the same level: top +0.000, 1 mbar -3.151, 10 mbar -3.475, 100 mbar and deeper -3.511 to -3.507 percent
+            composition and gravity        dT/T -2.993 (-9.320 to -0.246) percent; at 1 mbar -3.103, at 100 mbar -3.502; dp/p at the same radius -6.517 percent; margin -0.0073
+                                           at the same level: top +0.000, 1 mbar -3.161, 10 mbar -3.485, 100 mbar and deeper -3.522 to -3.518 percent
+            gravity, in closure mode       dT/T -0.010 (-0.025 to +0.000) percent; at 1 mbar -0.010, at 100 mbar -0.012; dp/p at the same radius -0.011 percent
+                                           at the same level: top +0.000, 1 mbar -0.010, 10 mbar -0.011, 100 mbar and deeper -0.011 to -0.011 percent
+            Iess et al. (2019), for size   dT/T +0.004 (+0.000 to +0.011) percent; at 1 mbar +0.004, at 100 mbar +0.005; dp/p at the same radius +0.005 percent
+                                           at the same level: top +0.000, 1 mbar +0.004, 10 mbar +0.005, 100 mbar and deeper +0.005 to +0.005 percent
+        every level in reports\step24_2/change_<profile>.csv
+        by arithmetic from species_master.toml, for uniform mixtures without ammonia, T scales with m_bar and p with m_bar / R_bar at every level:
+          m_bar 2.21276 to 2.13508 g/mol, R_bar (STP, e6) 125.8381 to 129.9400: dT/T -3.511 percent, dp/p -6.556 percent
+        pass: at the same level, at 100 mbar and deeper, the composition cases within 0.05 of the arithmetic, the gravity's 0.01 allowed for; and the top level's temperature held under the model's composition (rule source_boundary_temperature, REVIEW_24_step2 item 1), within 0.001 percent
+[PASS] 4. the closure at each profile's latitude, SPEC_03's measures and bins, against the traced profile's errors
+        r = p / p_traced - 1 and dT = T - T_traced, in SPEC_03 Step 4's bins, against the profile's own sigma_T of kind T (the drawn bars and the boundary term); pass: every level inside its sigma_T
+          Rev 123E, 1.9 N (1.5 N); boundary at 0.1023 mbar, the profile's top; T and p residuals agree to 4.4e-16
+            above 2 mbar    129 levels: max |r| 6.62e-05, mean r -5.19e-05, max |dT| 0.0093 K; smallest sigma_T 4.256 K, largest |dT| / sigma_T 0.002, 129 inside
+            2 to 10 mbar     70 levels: max |r| 5.01e-05, mean r -2.99e-05, max |dT| 0.0073 K; smallest sigma_T 2.032 K, largest |dT| / sigma_T 0.002, 70 inside
+            10 to 100 mbar  100 levels: max |r| 1.77e-05, mean r +8.45e-06, max |dT| 0.0016 K; smallest sigma_T 0.098 K, largest |dT| / sigma_T 0.001, 100 inside
+            below 100 mbar  115 levels: max |r| 9.94e-06, mean r -2.32e-06, max |dT| 0.0015 K; smallest sigma_T 0.025 K, largest |dT| / sigma_T 0.059, 115 inside
+          Rev 125I, 1.9 S (1.5 S); boundary at 0.1023 mbar, the profile's top; T and p residuals agree to 4.4e-16
+            above 2 mbar    129 levels: max |r| 6.79e-05, mean r -5.36e-05, max |dT| 0.0098 K; smallest sigma_T 4.256 K, largest |dT| / sigma_T 0.002, 129 inside
+            2 to 10 mbar     70 levels: max |r| 5.06e-05, mean r -3.01e-05, max |dT| 0.0074 K; smallest sigma_T 2.032 K, largest |dT| / sigma_T 0.002, 70 inside
+            10 to 100 mbar  100 levels: max |r| 1.49e-05, mean r +7.30e-06, max |dT| 0.0013 K; smallest sigma_T 0.098 K, largest |dT| / sigma_T 0.002, 100 inside
+            below 100 mbar   21 levels: max |r| 1.74e-06, mean r +1.32e-06, max |dT| 0.0002 K; smallest sigma_T 0.067 K, largest |dT| / sigma_T 0.002, 21 inside
+          Rev 125E, 2.7 N (2.1 N); boundary at 0.1023 mbar, the profile's top; T and p residuals agree to 4.4e-16
+            above 2 mbar    129 levels: max |r| 6.40e-05, mean r -4.98e-05, max |dT| 0.0089 K; smallest sigma_T 4.256 K, largest |dT| / sigma_T 0.002, 129 inside
+            2 to 10 mbar     70 levels: max |r| 4.95e-05, mean r -2.94e-05, max |dT| 0.0071 K; smallest sigma_T 2.032 K, largest |dT| / sigma_T 0.002, 70 inside
+            10 to 100 mbar  100 levels: max |r| 9.99e-06, mean r +5.32e-06, max |dT| 0.0009 K; smallest sigma_T 0.098 K, largest |dT| / sigma_T 0.001, 100 inside
+            below 100 mbar  109 levels: max |r| 9.06e-06, mean r -2.48e-06, max |dT| 0.0013 K; smallest sigma_T 0.025 K, largest |dT| / sigma_T 0.052, 109 inside
+[PASS] 5. the base run and the two target runs under the model's composition complete with their pressure identity; nothing singular at the equatorial anchor
+        transfers of Rev 123E's refractivity under the cloud wind with no shear and the model's gravity; the pressure identity is the run's own pressure_identity_residual, times T, in kelvins; the stability margin is the run's own, its smallest value and where
+          cassini_base         to Rev 125I, the model's composition: 414 levels, 0.0991 to 1290 mbar, every value finite: True; boundary 9.90997 Pa, top level 146.545 K; largest identity 6.28e-03 K, 24 levels above 1e-6 K; stability margin smallest -0.0381 at 1e+03 mbar, 2 levels negative, column wind 436.2 m/s; delivered minus Rev 125I's own anchor under the same composition RMS 4.08 K, largest 18.85 K (reported)
+          cassini_base_125e    to Rev 125E, the model's composition: 414 levels, 0.0991 to 1290 mbar, every value finite: True; boundary 9.90997 Pa, top level 146.427 K; largest identity 6.27e-03 K, 24 levels above 1e-6 K; stability margin smallest -0.0380 at 1e+03 mbar, 2 levels negative, column wind 458.0 m/s; delivered minus Rev 125E's own anchor under the same composition RMS 2.04 K, largest 7.33 K (reported)
+          rev123e_to_rev125i   to Rev 125I, the paper's composition: 414 levels, 0.102 to 1380 mbar, every value finite: True; boundary 10.23300 Pa, top level 146.545 K; largest identity 1.12e-08 K, 0 levels above 1e-6 K; stability margin smallest -0.0395 at 1.07e+03 mbar, 3 levels negative, column wind 436.2 m/s; delivered minus Rev 125I's own anchor under the same composition RMS 4.14 K, largest 18.96 K (reported)
+          rev123e_to_rev125e   to Rev 125E, the paper's composition: 414 levels, 0.102 to 1380 mbar, every value finite: True; boundary 10.23300 Pa, top level 146.427 K; largest identity 2.53e-09 K, 0 levels above 1e-6 K; stability margin smallest -0.0394 at 1.07e+03 mbar, 3 levels negative, column wind 458.0 m/s; delivered minus Rev 125E's own anchor under the same composition RMS 2.09 K, largest 7.56 K (reported)
+          the model's composition minus the paper's, to Rev 125I, at the same pressure: median -2.966 percent (-12.123 to -0.601)
+          the model's composition minus the paper's, to Rev 125E, at the same pressure: median -2.966 percent (-12.123 to -0.600)
+[PASS] 6. every existing transfer run made again under the changed transfer.place, equal in every value (SPEC_24 section 11b item 1; made by transfers_unchanged.py)
+        88 transfer runs made before and after the change of transfer.place: 15530 variables compared, 0 runs with a difference
+[PASS] 7. the model's composition at Lindal's 66 levels equal in every value to his composition file
+        68 levels, 66 of them his; 15 variables compared at his levels, 0 differ
+        added levels 1, 200000 Pa, ammonia there 0.0 ppm, 298.4 ppm; hydrogen and helium the same split at every level
+[PASS] 8. Sayanagi's table against his file: every row's wind equal in value to the file's at that latitude, rows only where the file has one and a width was found (SPEC_24 section 11d item 5)
+        111 latitudes from 15 to 70 N every 0.5 deg (planetocentric); 91 have a row in his file, 20 fall in its gaps; 2 dropped for no width (15.0 N, 70.0 N); 89 rows written
+        wind equal in value at every row: True; latitude back to planetocentric within 5.8e-04 deg of the grid (three decimals written) and 0.001 deg of his row
+        error, FWHM / 2.355 with 3.8 m/s in quadrature: median 14.2 m/s, 8.0 to 39.4; from 39.5 to 42 N: 15.4, 39.4, 37.2, 33.8, 24.4, 23.3 m/s (his own estimate near 40 N: 20 to 30)
+        the widths over Fig. 14b, for the author: reports\figures/step24_2_sayanagi2013_fig14b_widths.png
+8 of 8 passed; log reports\step24_2/acceptance.log

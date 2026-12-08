@@ -17,8 +17,9 @@ TRIAL = Path("reports/step22_1/trial").resolve()
 def main():
     kept = pickle.load(open("reports/step22_0/linearization.pkl", "rb"))
     problem = driver.read_control(Path("fits/voyager_fit_2/voyager_fit_2.toml"))
-    problem.gradients.systematic = {k: Systematic(v, problem.systematic_length_deg, problem.systematic_form)
-                                    for k, v in kept["iris_systematic"].items() if v > 0.0}
+    # The sizes by the levels' order: each dataset has its own length and form, and a group's label is its data
+    # file's stem (SPEC_24 section 5; restated at SPEC_24 Step 3, values unchanged).
+    problem.gradients.size(dict(zip([v.name for v in problem.gradients.levels], kept["iris_systematic"].values())))
     problem.radio.layer_block(kept["delivered"], problem.pressure)
     final = SimpleNamespace(blocks=kept["blocks"], shared=kept["shared"], reference_term=problem.radio.reference_term)
     fit = SimpleNamespace(state=kept["state"], final=final)

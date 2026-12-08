@@ -270,11 +270,14 @@ class FieldStability:
         self.excess = None       #: `z` at the last linearization, `(latitude, layer)`
         self.rows = None         #: the row of each `(latitude, layer)`, -1 where there is none
 
-    def constraint(self, basis, latitudes_deg, labels_Pa, pressure_Pa, temperature_K, unit_weight, lat_wind) -> Constraint:
+    def constraint(self, basis, latitudes_deg, labels_Pa, pressure_Pa, temperature_K, unit_weight, lat_wind,
+                   wind_change=None) -> Constraint:
         """`pressure_Pa` and `temperature_K` are the product's section, `(latitude, level)` on the isobars
         `labels_Pa`; `unit_weight` is `balance_weight` with T = 1 on those labels, `(level, wind latitude)`. The
         operator is the fit's own for a target, `int w Delta s dphi` from the reference along the isobar with the
-        shear as the forward run sees it, the temperature on the path the section's."""
+        shear as the forward run sees it, the temperature on the path the section's. With `wind_change`
+        (`gradient.WindTermChange` on the labels) the rows carry the wind term's change with the whole state too,
+        as the targets' do."""
         latitudes = np.asarray(latitudes_deg, dtype="float64")
         if not np.array_equal(latitudes, self.latitudes_deg):
             raise ValueError("the section is not on the constraint's latitudes")
@@ -303,7 +306,10 @@ class FieldStability:
             mid_p, mid_T = np.sqrt(nodes[:-1] * nodes[1:]), np.exp(0.5 * (lnT_n[:-1] + lnT_n[1:]))
             kappa = MOLAR_GAS_CONSTANT / hc.mixture_cp(self.composition, mid_p, float(latitude), mid_T, "normal")
             z = slope - kappa
-            H = basis.row(path_integral(lat_wind, weight, basis, self.anchor_latitude_deg, float(latitude)), x_forward)[order]
+            H = basis.row(path_integral(lat_wind, weight, basis, self.anchor_latitude_deg, float(latitude)), x_forward)
+            if wind_change is not None:
+                H = basis.pad(H) + wind_change.rows(basis, self.anchor_latitude_deg, float(latitude))
+            H = H[order]
             H_n = W @ H
             first = int(np.flatnonzero(inside)[0])
             self.excess[i, first:first + z.size] = z

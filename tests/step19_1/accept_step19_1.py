@@ -31,7 +31,7 @@ from casspian.tools.estimation.balance import balance_weight
 from casspian.tools.lindal import radio_profiles as rp
 from casspian.tools.run import new_run, run_inputs
 from casspian.tools.estimation import driver, solver
-from casspian.tools.estimation.gradient import LAYER_THICKNESS, LAYER_WEIGHTS, layer_pressures, wind_term
+from casspian.tools.estimation.gradient import layer_pressures, layer_weights, wind_term
 from casspian.tools.estimation.radio import interp_ln_p, temperature_on_wind_grid
 
 warnings.filterwarnings("ignore", message=".*input_hashes.*")
@@ -423,7 +423,7 @@ def main():
         top, bottom = axes[0, k], axes[1, k]
         for level in problem.gradients.levels:
             for ax in (top, bottom):
-                ax.axhspan(level.pressure_Pa * np.exp(-0.5 * LAYER_THICKNESS) / 100, level.pressure_Pa * np.exp(0.5 * LAYER_THICKNESS) / 100, color="0.92", linewidth=0)
+                ax.axhspan(level.pressure_Pa * np.exp(-0.5 * level.thickness) / 100, level.pressure_Pa * np.exp(0.5 * level.thickness) / 100, color="0.92", linewidth=0)
         top.fill_betweenx(span / 100, s_fit - sd_fit, s_fit + sd_fit, color="C0", alpha=0.25, linewidth=0, label="fit, 1 sd")
         top.plot(s_fit, span / 100, color="C0", linewidth=1.5, label="hypothesis 3")
         top.plot(s_h1, span / 100, color="k", linewidth=1.2, linestyle="--", label="hypothesis 1")
@@ -664,10 +664,11 @@ def main():
 
 def driver_hyp1_equivalent(problem, level, hyp1, x, order):
     """The layer operator at hypothesis 1's wind and shear, at `level`'s points."""
-    nodes = layer_pressures(level.pressure_Pa)
+    # The row's thickness is its dataset's (SPEC_24 section 5; restated at SPEC_24 Step 3, values unchanged).
+    nodes = layer_pressures(level.pressure_Pa, level.thickness)
     unit = balance_weight(problem.wind, problem.composition, problem.gravity, problem.rotation, nodes, np.ones((nodes.size, problem.lat.size)))
     out = np.zeros(level.indices.size)
-    for q, quadrature in enumerate(LAYER_WEIGHTS):
+    for q, quadrature in enumerate(layer_weights(level.thickness)):
         term = wind_term(problem.wind, problem.gravity, problem.rotation, nodes[q])
         s_level = np.array([np.interp(np.log(nodes[q]), x[order], hyp1[order, j]) for j in range(problem.lat.size)])
         out += quadrature * (unit[q, level.indices] / level.temperature_K * s_level[level.indices] + term[level.indices])

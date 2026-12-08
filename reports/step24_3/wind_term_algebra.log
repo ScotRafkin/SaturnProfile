@@ -1,0 +1,12 @@
+state 1714 (1533 shear, 181 reference wind); wind_term_parts 8.40 s a level
+target, step (prior sd), max |change of int a dphi|, max |change - rows @ step|, ratio
+31.2 S, 1, 2.687e-03, 4.895e-05, 1.82e-02
+74.2 S, 1, 2.814e-03, 6.576e-05, 2.34e-02
+3.0 S, 1, 1.003e-02, 3.428e-04, 3.42e-02
+31.2 S, 0.1, 2.667e-04, 6.823e-06, 2.56e-02
+74.2 S, 0.1, 2.808e-04, 6.053e-06, 2.16e-02
+3.0 S, 0.1, 1.029e-03, 7.524e-06, 7.31e-03
+31.2 S, 0.01, 2.665e-05, 7.005e-07, 2.63e-02
+74.2 S, 0.01, 2.808e-05, 5.987e-07, 2.13e-02
+3.0 S, 0.01, 1.032e-04, 4.805e-07, 4.66e-03
+PASS: the remainder is under 5 percent of the change at every step

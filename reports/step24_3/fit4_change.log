@@ -1,0 +1,41 @@
+voyager_fit_4, one linearization at its final state and its solve: the code now against the code before Step 3
+  before: C:\Users\srafkin\SaturnProfile\reports\step24_3\code_before\src\casspian\__init__.py
+  now:    C:\Users\srafkin\SaturnProfile\src\casspian\__init__.py
+
+  prior            (1714, 1714)   equal in every value
+  u_total          (361, 141)     equal in every value
+  u_reference      (361,)         equal in every value
+  y                (590,)         equal in every value
+  h                (590,)         differs, largest |difference| 5.424e-04
+  H                (590, 1714)    differs, largest |difference| 7.004e-07
+  R                (590, 590)     differs, largest |difference| 2.147e-06
+  group_pattern    (590,)         equal in every value
+  radio_rows       ()             equal in every value
+  z                (5775,)        differs, largest |difference| 1.089e-02
+  D                (5775, 1714)   differs, largest |difference| 1.527e-05
+  excess           (74, 120)      differs, largest |difference| 1.089e-02
+  rows             (74, 120)      equal in every value
+  reference_margin (75,)          differs, largest |difference| 1.118e-02
+  settled_y        shape (870,) -> (871,)
+  settled_h        shape (870,) -> (871,)
+  settled_H        shape (870, 1714) -> (871, 1714)
+  settled_R        shape (870, 870) -> (871, 871)
+  state            (1714,)        differs, largest |difference| 3.054e+01
+  weights          shape (870,) -> (871,)
+  weighted_R       shape (870, 870) -> (871, 871)
+  start            (1714,)        equal in every value
+
+the 216 radio rows, in kelvin (the rows are in ln T): the observed side changes by at most 0.0000 K; the model side by at most 0.0650 K, RMS 0.0454 K, mean +0.0440 K
+the delivered temperature the solve leads to, by the rows: changes by at most 0.1412 K, RMS 0.0409 K
+
+the wind the solve leads to, now minus before, m/s
+mbar; largest |change| and its latitude (planetographic), the wind there; RMS; largest |change| over the posterior sd
+   1000.0   +25.655 at   -6.2 (wind  +410.8)  RMS  4.462  over sd 0.8167
+    316.2   +20.574 at   -5.6 (wind  +399.7)  RMS  4.494  over sd 0.6794
+    100.0   +21.443 at   -4.3 (wind  +377.7)  RMS  4.577  over sd 0.4006
+     31.6   +24.079 at   -3.7 (wind  +297.9)  RMS  4.823  over sd 0.2349
+     10.0   +25.163 at   -3.7 (wind  +272.0)  RMS  4.952  over sd 0.1180
+      3.2   +25.254 at   -3.7 (wind  +247.9)  RMS  4.961  over sd 0.0970
+      1.0   +25.202 at   -3.7 (wind  +188.3)  RMS  4.952  over sd 0.0833
+over the whole grid: largest |change| 33.676 m/s; materiality is about 1 K or 5 percent of the wind
+the one-sided rows' values: largest |change| 1.089e-02; the reference's own margins 1.118e-02

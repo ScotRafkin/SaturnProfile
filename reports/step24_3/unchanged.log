@@ -1,0 +1,10 @@
+PASS
+32 files rebuilt in a copy (kinds T, D and N and the manifests of Lindal, Kliore, the three Voyager profiles and the three Cassini radio profiles): 703 variables, 0 differences in value, 16 in an attribute written
+occul_data/lindal/lindal_refractivity.nc: ['/reduction_record global input_sha256_thermo', '/reduction_record global input_sha256_geodesy']
+occul_data/kliore1980/kliore1980_refractivity.nc: ['/reduction_record global input_sha256_thermo', '/reduction_record global input_sha256_geodesy']
+occul_data/lindal/voyager2_egress_refractivity.nc: ['/reduction_record global input_sha256_thermo', '/reduction_record global input_sha256_geodesy']
+occul_data/lindal/voyager1_ingress_refractivity.nc: ['/reduction_record global input_sha256_thermo', '/reduction_record global input_sha256_geodesy']
+occul_data/lindal/voyager1_egress_refractivity.nc: ['/reduction_record global input_sha256_thermo', '/reduction_record global input_sha256_geodesy']
+occul_data/schinder2011/rev123e_refractivity.nc: ['/reduction_record global input_sha256_thermo', '/reduction_record global input_sha256_geodesy']
+occul_data/schinder2011/rev125i_refractivity.nc: ['/reduction_record global input_sha256_thermo', '/reduction_record global input_sha256_geodesy']
+occul_data/schinder2011/rev125e_refractivity.nc: ['/reduction_record global input_sha256_thermo', '/reduction_record global input_sha256_geodesy']

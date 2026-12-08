@@ -1,0 +1,22 @@
+reports\step24_3\outer_passes\work\cassini_fit_1_south: 11 passes, 158 s; pass, largest |d ln p| from the pass before, at planetocentric latitude (deg) and pressure (mbar); nodes and latitudes changing by more than 1e-8; the share of those nodes above 1 mbar, and within 5 deg of the mesh's ends
+   2  5.601e-01   -64.60      0.0127    156989  1784   0.30  0.11
+   3  1.375e-01   -64.55      0.1492    156931  1784   0.30  0.11
+   4  2.924e-02   -64.50      0.2107    154490  1784   0.31  0.11
+   5  4.554e-03   -64.60      0.2115    125566  1768   0.37  0.09
+   6  5.779e-04   -64.60      0.2114    102873  1724   0.45  0.07
+   7  6.480e-05   -64.65      0.1759     88294  1594   0.46  0.07
+   8  6.784e-06   -64.65      0.1759     65994  1527   0.55  0.08
+   9  6.956e-07   -63.90      0.4160     29942  1186   0.64  0.15
+  10  7.085e-08   -63.90      0.4160      4428   577   0.76  0.15
+  11  6.980e-09   -63.90      0.4160         0     0   0.00  0.00
+reports\step24_3\outer_passes\work\cassini_fit_1_north: 11 passes, 115 s; pass, largest |d ln p| from the pass before, at planetocentric latitude (deg) and pressure (mbar); nodes and latitudes changing by more than 1e-8; the share of those nodes above 1 mbar, and within 5 deg of the mesh's ends
+   2  2.784e-01   +26.90      9.3565    160425  1725   0.30  0.12
+   3  3.729e-02   +27.10      6.7323    160410  1725   0.30  0.12
+   4  1.161e-02   +55.05     11.3703    159398  1725   0.30  0.11
+   5  2.871e-03   +55.10     11.3894    147174  1718   0.32  0.10
+   6  5.236e-04   +55.00     11.2795    110151  1691   0.41  0.07
+   7  7.584e-05   +54.95     11.2263     96647  1611   0.45  0.07
+   8  9.516e-06   +55.70     10.0396     75255  1571   0.49  0.08
+   9  1.028e-06   +55.65     10.0115     52104  1508   0.60  0.11
+  10  9.735e-08   +55.55      9.9504     14107   863   0.77  0.21
+  11  8.811e-09   +76.40      0.1529         0     0   0.00  0.00

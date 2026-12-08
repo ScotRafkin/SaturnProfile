@@ -70,8 +70,9 @@ def main():
     for part in str(stored.attrs["iris_systematic_per_rad"]).split(","):
         name, value = part.strip().rsplit(" ", 1)
         sizes[name] = float(value)
-    problem.gradients.systematic = {k: Systematic(v, problem.systematic_length_deg, problem.systematic_form)
-                                    for k, v in sizes.items() if v > 0.0}
+    # The sizes by the levels' order: each dataset has its own length and form, and a group's label is its data
+    # file's stem (SPEC_24 section 5; restated at SPEC_24 Step 3, values unchanged).
+    problem.gradients.size(dict(zip([v.name for v in problem.gradients.levels], sizes.values())))
     print(f"condition 3, the IRIS systematic parts from the wind file, per radian: {sizes}", flush=True)
 
     kept = {}
